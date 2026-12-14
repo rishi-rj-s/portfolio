@@ -1,0 +1,471 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  NgZone,
+  OnDestroy,
+  PLATFORM_ID,
+  afterNextRender,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import * as THREE from 'three';
+import {
+  PORTFOLIO_CHAPTERS,
+  THEME_PALETTES,
+  computeSequentialCameraPose,
+  shouldResizeWebGLCanvas,
+} from '../core/portfolio-stage.config';
+import { Theme } from '../services/theme';
+import { ScrollService } from '../services/scroll';
+import { StageBridgeService } from '../services/stage-bridge';
+import {
+  createGlowSpriteTexture,
+  createMachinedSurfaceTexture,
+  createRunwayGridTexture,
+  createSkyDome,
+} from './stage-textures';
+import {
+  buildAllAnimatronicStations,
+  createRunwayAtmosphere,
+  createSharedStageMaterials,
+  syncSharedMaterialsPalette,
+  type AnimatronicStation,
+} from './animatronic-stations';
+
+@Component({
+  selector: 'app-sequential-stage',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div
+      class="stage-canvas-shell transition-opacity duration-500"
+      [class.opacity-0]="!visible()"
+      [class.opacity-100]="visible()"
+      aria-hidden="true"
+    >
+      <canvas #canvas class="w-full h-full block"></canvas>
+    </div>
+  `,
+  styles: [
+    `
+      :host {
+        display: contents;
+      }
+    `,
+  ],
+})
+export class SequentialStageComponent implements OnDestroy {
+  private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly ngZone = inject(NgZone);
+  private readonly theme = inject(Theme);
+  private readonly scrollService = inject(ScrollService);
+  private readonly bridge = inject(StageBridgeService);
+
+  readonly visible = signal(false);
+
+  private destroyed = false;
+  private rafId = 0;
+  private paused = false;
+  private unsubScroll: (() => void) | null = null;
+  private resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private renderer: THREE.WebGLRenderer | null = null;
+  private scene: THREE.Scene | null = null;
+  private camera: THREE.PerspectiveCamera | null = null;
+
+  private stations: AnimatronicStation[] = [];
+  private skyHandle: ReturnType<typeof createSkyDome> | null = null;
+  private runwayHandle: ReturnType<typeof createRunwayAtmosphere> | null = null;
+  private mats: ReturnType<typeof createSharedStageMaterials> | null = null;
+  private machinedTexDark: THREE.CanvasTexture | null = null;
+  private machinedTexLight: THREE.CanvasTexture | null = null;
+  private gridTexDark: THREE.CanvasTexture | null = null;
+  private gridTexLight: THREE.CanvasTexture | null = null;
+  private glowTex: THREE.CanvasTexture | null = null;
+  private keyLight: THREE.DirectionalLight | null = null;
+  private hemiLight: THREE.HemisphereLight | null = null;
+  private rimLight: THREE.PointLight | null = null;
+
+  // Live animation state (updated outside Angular CD)
+  private targetScrollProgress = 0;
+  private smoothScrollProgress = 0;
+  private scrollVelocity = 0;
+  private pointerX = 0;
+  private pointerY = 0;
+  private smoothPointerX = 0;
+  private smoothPointerY = 0;
+  private lastViewportW = 0;
+  private lastViewportH = 0;
+  private reducedMotion = false;
+  private lastReportedChapter = -1;
+
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly ndc = new THREE.Vector2();
+
+  private onPointerMoveBound: ((e: PointerEvent) => void) | null = null;
+  private onWindowClickBound: ((e: MouseEvent) => void) | null = null;
+  private onResizeBound: (() => void) | null = null;
+  private onVisBound: (() => void) | null = null;
+
+  constructor() {
+    effect(() => {
+      const themeOption = this.theme.currentTheme();
+      if (!this.isBrowser || !this.scene) return;
+      this.applyThemePalette(themeOption);
+    });
+
+    afterNextRender(() => {
+      if (!this.isBrowser) return;
+      this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      this.ngZone.runOutsideAngular(() => {
+        this.initThreeScene();
+      });
+    });
+  }
+
+  private initThreeScene(): void {
+    const canvas = this.canvasRef()?.nativeElement;
+    if (!canvas || this.destroyed) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      // Headless / WebGL-disabled environment fallback
+      this.ngZone.run(() => this.visible.set(false));
+      return;
+    }
+
+    const shell = canvas.parentElement;
+    const initW = shell?.clientWidth || window.innerWidth || 1280;
+    const initH = shell?.clientHeight || window.innerHeight || 800;
+    this.lastViewportW = initW;
+    this.lastViewportH = initH;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(initW, initH, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    this.renderer = renderer;
+
+    const pal = THEME_PALETTES[this.theme.currentTheme()];
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(pal.fogHex, 0.024);
+    this.scene = scene;
+
+    const isMobile = initW < 768;
+    const camera = new THREE.PerspectiveCamera(isMobile ? 48 : 42, initW / initH, 0.2, 180);
+    this.camera = camera;
+
+    // Studio & rim lights
+    const hemi = new THREE.HemisphereLight(
+      pal.isDark ? 0xdbeafe : 0xfff8eb,
+      pal.isDark ? 0x0b0e17 : 0xd6c7b2,
+      pal.isDark ? 1.1 : 1.55
+    );
+    scene.add(hemi);
+    this.hemiLight = hemi;
+
+    const key = new THREE.DirectionalLight(pal.isDark ? 0xf8fafc : 0xfff7ed, pal.isDark ? 2.1 : 1.9);
+    key.position.set(8, 12, 10);
+    scene.add(key);
+    this.keyLight = key;
+
+    const rim = new THREE.PointLight(pal.accentHex, pal.isDark ? 4.5 : 2.2, 32, 1.6);
+    scene.add(rim);
+    this.rimLight = rim;
+
+    // Procedural textures & materials
+    this.glowTex = createGlowSpriteTexture();
+    this.machinedTexDark = createMachinedSurfaceTexture(true);
+    this.machinedTexLight = createMachinedSurfaceTexture(false);
+    this.gridTexDark = createRunwayGridTexture(true);
+    this.gridTexLight = createRunwayGridTexture(false);
+
+    const activeMachined = pal.isDark ? this.machinedTexDark : this.machinedTexLight;
+    const activeGrid = pal.isDark ? this.gridTexDark : this.gridTexLight;
+
+    this.skyHandle = createSkyDome(pal);
+    scene.add(this.skyHandle.mesh);
+
+    this.runwayHandle = createRunwayAtmosphere(pal, activeGrid);
+    scene.add(this.runwayHandle.group);
+
+    this.mats = createSharedStageMaterials(pal, activeMachined, this.glowTex);
+    this.stations = buildAllAnimatronicStations(this.mats, pal);
+    for (const s of this.stations) {
+      scene.add(s.group);
+    }
+
+    // Subscribe to ScrollService
+    this.unsubScroll = this.scrollService.onScroll(({ progress, velocity }) => {
+      this.targetScrollProgress = progress;
+      this.scrollVelocity = velocity;
+    });
+
+    // Pointer parallax & non-blocking raycast hover
+    this.onPointerMoveBound = (e: PointerEvent) => {
+      this.pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      this.pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      this.ndc.set(this.pointerX, -this.pointerY);
+
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, label, [role="button"]')) {
+        this.ngZone.run(() => this.bridge.setHovered3DLabel(null));
+        return;
+      }
+
+      const hit = this.raycastActiveStation();
+      const label = hit ? hit.station.label : null;
+      if (label !== this.bridge.hovered3DLabel()) {
+        this.ngZone.run(() => this.bridge.setHovered3DLabel(label));
+      }
+    };
+
+    // Click interaction on open 3D space (never intercepts links/buttons/inputs)
+    this.onWindowClickBound = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, label, [role="button"]')) return;
+      this.ndc.set(
+        (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2,
+        -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
+      );
+      const hit = this.raycastActiveStation();
+      if (!hit) return;
+
+      hit.station.triggerAction?.(hit.object);
+
+      // Map 3D totem/pod clicks back to UI state
+      let cur: THREE.Object3D | null = hit.object;
+      while (cur) {
+        if (typeof cur.userData['projectIndex'] === 'number') {
+          const pIdx = cur.userData['projectIndex'] as number;
+          this.ngZone.run(() => this.bridge.setActiveProject(pIdx));
+          break;
+        }
+        if (typeof cur.userData['skillIndex'] === 'number') {
+          const sIdx = cur.userData['skillIndex'] as number;
+          this.ngZone.run(() => this.bridge.setActiveSkillCategory(sIdx));
+          break;
+        }
+        if (typeof cur.userData['whyIndex'] === 'number') {
+          const wIdx = cur.userData['whyIndex'] as number;
+          this.ngZone.run(() => this.bridge.setHoveredWhy(wIdx));
+          break;
+        }
+        cur = cur.parent;
+      }
+    };
+
+    this.onResizeBound = () => {
+      if (this.resizeTimer) clearTimeout(this.resizeTimer);
+      this.resizeTimer = setTimeout(() => this.handleViewportResize(), 120);
+    };
+
+    this.onVisBound = () => {
+      this.paused = document.hidden;
+      if (!this.paused && !this.destroyed) {
+        this.clock.getDelta(); // reset delta spike after tab switch
+        this.animate();
+      }
+    };
+
+    window.addEventListener('pointermove', this.onPointerMoveBound, { passive: true });
+    window.addEventListener('click', this.onWindowClickBound, { passive: true });
+    window.addEventListener('resize', this.onResizeBound, { passive: true });
+    document.addEventListener('visibilitychange', this.onVisBound);
+
+    this.animate();
+    this.ngZone.run(() => this.visible.set(true));
+  }
+
+  private raycastActiveStation(): { station: AnimatronicStation; object: THREE.Object3D } | null {
+    if (!this.camera) return null;
+    const activeIdx = this.bridge.activeChapterIndex();
+    const candidateStations = this.stations.filter((s) => Math.abs(s.index - activeIdx) <= 1);
+    const roots = candidateStations.flatMap((s) => s.interactiveRoots);
+    if (!roots.length) return null;
+
+    this.raycaster.setFromCamera(this.ndc, this.camera);
+    const intersects = this.raycaster.intersectObjects(roots, true);
+    if (!intersects.length) return null;
+
+    const hitObj = intersects[0].object;
+    for (const station of candidateStations) {
+      let cur: THREE.Object3D | null = hitObj;
+      while (cur) {
+        if (station.interactiveRoots.includes(cur)) {
+          return { station, object: hitObj };
+        }
+        cur = cur.parent;
+      }
+    }
+    return null;
+  }
+
+  private handleViewportResize(): void {
+    if (!this.renderer || !this.camera || this.destroyed) return;
+    const shell = this.renderer.domElement.parentElement;
+    const nextW = shell?.clientWidth || window.innerWidth;
+    const nextH = shell?.clientHeight || window.innerHeight;
+    const isTouch =
+      window.matchMedia?.('(pointer: coarse)')?.matches || window.innerWidth < 768;
+
+    if (!shouldResizeWebGLCanvas(this.lastViewportW, this.lastViewportH, nextW, nextH, isTouch)) {
+      return;
+    }
+
+    this.lastViewportW = nextW;
+    this.lastViewportH = nextH;
+    this.camera.fov = nextW < 768 ? 48 : 42;
+    this.camera.aspect = nextW / nextH;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(nextW, nextH, false);
+  }
+
+  private applyThemePalette(themeOption: 'obsidian' | 'daylight'): void {
+    if (!this.scene || !this.mats || !this.skyHandle || !this.runwayHandle) return;
+    const pal = THEME_PALETTES[themeOption];
+    const machinedTex = pal.isDark ? this.machinedTexDark! : this.machinedTexLight!;
+    const gridTex = pal.isDark ? this.gridTexDark! : this.gridTexLight!;
+
+    if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.color.setHex(pal.fogHex);
+    }
+    if (this.hemiLight) {
+      this.hemiLight.color.setHex(pal.isDark ? 0xdbeafe : 0xfff8eb);
+      this.hemiLight.groundColor.setHex(pal.isDark ? 0x0b0e17 : 0xd6c7b2);
+      this.hemiLight.intensity = pal.isDark ? 1.1 : 1.55;
+    }
+    if (this.keyLight) {
+      this.keyLight.color.setHex(pal.isDark ? 0xf8fafc : 0xfff7ed);
+      this.keyLight.intensity = pal.isDark ? 2.1 : 1.9;
+    }
+    if (this.rimLight) {
+      this.rimLight.color.setHex(pal.accentHex);
+      this.rimLight.intensity = pal.isDark ? 4.5 : 2.2;
+    }
+
+    this.skyHandle.updatePalette(pal);
+    this.runwayHandle.applyPalette(pal, gridTex);
+    syncSharedMaterialsPalette(this.mats, pal, machinedTex);
+    for (const s of this.stations) {
+      s.applyPalette(pal);
+    }
+  }
+
+  private readonly clock = new THREE.Clock();
+  private readonly camPosTmp = new THREE.Vector3();
+  private readonly lookAtTmp = new THREE.Vector3();
+
+  private animate = (): void => {
+    if (this.paused || this.destroyed || !this.renderer || !this.scene || !this.camera) return;
+    this.rafId = requestAnimationFrame(this.animate);
+
+    const dt = Math.min(0.05, this.clock.getDelta() || 0.016);
+    const elapsed = this.clock.elapsedTime;
+
+    // Smooth camera rail progression
+    this.smoothScrollProgress = THREE.MathUtils.lerp(
+      this.smoothScrollProgress,
+      this.targetScrollProgress,
+      0.11
+    );
+    this.scrollVelocity = THREE.MathUtils.lerp(this.scrollVelocity, 0, 0.08);
+    this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
+    this.smoothPointerY = THREE.MathUtils.lerp(this.smoothPointerY, this.pointerY, 0.08);
+
+    const isMobile = this.lastViewportW < 768;
+    const pose = computeSequentialCameraPose(
+      this.smoothScrollProgress,
+      isMobile,
+      this.camPosTmp,
+      this.lookAtTmp
+    );
+
+    // Gentle pointer parallax on the camera rail
+    const parallaxScale = this.reducedMotion ? 0 : isMobile ? 0.12 : 0.32;
+    this.camera.position.set(
+      pose.position.x + this.smoothPointerX * parallaxScale,
+      pose.position.y - this.smoothPointerY * parallaxScale * 0.6,
+      pose.position.z
+    );
+    this.camera.lookAt(pose.lookAt);
+
+    if (this.skyHandle) {
+      this.skyHandle.mesh.position.copy(this.camera.position);
+    }
+    if (this.rimLight) {
+      this.rimLight.position.set(pose.lookAt.x + 2, pose.lookAt.y + 3, pose.lookAt.z + 4);
+    }
+
+    if (pose.activeChapterIndex !== this.lastReportedChapter) {
+      this.lastReportedChapter = pose.activeChapterIndex;
+      this.ngZone.run(() => this.bridge.setActiveChapter(pose.activeChapterIndex));
+    }
+
+    const interactionState = {
+      time: elapsed,
+      dt,
+      scrollProgress: this.smoothScrollProgress,
+      scrollVelocity: this.scrollVelocity,
+      pointerX: this.smoothPointerX,
+      pointerY: this.smoothPointerY,
+      hoveredWhyIndex: this.bridge.hoveredWhyIndex(),
+      activeSkillCategoryIndex: this.bridge.activeSkillCategoryIndex(),
+      activeProjectIndex: this.bridge.activeProjectIndex(),
+      contactPulseSeq: this.bridge.contactPulseSeq(),
+      reducedMotion: this.reducedMotion,
+    };
+
+    for (let i = 0; i < this.stations.length; i++) {
+      const dist = Math.abs(this.smoothScrollProgress - PORTFOLIO_CHAPTERS[i].stationT);
+      const focusWeight = Math.max(0, 1 - dist / 0.32);
+      this.stations[i].update(interactionState, focusWeight);
+    }
+
+    this.runwayHandle?.update(elapsed, this.reducedMotion);
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    if (this.resizeTimer) clearTimeout(this.resizeTimer);
+    this.unsubScroll?.();
+
+    if (this.isBrowser) {
+      if (this.onPointerMoveBound) window.removeEventListener('pointermove', this.onPointerMoveBound);
+      if (this.onWindowClickBound) window.removeEventListener('click', this.onWindowClickBound);
+      if (this.onResizeBound) window.removeEventListener('resize', this.onResizeBound);
+      if (this.onVisBound) document.removeEventListener('visibilitychange', this.onVisBound);
+    }
+
+    this.scene?.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.material) {
+        const arr = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of arr) m.dispose();
+      }
+    });
+
+    this.glowTex?.dispose();
+    this.machinedTexDark?.dispose();
+    this.machinedTexLight?.dispose();
+    this.gridTexDark?.dispose();
+    this.gridTexLight?.dispose();
+    this.renderer?.dispose();
+  }
+}

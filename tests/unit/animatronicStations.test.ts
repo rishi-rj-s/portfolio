@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { PORTFOLIO_CHAPTERS, THEME_PALETTES } from '../../src/app/core/portfolio-stage.config';
+import {
+  buildAllAnimatronicStations,
+  createRunwayAtmosphere,
+  createSharedStageMaterials,
+  syncSharedMaterialsPalette,
+} from '../../src/app/three/animatronic-stations';
+import {
+  createGlowSpriteTexture,
+  createMachinedSurfaceTexture,
+  createRunwayGridTexture,
+  createSkyDome,
+} from '../../src/app/three/stage-textures';
+
+describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
+  it('builds procedural textures and sky dome cleanly without 2D canvas dependency crashes', () => {
+    const glow = createGlowSpriteTexture();
+    const machined = createMachinedSurfaceTexture(true);
+    const grid = createRunwayGridTexture(false);
+    const sky = createSkyDome(THEME_PALETTES.obsidian);
+
+    expect(glow).toBeInstanceOf(THREE.CanvasTexture);
+    expect(machined).toBeInstanceOf(THREE.CanvasTexture);
+    expect(grid).toBeInstanceOf(THREE.CanvasTexture);
+    expect(sky.mesh.geometry.attributes['color']).toBeDefined();
+
+    // Live theme switch updates sky vertex colors without throwing
+    sky.updatePalette(THEME_PALETTES.daylight);
+    const colAttr = sky.mesh.geometry.attributes['color'] as THREE.BufferAttribute;
+    expect(colAttr.count).toBeGreaterThan(0);
+
+    glow.dispose();
+    machined.dispose();
+    grid.dispose();
+    sky.mesh.geometry.dispose();
+  });
+
+  it('builds 6 sequential animatronic stations matching chapter coordinates and responds to interactions', () => {
+    const pal = THEME_PALETTES.obsidian;
+    const glow = createGlowSpriteTexture();
+    const machinedDark = createMachinedSurfaceTexture(true);
+    const machinedLight = createMachinedSurfaceTexture(false);
+    const grid = createRunwayGridTexture(true);
+
+    const mats = createSharedStageMaterials(pal, machinedDark, glow);
+    const stations = buildAllAnimatronicStations(mats, pal);
+    const runway = createRunwayAtmosphere(pal, grid);
+
+    expect(stations).toHaveLength(6);
+    stations.forEach((station, idx) => {
+      expect(station.id).toBe(PORTFOLIO_CHAPTERS[idx].id);
+      expect(station.group.position.z).toBe(PORTFOLIO_CHAPTERS[idx].stationPos[2]);
+      expect(station.interactiveRoots.length).toBeGreaterThan(0);
+    });
+
+    // Simulate interactive frame updates across all stations
+    const baseState = {
+      time: 2.5,
+      dt: 0.016,
+      scrollProgress: 0.4,
+      scrollVelocity: 1.2,
+      pointerX: 0.3,
+      pointerY: -0.2,
+      hoveredWhyIndex: 1,
+      activeSkillCategoryIndex: 3,
+      activeProjectIndex: 2,
+      contactPulseSeq: 1,
+      reducedMotion: false,
+    };
+
+    for (const s of stations) {
+      s.triggerAction?.();
+      expect(() => s.update(baseState, 1)).not.toThrow();
+    }
+    expect(() => runway.update(2.5, false)).not.toThrow();
+
+    // Switch live palette from Obsidian -> Daylight
+    syncSharedMaterialsPalette(mats, THEME_PALETTES.daylight, machinedLight);
+    for (const s of stations) {
+      expect(() => s.applyPalette(THEME_PALETTES.daylight)).not.toThrow();
+    }
+    expect(() => runway.applyPalette(THEME_PALETTES.daylight, grid)).not.toThrow();
+    expect(mats.accent.color.getHex()).toBe(THEME_PALETTES.daylight.accentHex);
+
+    glow.dispose();
+    machinedDark.dispose();
+    machinedLight.dispose();
+    grid.dispose();
+  });
+});
