@@ -16,7 +16,7 @@ describe('Portfolio Stage Config & 2-Theme Palette', () => {
     expect(Object.keys(THEME_PALETTES)).toEqual(['obsidian', 'daylight']);
     expect(THEME_PALETTES.obsidian.isDark).toBe(true);
     expect(THEME_PALETTES.daylight.isDark).toBe(false);
-    expect(THEME_PALETTES.obsidian.background).toBe('#050507');
+    expect(THEME_PALETTES.obsidian.background).toBe('#09090b');
     expect(THEME_PALETTES.daylight.background).toBe('#faf6ee');
   });
 

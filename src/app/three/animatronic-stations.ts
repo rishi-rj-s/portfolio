@@ -45,42 +45,43 @@ export function createSharedStageMaterials(
     metal: new THREE.MeshStandardMaterial({
       color: pal.metalHex,
       map: machinedTex,
-      metalness: pal.isDark ? 0.82 : 0.25,
-      roughness: pal.isDark ? 0.26 : 0.38,
+      metalness: pal.isDark ? 0.88 : 0.22,
+      roughness: pal.isDark ? 0.22 : 0.34,
     }),
     secondaryMetal: new THREE.MeshStandardMaterial({
       color: pal.secondaryMetalHex,
-      metalness: pal.isDark ? 0.68 : 0.18,
-      roughness: pal.isDark ? 0.34 : 0.48,
+      metalness: pal.isDark ? 0.78 : 0.18,
+      roughness: pal.isDark ? 0.32 : 0.45,
     }),
     accent: new THREE.MeshStandardMaterial({
       color: pal.accentHex,
       emissive: pal.accentHex,
-      emissiveIntensity: pal.isDark ? 0.65 : 0.22,
-      metalness: 0.45,
-      roughness: 0.25,
+      emissiveIntensity: pal.isDark ? 0.35 : 0.12,
+      metalness: pal.isDark ? 0.72 : 0.3,
+      roughness: 0.22,
     }),
     glow: new THREE.MeshStandardMaterial({
       color: pal.glowHex,
       emissive: pal.glowHex,
-      emissiveIntensity: pal.isDark ? 0.75 : 0.25,
-      metalness: 0.35,
-      roughness: 0.22,
+      emissiveIntensity: pal.isDark ? 0.48 : 0.16,
+      metalness: 0.45,
+      roughness: 0.2,
     }),
     warm: new THREE.MeshStandardMaterial({
       color: pal.warmHex,
       emissive: pal.warmHex,
-      emissiveIntensity: pal.isDark ? 0.45 : 0.18,
-      metalness: 0.4,
-      roughness: 0.3,
+      emissiveIntensity: pal.isDark ? 0.32 : 0.14,
+      metalness: 0.55,
+      roughness: 0.25,
     }),
     glass: new THREE.MeshPhysicalMaterial({
-      color: pal.isDark ? 0xdbeafe : 0xffffff,
+      color: pal.isDark ? 0xe2e8f0 : 0xffffff,
       transparent: true,
-      opacity: pal.isDark ? 0.28 : 0.5,
-      roughness: 0.12,
-      metalness: 0.1,
-      transmission: 0.25,
+      opacity: pal.isDark ? 0.34 : 0.58,
+      roughness: 0.1,
+      metalness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1,
     }),
     glowSpriteTex,
   };
@@ -93,28 +94,29 @@ export function syncSharedMaterialsPalette(
 ): void {
   mats.metal.color.setHex(pal.metalHex);
   mats.metal.map = machinedTex;
-  mats.metal.metalness = pal.isDark ? 0.82 : 0.25;
-  mats.metal.roughness = pal.isDark ? 0.26 : 0.38;
+  mats.metal.metalness = pal.isDark ? 0.88 : 0.22;
+  mats.metal.roughness = pal.isDark ? 0.22 : 0.34;
   mats.metal.needsUpdate = true;
 
   mats.secondaryMetal.color.setHex(pal.secondaryMetalHex);
-  mats.secondaryMetal.metalness = pal.isDark ? 0.68 : 0.18;
-  mats.secondaryMetal.roughness = pal.isDark ? 0.34 : 0.48;
+  mats.secondaryMetal.metalness = pal.isDark ? 0.78 : 0.18;
+  mats.secondaryMetal.roughness = pal.isDark ? 0.32 : 0.45;
 
   mats.accent.color.setHex(pal.accentHex);
   mats.accent.emissive.setHex(pal.accentHex);
-  mats.accent.emissiveIntensity = pal.isDark ? 0.65 : 0.22;
+  mats.accent.emissiveIntensity = pal.isDark ? 0.35 : 0.12;
+  mats.accent.metalness = pal.isDark ? 0.72 : 0.3;
 
   mats.glow.color.setHex(pal.glowHex);
   mats.glow.emissive.setHex(pal.glowHex);
-  mats.glow.emissiveIntensity = pal.isDark ? 0.75 : 0.25;
+  mats.glow.emissiveIntensity = pal.isDark ? 0.48 : 0.16;
 
   mats.warm.color.setHex(pal.warmHex);
   mats.warm.emissive.setHex(pal.warmHex);
-  mats.warm.emissiveIntensity = pal.isDark ? 0.45 : 0.18;
+  mats.warm.emissiveIntensity = pal.isDark ? 0.32 : 0.14;
 
-  mats.glass.color.setHex(pal.isDark ? 0xdbeafe : 0xffffff);
-  mats.glass.opacity = pal.isDark ? 0.28 : 0.5;
+  mats.glass.color.setHex(pal.isDark ? 0xe2e8f0 : 0xffffff);
+  mats.glass.opacity = pal.isDark ? 0.34 : 0.58;
 }
 
 function makeSpriteHalo(tex: THREE.Texture, hex: number, scale: number, opacity: number): THREE.Sprite {
@@ -131,8 +133,34 @@ function makeSpriteHalo(tex: THREE.Texture, hex: number, scale: number, opacity:
   return sprite;
 }
 
+function createBeveledPanelGeometry(w: number, h: number, depth: number, r = 0.08): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  shape.moveTo(-hw + r, -hh);
+  shape.lineTo(hw - r, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  shape.lineTo(hw, hh - r);
+  shape.quadraticCurveTo(hw, hh, hw - r, hh);
+  shape.lineTo(-hw + r, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  shape.lineTo(-hw, -hh + r);
+  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.025,
+    bevelSegments: 3,
+    curveSegments: 8,
+  });
+  geo.center();
+  return geo;
+}
+
 /**
- * Station 0: Kinetic Gyro-Monolith Orrery (Hero Arrival)
+ * Station 0: Luxury Tourbillon Chronometer / Precision Kinetic Gyroscope
  */
 function createHeroGyroStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[0];
@@ -142,55 +170,71 @@ function createHeroGyroStation(mats: SharedStageMaterials, pal: ThemePalette): A
   const orrery = new THREE.Group();
   group.add(orrery);
 
-  // Central faceted monolith core
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), mats.metal);
-  core.scale.set(0.85, 1.38, 0.85);
-  orrery.add(core);
+  // Sculpted crystal core inside machined cage
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), mats.glass);
+  crystal.scale.set(0.82, 1.48, 0.82);
+  const innerCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mats.accent);
+  innerCore.scale.set(0.75, 1.4, 0.75);
+  orrery.add(crystal, innerCore);
 
-  const coreWire = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.76, 0),
-    new THREE.MeshBasicMaterial({ color: pal.accentHex, wireframe: true, transparent: true, opacity: 0.42 })
-  );
-  coreWire.scale.set(0.85, 1.38, 0.85);
-  orrery.add(coreWire);
-
-  // 3 nested precision gimbal rings
-  const ring1 = new THREE.Group();
-  ring1.add(new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.036, 12, 64), mats.secondaryMetal));
-  const node1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), mats.accent);
-  node1.position.set(1.25, 0, 0);
-  ring1.add(node1);
-  orrery.add(ring1);
-
-  const ring2 = new THREE.Group();
-  ring2.add(new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.028, 12, 72), mats.metal));
-  const node2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), mats.glow);
-  node2.position.set(-1.62, 0, 0);
-  ring2.add(node2);
-  orrery.add(ring2);
-
-  const ring3 = new THREE.Group();
-  ring3.add(new THREE.Mesh(new THREE.TorusGeometry(1.98, 0.02, 10, 80), mats.accent));
-  // 8 precision tick blocks on outer ring
-  const tickGeo = new THREE.BoxGeometry(0.05, 0.14, 0.05);
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2;
-    const tick = new THREE.Mesh(tickGeo, i % 2 === 0 ? mats.accent : mats.secondaryMetal);
-    tick.position.set(Math.cos(angle) * 1.98, Math.sin(angle) * 1.98, 0);
-    tick.rotation.z = angle;
-    ring3.add(tick);
+  // Cage ribs around core
+  const cageGroup = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.018, 10, 48), mats.metal);
+    rib.rotation.y = (i / 4) * Math.PI;
+    cageGroup.add(rib);
   }
-  orrery.add(ring3);
+  orrery.add(cageGroup);
 
-  // Base pedestal disc
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 0.1, 36), mats.metal);
-  plinth.position.y = -1.95;
-  const plinthTrim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.018, 8, 64), mats.accent);
-  plinthTrim.rotation.x = Math.PI / 2;
-  plinthTrim.position.y = -1.89;
-  group.add(plinth, plinthTrim);
+  // 3 nested precision gimbal rings with bearing collars
+  const buildRing = (radius: number, tube: number, ringMat: THREE.Material, collarMat: THREE.Material, collarCount: number) => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 16, 88), ringMat));
+    const collarGeo = new THREE.CylinderGeometry(tube * 1.9, tube * 1.9, tube * 3.2, 12);
+    for (let i = 0; i < collarCount; i++) {
+      const a = (i / collarCount) * Math.PI * 2;
+      const c = new THREE.Mesh(collarGeo, collarMat);
+      c.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
+      c.rotation.z = a;
+      g.add(c);
+    }
+    return g;
+  };
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.6, pal.isDark ? 0.34 : 0.18);
+  const ring1 = buildRing(1.12, 0.032, mats.metal, mats.accent, 4);
+  const sat1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), mats.accent);
+  sat1.position.set(1.12, 0, 0);
+  ring1.add(sat1);
+
+  const ring2 = buildRing(1.48, 0.026, mats.secondaryMetal, mats.glow, 4);
+  const sat2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mats.glow);
+  sat2.position.set(-1.48, 0, 0);
+  ring2.add(sat2);
+
+  const ring3 = buildRing(1.84, 0.022, mats.accent, mats.metal, 12);
+
+  orrery.add(ring1, ring2, ring3);
+
+  // Stepped chamfered base plinth with 24 engraved degree ticks
+  const baseOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.68, 0.14, 48), mats.secondaryMetal);
+  baseOuter.position.y = -1.96;
+  const baseInner = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.26, 0.08, 48), mats.metal);
+  baseInner.position.y = -1.86;
+  const dialRing = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.014, 10, 72), mats.accent);
+  dialRing.rotation.x = Math.PI / 2;
+  dialRing.position.y = -1.85;
+  group.add(baseOuter, baseInner, dialRing);
+
+  const tickGeo = new THREE.BoxGeometry(0.024, 0.02, 0.09);
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const tick = new THREE.Mesh(tickGeo, i % 6 === 0 ? mats.accent : mats.metal);
+    tick.position.set(Math.sin(a) * 1.36, -1.84, Math.cos(a) * 1.36);
+    tick.rotation.y = a;
+    group.add(tick);
+  }
+
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.2, pal.isDark ? 0.24 : 0.12);
   orrery.add(halo);
 
   let spinBurst = 0;
@@ -198,9 +242,9 @@ function createHeroGyroStation(mats: SharedStageMaterials, pal: ThemePalette): A
   return {
     index: 0,
     id: chapter.id,
-    label: 'Kinetic Gyro-Core · Click to impulse',
+    label: 'Tourbillon Chronometer · Click to impulse',
     group,
-    interactiveRoots: [core, orrery],
+    interactiveRoots: [crystal, orrery],
     triggerAction: () => {
       spinBurst = 5.5;
     },
@@ -209,59 +253,72 @@ function createHeroGyroStation(mats: SharedStageMaterials, pal: ThemePalette): A
       const motionScale = state.reducedMotion ? 0.15 : 1;
       spinBurst = Math.max(0, spinBurst - state.dt * 3.8);
 
-      const velBoost = Math.min(2.5, Math.abs(state.scrollVelocity) * 0.45);
+      const velBoost = Math.min(2.2, Math.abs(state.scrollVelocity) * 0.4);
       const t = state.time * motionScale;
 
-      orrery.position.y = Math.sin(t * 1.4) * 0.12;
-      orrery.rotation.y = THREE.MathUtils.lerp(orrery.rotation.y, state.pointerX * 0.38, 0.06);
-      orrery.rotation.x = THREE.MathUtils.lerp(orrery.rotation.x, -state.pointerY * 0.22, 0.06);
+      orrery.position.y = Math.sin(t * 1.35) * 0.1;
+      orrery.rotation.y = THREE.MathUtils.lerp(orrery.rotation.y, state.pointerX * 0.34, 0.06);
+      orrery.rotation.x = THREE.MathUtils.lerp(orrery.rotation.x, -state.pointerY * 0.2, 0.06);
 
-      core.rotation.y += state.dt * (0.45 + velBoost + spinBurst) * motionScale;
-      coreWire.rotation.y = core.rotation.y * 1.05;
+      crystal.rotation.y += state.dt * (0.45 + velBoost + spinBurst) * motionScale;
+      innerCore.rotation.y = -crystal.rotation.y * 1.25;
+      cageGroup.rotation.y = crystal.rotation.y * 0.5;
 
-      ring1.rotation.x = 0.65 + Math.sin(t * 0.7) * 0.2;
-      ring1.rotation.y += state.dt * (0.65 + spinBurst * 0.9) * motionScale;
+      ring1.rotation.x = 0.62 + Math.sin(t * 0.65) * 0.18;
+      ring1.rotation.y += state.dt * (0.58 + spinBurst * 0.9) * motionScale;
 
-      ring2.rotation.y = 0.4 + Math.cos(t * 0.55) * 0.25;
-      ring2.rotation.z += state.dt * (-0.42 - velBoost * 0.5 - spinBurst * 0.6) * motionScale;
+      ring2.rotation.y = 0.42 + Math.cos(t * 0.52) * 0.22;
+      ring2.rotation.z += state.dt * (-0.38 - velBoost * 0.45 - spinBurst * 0.6) * motionScale;
 
-      ring3.rotation.x = 1.15;
-      ring3.rotation.z += state.dt * (0.28 + velBoost * 0.35) * motionScale;
+      ring3.rotation.x = 1.12;
+      ring3.rotation.z += state.dt * (0.24 + velBoost * 0.3) * motionScale;
     },
     applyPalette: (nextPal) => {
-      (coreWire.material as THREE.MeshBasicMaterial).color.setHex(nextPal.accentHex);
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.34 : 0.18;
+      halo.material.opacity = nextPal.isDark ? 0.24 : 0.12;
     },
   };
 }
 
 /**
- * Station 1: 4-Node Precision Escapement Matrix (Why Me)
+ * Station 1: 4-Blade Precision Architectural Vault & Gyro-Reactor (Why Me)
  */
 function createWhyEscapementStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[1];
   const group = new THREE.Group();
   group.position.set(...chapter.stationPos);
 
-  const balanceWheel = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.045, 12, 48), mats.accent);
-  balanceWheel.rotation.x = Math.PI * 0.35;
-  group.add(balanceWheel);
+  // Central Gyro-Reactor + Stepped Base Pedestal
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.14, 8), mats.secondaryMetal);
+  plinth.position.y = -1.75;
+  const plinthRing = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.018, 10, 48), mats.accent);
+  plinthRing.rotation.x = Math.PI / 2;
+  plinthRing.position.y = -1.67;
+  group.add(plinth, plinthRing);
 
-  const hubCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), mats.glow);
-  group.add(hubCore);
+  const hubGroup = new THREE.Group();
+  const reactorRingA = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.03, 14, 56), mats.accent);
+  reactorRingA.rotation.x = Math.PI * 0.36;
+  const reactorRingB = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.024, 14, 48), mats.metal);
+  reactorRingB.rotation.y = Math.PI * 0.3;
+  const hubCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), mats.glow);
+  hubGroup.add(reactorRingA, reactorRingB, hubCore);
+  group.add(hubGroup);
 
   const offsets: [number, number, number][] = [
-    [-1.25, 0.95, 0.25],
-    [1.25, 0.95, -0.2],
-    [-1.25, -0.85, -0.2],
-    [1.25, -0.85, 0.25],
+    [-1.22, 0.88, 0.22],
+    [1.22, 0.88, -0.18],
+    [-1.22, -0.78, -0.18],
+    [1.22, -0.78, 0.22],
   ];
+
+  const bladeHousingGeo = createBeveledPanelGeometry(0.84, 0.96, 0.14, 0.1);
+  const lensGeo = createBeveledPanelGeometry(0.66, 0.78, 0.06, 0.07);
 
   const pods: {
     pivot: THREE.Group;
-    gem: THREE.Mesh;
-    ring: THREE.Mesh;
+    core: THREE.Mesh;
+    collar: THREE.Mesh;
     basePos: THREE.Vector3;
   }[] = [];
 
@@ -270,155 +327,222 @@ function createWhyEscapementStation(mats: SharedStageMaterials, pal: ThemePalett
     pivot.position.set(ox, oy, oz);
     pivot.userData['whyIndex'] = idx;
 
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.16), mats.metal);
-    const glassPane = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.2), mats.glass);
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.accent.clone());
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.018, 8, 32), mats.secondaryMetal.clone());
+    const housing = new THREE.Mesh(bladeHousingGeo, mats.secondaryMetal);
+    const lens = new THREE.Mesh(lensGeo, mats.glass);
+    lens.position.z = 0.06;
 
-    pivot.add(frame, glassPane, gem, ring);
+    // Machined top & bottom clamp caps
+    const capGeo = new THREE.BoxGeometry(0.56, 0.06, 0.2);
+    const topCap = new THREE.Mesh(capGeo, mats.metal);
+    topCap.position.y = 0.49;
+    const botCap = new THREE.Mesh(capGeo, mats.metal);
+    botCap.position.y = -0.49;
+
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.accent.clone());
+    core.scale.set(0.85, 1.35, 0.85);
+    core.position.z = 0.14;
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.016, 10, 36), mats.metal);
+    collar.position.z = 0.12;
+
+    pivot.add(housing, lens, topCap, botCap, core, collar);
     group.add(pivot);
 
-    // Connecting spoke from center to node
-    const len = Math.hypot(ox, oy, oz);
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, len, 8), mats.secondaryMetal);
-    rod.position.set(ox / 2, oy / 2, oz / 2);
-    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ox, oy, oz).normalize());
-    group.add(rod);
+    // Twin parallel precision conduit struts linking hub to each architectural blade
+    const dir = new THREE.Vector3(ox, oy, oz);
+    const len = dir.length() - 0.35;
+    const norm = dir.clone().normalize();
+    const sideVec = new THREE.Vector3(-norm.z, 0, norm.x).normalize().multiplyScalar(0.055);
+    for (const sign of [-1, 1]) {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 10), mats.metal);
+      strut.position.copy(dir.clone().multiplyScalar(0.5)).addScaledVector(sideVec, sign);
+      strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), norm);
+      group.add(strut);
+    }
 
-    pods.push({ pivot, gem, ring, basePos: new THREE.Vector3(ox, oy, oz) });
+    pods.push({ pivot, core, collar, basePos: new THREE.Vector3(ox, oy, oz) });
   });
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.glowHex, 4.2, pal.isDark ? 0.28 : 0.14);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.glowHex, 3.8, pal.isDark ? 0.22 : 0.12);
   group.add(halo);
 
   return {
     index: 1,
     id: chapter.id,
-    label: 'Engineering Pillars · 4-Node Escapement',
+    label: 'Architectural Vault · 4 Delivery Pillars',
     group,
     interactiveRoots: pods.map((p) => p.pivot),
     update: (state, focusWeight) => {
       if (focusWeight <= 0.02) return;
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
 
-      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, state.pointerX * 0.25, 0.05);
-      balanceWheel.rotation.z = Math.sin(t * 1.1) * 0.65;
-      hubCore.rotation.y = t * 0.6;
+      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, state.pointerX * 0.22, 0.05);
+      reactorRingA.rotation.z = t * 0.55;
+      reactorRingB.rotation.x = t * 0.7;
+      hubCore.rotation.y = -t * 0.85;
 
       pods.forEach((pod, idx) => {
         const isHighlighted = state.hoveredWhyIndex === idx;
-        const targetScale = isHighlighted ? 1.24 : state.hoveredWhyIndex !== null ? 0.92 : 1.0;
+        const targetScale = isHighlighted ? 1.18 : state.hoveredWhyIndex !== null ? 0.94 : 1.0;
         const s = THREE.MathUtils.lerp(pod.pivot.scale.x, targetScale, 0.12);
         pod.pivot.scale.setScalar(s);
 
-        const floatY = Math.sin(t * 1.5 + idx * 1.4) * 0.09 + (isHighlighted ? 0.18 : 0);
+        const floatY = Math.sin(t * 1.4 + idx * 1.3) * 0.07 + (isHighlighted ? 0.14 : 0);
         pod.pivot.position.y = THREE.MathUtils.lerp(pod.pivot.position.y, pod.basePos.y + floatY, 0.1);
+        pod.pivot.rotation.y = THREE.MathUtils.lerp(pod.pivot.rotation.y, isHighlighted ? -Math.sign(pod.basePos.x) * 0.18 : 0, 0.1);
 
-        pod.gem.rotation.y = t * (isHighlighted ? 2.1 : 0.8) + idx;
-        pod.gem.rotation.x = t * 0.5;
-        pod.ring.rotation.y = -t * 0.7 + idx;
+        pod.core.rotation.y = t * (isHighlighted ? 2.2 : 0.85) + idx;
+        pod.collar.rotation.z = -t * 0.5 + idx;
 
-        const gemMat = pod.gem.material as THREE.MeshStandardMaterial;
-        gemMat.emissiveIntensity = isHighlighted ? 1.35 : 0.45;
+        const coreMat = pod.core.material as THREE.MeshStandardMaterial;
+        coreMat.emissiveIntensity = isHighlighted ? 1.1 : 0.32;
       });
     },
     applyPalette: (nextPal) => {
       pods.forEach((pod) => {
-        const gemMat = pod.gem.material as THREE.MeshStandardMaterial;
-        gemMat.color.setHex(nextPal.accentHex);
-        gemMat.emissive.setHex(nextPal.accentHex);
-        (pod.ring.material as THREE.MeshStandardMaterial).color.setHex(nextPal.secondaryMetalHex);
+        const coreMat = pod.core.material as THREE.MeshStandardMaterial;
+        coreMat.color.setHex(nextPal.accentHex);
+        coreMat.emissive.setHex(nextPal.accentHex);
       });
       halo.material.color.setHex(nextPal.glowHex);
-      halo.material.opacity = nextPal.isDark ? 0.28 : 0.14;
+      halo.material.opacity = nextPal.isDark ? 0.22 : 0.12;
     },
   };
 }
 
 /**
- * Station 2: Chrono-Helix & Origami Torii Crest (Experience & Education)
+ * Station 2: Ascending Spiral Atrium & Architectural Curved-Eave Torii Gate (Journey)
  */
 function createChronoHelixStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[2];
   const group = new THREE.Group();
   group.position.set(...chapter.stationPos);
 
-  const spine = new THREE.Group();
-  group.add(spine);
+  const spire = new THREE.Group();
+  group.add(spire);
 
-  // Central helical column
-  const column = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 12), mats.secondaryMetal);
-  spine.add(column);
+  // Circular stepped plaza base
+  const plazaLower = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.14, 40), mats.secondaryMetal);
+  plazaLower.position.y = -1.75;
+  const plazaUpper = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.32, 0.12, 40), mats.metal);
+  plazaUpper.position.y = -1.62;
+  spire.add(plazaLower, plazaUpper);
 
-  // 4 ascending milestone plates (Axolon, Freelance, BSc CS, Japanese Cert)
-  const plates: THREE.Group[] = [];
+  // Fluted central structural spire column
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 3.1, 16), mats.secondaryMetal);
+  column.position.y = -0.08;
+  spire.add(column);
+
+  // Ascending helical staircase ribbon around column
+  const helixPts: THREE.Vector3[] = [];
+  for (let s = 0; s <= 40; s++) {
+    const f = s / 40;
+    const angle = f * Math.PI * 3.2;
+    const r = 0.65 - f * 0.15;
+    helixPts.push(new THREE.Vector3(Math.cos(angle) * r, -1.45 + f * 2.55, Math.sin(angle) * r));
+  }
+  const helixCurve = new THREE.CatmullRomCurve3(helixPts);
+  const helixTube = new THREE.Mesh(new THREE.TubeGeometry(helixCurve, 72, 0.032, 10, false), mats.metal);
+  spire.add(helixTube);
+
+  // 4 detailed Milestone Rings & Beveled Plaques along the spiral
+  const plaques: THREE.Group[] = [];
+  const plaqueGeo = createBeveledPanelGeometry(0.62, 0.14, 0.34, 0.04);
   for (let i = 0; i < 4; i++) {
     const pGroup = new THREE.Group();
-    const y = -1.25 + i * 0.72;
-    const angle = i * 1.15;
-    pGroup.position.set(0, y, 0);
-    pGroup.rotation.y = angle;
+    const y = -1.15 + i * 0.68;
+    pGroup.position.y = y;
+    pGroup.rotation.y = i * 1.45;
 
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.42), mats.metal);
-    slab.position.x = 0.52;
-    const badge = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.16, 16),
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76 - i * 0.06, 0.018, 10, 48), mats.secondaryMetal);
+    ring.rotation.x = Math.PI / 2;
+
+    const plaque = new THREE.Mesh(plaqueGeo, mats.metal);
+    plaque.position.x = 0.68 - i * 0.05;
+
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.1, 0),
       i === 0 ? mats.accent : i === 3 ? mats.warm : mats.glow
     );
-    badge.position.x = 1.02;
+    gem.position.set(0.94 - i * 0.05, 0.14, 0);
 
-    const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.78 - i * 0.08, 0.015, 8, 40), mats.secondaryMetal);
-    orbitRing.rotation.x = Math.PI / 2;
-
-    pGroup.add(slab, badge, orbitRing);
-    spine.add(pGroup);
-    plates.push(pGroup);
+    pGroup.add(ring, plaque, gem);
+    spire.add(pGroup);
+    plaques.push(pGroup);
   }
 
-  // Geometric Origami Torii / Winged Crest crowning the timeline
-  const crest = new THREE.Group();
-  crest.position.set(0, 1.55, 0);
-  const kasagi = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.09, 0.14), mats.accent);
-  kasagi.position.y = 0.34;
-  const nuki = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.06, 0.1), mats.warm);
-  nuki.position.y = 0.15;
-  const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.72, 10), mats.metal);
-  pillarL.position.set(-0.44, 0, 0);
-  const pillarR = pillarL.clone();
-  pillarR.position.x = 0.44;
-  crest.add(kasagi, nuki, pillarL, pillarR);
-  spine.add(crest);
+  // Sculpted Architectural Torii Gate crowning the spire
+  const torii = new THREE.Group();
+  torii.position.set(0, 1.38, 0);
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.warmHex, 3.8, pal.isDark ? 0.25 : 0.14);
-  halo.position.y = 0.9;
+  // Tapered Hashira Pillars + Kamebara pedestal bases
+  for (const side of [-1, 1]) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.14, 14), mats.secondaryMetal);
+    base.position.set(side * 0.56, 0.07, 0);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, 0.88, 16), mats.accent);
+    pillar.position.set(side * 0.56, 0.52, 0);
+    torii.add(base, pillar);
+  }
+
+  // Curved Kasagi top lintel (extruded arch)
+  const kasagiShape = new THREE.Shape();
+  kasagiShape.moveTo(-0.98, 0.09);
+  kasagiShape.quadraticCurveTo(0, -0.02, 0.98, 0.09);
+  kasagiShape.lineTo(0.9, 0.0);
+  kasagiShape.quadraticCurveTo(0, -0.08, -0.9, 0.0);
+  kasagiShape.closePath();
+  const kasagiGeo = new THREE.ExtrudeGeometry(kasagiShape, {
+    depth: 0.18,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.015,
+    curveSegments: 16,
+  });
+  kasagiGeo.translate(0, 0, -0.09);
+  const kasagi = new THREE.Mesh(kasagiGeo, mats.secondaryMetal);
+  kasagi.position.y = 0.96;
+
+  // Shimaki under-beam + Nuki tie-beam + Gakuzuka center plaque
+  const shimaki = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.07, 0.13), mats.accent);
+  shimaki.position.y = 0.9;
+  const nuki = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.065, 0.1), mats.accent);
+  nuki.position.y = 0.68;
+  const gakuzuka = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.12), mats.warm);
+  gakuzuka.position.y = 0.79;
+
+  torii.add(kasagi, shimaki, nuki, gakuzuka);
+  spire.add(torii);
+
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.warmHex, 3.8, pal.isDark ? 0.22 : 0.12);
+  halo.position.y = 1.45;
   group.add(halo);
 
   return {
     index: 2,
     id: chapter.id,
-    label: 'Career Chrono-Helix & Japanese Crest',
+    label: 'Spiral Atrium & Torii Crest',
     group,
-    interactiveRoots: [spine],
+    interactiveRoots: [spire],
     update: (state, focusWeight) => {
       if (focusWeight <= 0.02) return;
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
-      spine.rotation.y = t * 0.28 + state.pointerX * 0.35;
-      spine.position.y = Math.sin(t * 1.1) * 0.08;
+      spire.rotation.y = t * 0.24 + state.pointerX * 0.3;
+      spire.position.y = Math.sin(t * 1.1) * 0.06;
 
-      plates.forEach((p, idx) => {
-        p.rotation.y = idx * 1.15 + Math.sin(t * 0.9 + idx) * 0.14;
+      plaques.forEach((p, idx) => {
+        p.rotation.y = idx * 1.45 + Math.sin(t * 0.8 + idx) * 0.12;
       });
-      crest.rotation.y = Math.sin(t * 0.8) * 0.22;
+      torii.rotation.y = Math.sin(t * 0.75) * 0.16;
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.warmHex);
-      halo.material.opacity = nextPal.isDark ? 0.25 : 0.14;
+      halo.material.opacity = nextPal.isDark ? 0.22 : 0.12;
     },
   };
 }
 
 /**
- * Station 3: 5-Domain Orbital Stack Turret (Shipped Skills)
+ * Station 3: 5-Blade Precision Compute Core Carousel (Shipped Skills)
  */
 const SKILL_CLUSTER_COLORS = [0x10b981, 0x8b5cf6, 0xf59e0b, 0xef4444, 0x3b82f6];
 
@@ -430,65 +554,77 @@ function createSkillTurretStation(mats: SharedStageMaterials, pal: ThemePalette)
   const carousel = new THREE.Group();
   group.add(carousel);
 
-  // Central shaft & top/bottom collars
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.5, 16), mats.metal);
-  const topCap = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.022, 8, 48), mats.secondaryMetal);
-  topCap.rotation.x = Math.PI / 2;
-  topCap.position.y = 1.05;
-  const botCap = topCap.clone();
-  botCap.position.y = -1.05;
-  carousel.add(shaft, topCap, botCap);
+  // Central brushed-titanium server spine with heatsink rings
+  const coreShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.55, 24), mats.secondaryMetal);
+  carousel.add(coreShaft);
 
-  const radius = 1.32;
-  const pods: {
+  for (let f = -4; f <= 4; f++) {
+    const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.035, 24), mats.metal);
+    fin.position.y = f * 0.24;
+    carousel.add(fin);
+  }
+
+  const topCollar = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.026, 12, 64), mats.metal);
+  topCollar.rotation.x = Math.PI / 2;
+  topCollar.position.y = 1.14;
+  const botCollar = topCollar.clone();
+  botCollar.position.y = -1.14;
+  carousel.add(topCollar, botCollar);
+
+  const bladeChassisGeo = createBeveledPanelGeometry(0.76, 1.32, 0.16, 0.08);
+  const bladeGlassGeo = createBeveledPanelGeometry(0.58, 1.08, 0.05, 0.06);
+
+  const blades: {
     group: THREE.Group;
-    beacon: THREE.Mesh;
-    subNodes: THREE.Mesh[];
+    crystal: THREE.Mesh;
+    barMat: THREE.MeshStandardMaterial;
   }[] = [];
 
+  const radius = 1.18;
   SKILL_CLUSTER_COLORS.forEach((hex, idx) => {
     const angle = (idx / 5) * Math.PI * 2;
-    const podGroup = new THREE.Group();
-    podGroup.position.set(Math.sin(angle) * radius, (idx - 2) * 0.24, Math.cos(angle) * radius);
-    podGroup.userData['skillIndex'] = idx;
+    const bladeGroup = new THREE.Group();
+    bladeGroup.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+    bladeGroup.rotation.y = angle;
+    bladeGroup.userData['skillIndex'] = idx;
 
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.42, 0.032, 10, 32),
-      new THREE.MeshStandardMaterial({
-        color: hex,
-        emissive: hex,
-        emissiveIntensity: 0.45,
-        metalness: 0.45,
-        roughness: 0.25,
-      })
-    );
+    const chassis = new THREE.Mesh(bladeChassisGeo, mats.secondaryMetal);
+    const glass = new THREE.Mesh(bladeGlassGeo, mats.glass);
+    glass.position.z = 0.09;
 
-    const beacon = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({
-        color: hex,
-        emissive: hex,
-        emissiveIntensity: 0.7,
-        metalness: 0.3,
-        roughness: 0.2,
-      })
-    );
-
-    const subNodes: THREE.Mesh[] = [];
-    for (let s = 0; s < 3; s++) {
-      const sub = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), mats.metal);
-      const sa = (s / 3) * Math.PI * 2;
-      sub.position.set(Math.cos(sa) * 0.42, Math.sin(sa) * 0.42, 0);
-      podGroup.add(sub);
-      subNodes.push(sub);
+    // 3 horizontal cooling louvers
+    for (let l = -1; l <= 1; l++) {
+      const louver = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.04, 0.04), mats.metal);
+      louver.position.set(0, -0.32 + l * 0.11, 0.11);
+      bladeGroup.add(louver);
     }
 
-    podGroup.add(ring, beacon);
-    carousel.add(podGroup);
-    pods.push({ group: podGroup, beacon, subNodes });
+    const barMat = new THREE.MeshStandardMaterial({
+      color: hex,
+      emissive: hex,
+      emissiveIntensity: 0.75,
+      metalness: 0.35,
+      roughness: 0.2,
+    });
+    const statusBar = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.05), barMat);
+    statusBar.position.set(0, 0.42, 0.11);
+
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), barMat);
+    crystal.position.set(0, 0.1, 0.18);
+
+    // Structural mounting arms to central spine
+    const armGeo = new THREE.BoxGeometry(0.1, 0.06, 0.9);
+    const armTop = new THREE.Mesh(armGeo, mats.metal);
+    armTop.position.set(0, 0.54, -0.45);
+    const armBot = new THREE.Mesh(armGeo, mats.metal);
+    armBot.position.set(0, -0.54, -0.45);
+
+    bladeGroup.add(chassis, glass, statusBar, crystal, armTop, armBot);
+    carousel.add(bladeGroup);
+    blades.push({ group: bladeGroup, crystal, barMat });
   });
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.glowHex, 4.2, pal.isDark ? 0.28 : 0.14);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.glowHex, 4.0, pal.isDark ? 0.22 : 0.12);
   group.add(halo);
 
   let currentYaw = 0;
@@ -496,39 +632,42 @@ function createSkillTurretStation(mats: SharedStageMaterials, pal: ThemePalette)
   return {
     index: 3,
     id: chapter.id,
-    label: '5-Domain Orbital Stack Turret',
+    label: '5-Blade Compute Core · Click blade to inspect',
     group,
-    interactiveRoots: pods.map((p) => p.group),
+    interactiveRoots: blades.map((b) => b.group),
     update: (state, focusWeight) => {
       if (focusWeight <= 0.02) return;
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
 
       const targetYaw = -(state.activeSkillCategoryIndex / 5) * Math.PI * 2;
-      currentYaw = THREE.MathUtils.lerp(currentYaw, targetYaw, 0.08);
-      carousel.rotation.y = currentYaw + state.pointerX * 0.2;
+      currentYaw = THREE.MathUtils.lerp(currentYaw, targetYaw, 0.09);
+      carousel.rotation.y = currentYaw + state.pointerX * 0.18;
 
-      pods.forEach((pod, idx) => {
+      blades.forEach((blade, idx) => {
         const isActive = idx === state.activeSkillCategoryIndex;
-        const targetS = isActive ? 1.28 : 0.88;
-        const nextS = THREE.MathUtils.lerp(pod.group.scale.x, targetS, 0.1);
-        pod.group.scale.setScalar(nextS);
+        const targetS = isActive ? 1.18 : 0.92;
+        const nextS = THREE.MathUtils.lerp(blade.group.scale.x, targetS, 0.12);
+        blade.group.scale.setScalar(nextS);
+        blade.group.position.y = THREE.MathUtils.lerp(
+          blade.group.position.y,
+          isActive ? 0.18 + Math.sin(t * 1.6) * 0.05 : -0.05,
+          0.1
+        );
 
-        pod.beacon.rotation.y = t * (isActive ? 1.8 : 0.6) + idx;
-        pod.beacon.rotation.x = t * 0.7;
-
-        const mat = pod.beacon.material as THREE.MeshStandardMaterial;
-        mat.emissiveIntensity = isActive ? 1.2 : 0.35;
+        blade.crystal.rotation.y = t * (isActive ? 2.0 : 0.65) + idx;
+        blade.crystal.rotation.x = t * 0.5;
+        blade.barMat.emissiveIntensity = isActive ? 1.25 : 0.35;
       });
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.glowHex);
-      halo.material.opacity = nextPal.isDark ? 0.28 : 0.14;
+      halo.material.opacity = nextPal.isDark ? 0.22 : 0.12;
     },
   };
 }
 
 /**
- * Station 4: 4 Interactive Project Diorama Totems (Selected Works)
+ * Station 4: 4 Architectural Showcase Dioramas on a Machined Studio Turntable (Works)
  */
 function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[4];
@@ -538,117 +677,191 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   const stageTurntable = new THREE.Group();
   group.add(stageTurntable);
 
-  // Sleek circular carousel track
-  const track = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.03, 10, 64), mats.secondaryMetal);
-  track.rotation.x = Math.PI / 2;
-  track.position.y = -0.85;
-  stageTurntable.add(track);
+  // Machined multi-step turntable stage
+  const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.5, 0.16, 64), mats.secondaryMetal);
+  stageBase.position.y = -1.02;
+  const stageRim = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.025, 12, 72), mats.accent);
+  stageRim.rotation.x = Math.PI / 2;
+  stageRim.position.y = -0.94;
+  stageTurntable.add(stageBase, stageRim);
 
-  const dioramaRadius = 1.75;
+  const dioramaRadius = 1.68;
   const totems: { root: THREE.Group; animatePart: THREE.Object3D }[] = [];
 
-  // 0: Green Power India — Clean energy turbine + emerald prism
+  const makePedestal = () => {
+    const p = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.18, 28), mats.metal);
+    disc.position.y = -0.85;
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.015, 8, 36), mats.accent);
+    trim.rotation.x = Math.PI / 2;
+    trim.position.y = -0.76;
+    p.add(disc, trim);
+    return p;
+  };
+
+  // 0: Green Power India — Offshore Wind Turbine + Tilted Solar Array
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 0;
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.18, 20), mats.metal);
-    pedestal.position.y = -0.75;
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.15, 12), mats.secondaryMetal);
-    mast.position.y = -0.15;
+    root.add(makePedestal());
+
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.072, 1.38, 16), mats.metal);
+    tower.position.y = -0.06;
+    const nacelle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.34), mats.secondaryMetal);
+    nacelle.position.set(0, 0.64, -0.04);
 
     const rotor = new THREE.Group();
-    rotor.position.set(0, 0.42, 0.08);
-    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), mats.accent);
-    rotor.add(hub);
-    const bladeGeo = new THREE.BoxGeometry(0.08, 0.56, 0.025);
+    rotor.position.set(0, 0.64, 0.14);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 14), mats.accent);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.z = 0.05;
+    rotor.add(nose);
+
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.035, 0);
+    bladeShape.lineTo(0.035, 0);
+    bladeShape.lineTo(0.012, 0.68);
+    bladeShape.lineTo(-0.012, 0.68);
+    bladeShape.closePath();
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.018, bevelEnabled: false });
+
     for (let b = 0; b < 3; b++) {
-      const bladeWrap = new THREE.Group();
-      bladeWrap.rotation.z = (b / 3) * Math.PI * 2;
-      const blade = new THREE.Mesh(bladeGeo, mats.glow);
-      blade.position.y = 0.28;
-      bladeWrap.add(blade);
-      rotor.add(bladeWrap);
+      const wrap = new THREE.Group();
+      wrap.rotation.z = (b / 3) * Math.PI * 2;
+      const blade = new THREE.Mesh(bladeGeo, mats.metal);
+      blade.rotation.y = 0.18;
+      wrap.add(blade);
+      rotor.add(wrap);
     }
 
-    root.add(pedestal, mast, rotor);
-    root.position.set(Math.sin(0) * dioramaRadius, 0, Math.cos(0) * dioramaRadius);
+    // Tilted photovoltaic solar panel on base
+    const solarPanel = new THREE.Group();
+    solarPanel.position.set(0.32, -0.58, 0.24);
+    solarPanel.rotation.set(-0.55, -0.35, 0);
+    const panelFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.03), mats.metal);
+    const panelCells = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.036), mats.glow);
+    solarPanel.add(panelFrame, panelCells);
+
+    root.add(tower, nacelle, rotor, solarPanel);
+    root.position.set(0, 0, dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: rotor });
   }
 
-  // 1: Tagtics — Floating DOM UI pane + glowing reticle pin + RLS shield ring
+  // 1: Tagtics — Frosted Browser Window + DOM Reticle Pin + RLS Armored Ring
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 1;
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.18, 20), mats.metal);
-    pedestal.position.y = -0.75;
+    root.add(makePedestal());
 
-    const uiCore = new THREE.Group();
-    const pane = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.62, 0.05), mats.glass);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.67, 0.03), mats.metal);
-    frame.position.z = -0.02;
-    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 12), mats.accent);
+    const uiAssembly = new THREE.Group();
+    uiAssembly.position.y = 0.08;
+
+    const frame = new THREE.Mesh(createBeveledPanelGeometry(1.06, 0.76, 0.04, 0.06), mats.secondaryMetal);
+    const glass = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.68, 0.03, 0.04), mats.glass);
+    glass.position.z = 0.03;
+
+    // Header chrome bar + 3 dots
+    const headerBar = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.09, 0.04), mats.metal);
+    headerBar.position.set(0, 0.26, 0.05);
+    uiAssembly.add(frame, glass, headerBar);
+
+    for (let d = 0; d < 3; d++) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), d === 0 ? mats.accent : mats.glow);
+      dot.position.set(-0.38 + d * 0.06, 0.26, 0.078);
+      uiAssembly.add(dot);
+    }
+
+    // Highlighted DOM card target + 3D pin
+    const targetCard = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.04), mats.metal);
+    targetCard.position.set(0.16, -0.05, 0.06);
+    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 16), mats.accent);
     pin.rotation.x = Math.PI;
-    pin.position.set(0.18, 0.12, 0.14);
-    const rlsRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.022, 8, 32), mats.glow);
-    uiCore.add(pane, frame, pin, rlsRing);
+    pin.position.set(0.18, 0.14, 0.18);
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 14), mats.accent);
+    pinHead.position.set(0.18, 0.28, 0.18);
 
-    root.add(pedestal, uiCore);
+    const rlsRing = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.024, 12, 48), mats.glow);
+    rlsRing.position.z = -0.02;
+
+    uiAssembly.add(targetCard, pin, pinHead, rlsRing);
+    root.add(uiAssembly);
+
     const ang = Math.PI * 0.5;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
-    totems.push({ root, animatePart: uiCore });
+    totems.push({ root, animatePart: uiAssembly });
   }
 
-  // 2: Fashion Studio — Faceted Commerce Vault & Verified Payment Ring
+  // 2: Fashion Studio — Commerce Display Vitrine & Payment Verification Seal
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 2;
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.18, 20), mats.metal);
-    pedestal.position.y = -0.75;
+    root.add(makePedestal());
 
     const vault = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.54), mats.metal);
-    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mats.warm);
-    jewel.position.y = 0.44;
-    const payRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.025, 10, 36), mats.accent);
-    payRing.rotation.x = Math.PI * 0.36;
-    vault.add(box, jewel, payRing);
+    vault.position.y = 0.04;
 
-    root.add(pedestal, vault);
+    const glassVitrine = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.68), mats.glass);
+    const capTop = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.76), mats.secondaryMetal);
+    capTop.position.y = 0.38;
+    const capBot = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.07, 0.76), mats.secondaryMetal);
+    capBot.position.y = -0.38;
+
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mats.warm);
+    gem.scale.set(0.9, 1.35, 0.9);
+
+    const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.028, 12, 48), mats.accent);
+    sealRing.rotation.x = Math.PI * 0.36;
+
+    vault.add(glassVitrine, capTop, capBot, gem, sealRing);
+    root.add(vault);
+
     const ang = Math.PI;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: vault });
   }
 
-  // 3: Ever-Gauzy — Nx Modular ERP Cube Matrix
+  // 3: Ever-Gauzy — 3x3x3 Modular Nx ERP Cube Lattice
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 3;
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.18, 20), mats.metal);
-    pedestal.position.y = -0.75;
+    root.add(makePedestal());
 
     const matrix = new THREE.Group();
-    const subGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
-    for (let x = -1; x <= 1; x += 2) {
-      for (let y = -1; y <= 1; y += 2) {
-        for (let z = -1; z <= 1; z += 2) {
-          const cube = new THREE.Mesh(subGeo, (x + y + z) > 0 ? mats.glow : mats.metal);
-          cube.position.set(x * 0.16, y * 0.16, z * 0.16);
+    matrix.position.y = 0.08;
+    const subGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          // Leave alternating checkerboard voids for intricate architectural silhouette
+          if ((Math.abs(x) + Math.abs(y) + Math.abs(z)) % 2 === 1) continue;
+          const isCenter = x === 0 && y === 0 && z === 0;
+          const cube = new THREE.Mesh(
+            subGeo,
+            isCenter ? mats.accent : (x + y + z) % 2 === 0 ? mats.metal : mats.glow
+          );
+          cube.position.set(x * 0.22, y * 0.22, z * 0.22);
           matrix.add(cube);
         }
       }
     }
 
-    root.add(pedestal, matrix);
+    const outerCage = new THREE.Mesh(
+      new THREE.BoxGeometry(0.84, 0.84, 0.84),
+      new THREE.MeshBasicMaterial({ color: pal.accentHex, wireframe: true, transparent: true, opacity: 0.32 })
+    );
+    matrix.add(outerCage);
+
+    root.add(matrix);
     const ang = Math.PI * 1.5;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: matrix });
   }
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.6, pal.isDark ? 0.28 : 0.15);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.4, pal.isDark ? 0.22 : 0.12);
   group.add(halo);
 
   let currentTurnYaw = 0;
@@ -656,7 +869,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   return {
     index: 4,
     id: chapter.id,
-    label: 'Selected Works Diorama · Click totem to inspect',
+    label: 'Selected Works Diorama · Click model to switch',
     group,
     interactiveRoots: totems.map((t) => t.root),
     update: (state, focusWeight) => {
@@ -664,89 +877,127 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
 
       const targetYaw = -(state.activeProjectIndex * Math.PI * 0.5);
-      currentTurnYaw = THREE.MathUtils.lerp(currentTurnYaw, targetYaw, 0.08);
-      stageTurntable.rotation.y = currentTurnYaw + state.pointerX * 0.16;
+      currentTurnYaw = THREE.MathUtils.lerp(currentTurnYaw, targetYaw, 0.085);
+      stageTurntable.rotation.y = currentTurnYaw + state.pointerX * 0.14;
 
       totems.forEach((totem, idx) => {
         const isActive = idx === state.activeProjectIndex;
-        const targetScale = isActive ? 1.24 : 0.85;
+        const targetScale = isActive ? 1.24 : 0.84;
         totem.root.scale.setScalar(THREE.MathUtils.lerp(totem.root.scale.x, targetScale, 0.1));
         totem.root.position.y = THREE.MathUtils.lerp(
           totem.root.position.y,
-          isActive ? 0.15 + Math.sin(t * 1.6) * 0.06 : 0,
+          isActive ? 0.12 + Math.sin(t * 1.5) * 0.05 : 0,
           0.1
         );
 
         if (idx === 0) {
-          totem.animatePart.rotation.z -= state.dt * (isActive ? 2.4 : 0.8);
+          totem.animatePart.rotation.z -= state.dt * (isActive ? 2.6 : 0.85);
         } else {
-          totem.animatePart.rotation.y = t * (isActive ? 0.9 : 0.35) + idx;
+          totem.animatePart.rotation.y = t * (isActive ? 0.72 : 0.28) + idx * 0.6;
         }
       });
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.28 : 0.15;
+      halo.material.opacity = nextPal.isDark ? 0.22 : 0.12;
     },
   };
 }
 
 /**
- * Station 5: Articulated Signal Beacon (Contact)
+ * Station 5: Articulated Aerospace Telemetry Dish & Gimbal Array (Contact)
  */
 function createSignalBeaconStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[5];
   const group = new THREE.Group();
   group.position.set(...chapter.stationPos);
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 0.22, 28), mats.metal);
-  base.position.y = -1.2;
-  group.add(base);
+  // Stepped circular tracking base
+  const baseLower = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.28, 0.18, 36), mats.secondaryMetal);
+  baseLower.position.y = -1.32;
+  const baseUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.86, 0.16, 32), mats.metal);
+  baseUpper.position.y = -1.16;
+  const baseTrim = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.018, 10, 48), mats.accent);
+  baseTrim.rotation.x = Math.PI / 2;
+  baseTrim.position.y = -1.16;
+  group.add(baseLower, baseUpper, baseTrim);
 
+  // Twin Yoke Gimbal Support
   const armPivot = new THREE.Group();
-  armPivot.position.y = -0.95;
+  armPivot.position.y = -1.05;
   group.add(armPivot);
 
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.35, 14), mats.secondaryMetal);
-  mast.position.y = 0.65;
-  armPivot.add(mast);
+  const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.34, 24), mats.secondaryMetal);
+  turretBase.position.y = 0.17;
+  armPivot.add(turretBase);
 
+  for (const side of [-1, 1]) {
+    const yokeArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.15, 0.18), mats.metal);
+    yokeArm.position.set(side * 0.48, 0.78, 0);
+    yokeArm.rotation.z = -side * 0.14;
+    armPivot.add(yokeArm);
+  }
+
+  // Elevation Gimbal Dish Assembly
   const dishPivot = new THREE.Group();
-  dishPivot.position.y = 1.35;
+  dishPivot.position.y = 1.24;
   armPivot.add(dishPivot);
 
   const dish = new THREE.Mesh(
     new THREE.LatheGeometry(
       [
         new THREE.Vector2(0.02, 0.0),
-        new THREE.Vector2(0.42, 0.12),
-        new THREE.Vector2(0.75, 0.36),
-        new THREE.Vector2(0.84, 0.44),
+        new THREE.Vector2(0.34, 0.08),
+        new THREE.Vector2(0.72, 0.28),
+        new THREE.Vector2(0.98, 0.52),
+        new THREE.Vector2(1.04, 0.56),
       ],
-      28
+      40
     ),
     mats.metal
   );
-  dish.rotation.x = Math.PI * 0.32;
+  dish.rotation.x = Math.PI * 0.34;
+  dish.material.side = THREE.DoubleSide;
 
-  const emitterTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), mats.accent);
-  emitterTip.position.set(0, 0.22, 0.48);
-  dishPivot.add(dish, emitterTip);
+  const dishRim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.028, 12, 56), mats.secondaryMetal);
+  dishRim.position.set(0, 0.48, 0.26);
+  dishRim.rotation.x = -Math.PI * 0.16;
 
-  // Expanding signal rings
+  // Rear counterweight housing
+  const counterweight = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.38, 18), mats.secondaryMetal);
+  counterweight.rotation.x = Math.PI * 0.34;
+  counterweight.position.set(0, -0.14, -0.2);
+
+  // 3 Tripod feed-horn struts holding central crystal emitter
+  const feedPos = new THREE.Vector3(0, 0.65, 0.48);
+  for (let s = 0; s < 3; s++) {
+    const a = (s / 3) * Math.PI * 2;
+    const anchor = new THREE.Vector3(Math.cos(a) * 0.76, 0.46 + Math.sin(a) * 0.25, 0.18 + Math.sin(a) * 0.18);
+    const delta = feedPos.clone().sub(anchor);
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, delta.length(), 8), mats.secondaryMetal);
+    strut.position.copy(anchor).addScaledVector(delta, 0.5);
+    strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    dishPivot.add(strut);
+  }
+
+  const emitterTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), mats.accent);
+  emitterTip.position.copy(feedPos);
+  dishPivot.add(dish, dishRim, counterweight, emitterTip);
+
+  // Expanding telemetry pulse rings
   const waveRings: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const r = new THREE.Mesh(
-      new THREE.TorusGeometry(0.45, 0.016, 8, 36),
-      new THREE.MeshBasicMaterial({ color: pal.accentHex, transparent: true, opacity: 0.65 })
+      new THREE.TorusGeometry(0.48, 0.016, 10, 48),
+      new THREE.MeshBasicMaterial({ color: pal.accentHex, transparent: true, opacity: 0.6 })
     );
-    r.position.set(0, 0.28, 0.6);
+    r.position.set(0, 0.68, 0.6);
     dishPivot.add(r);
     waveRings.push(r);
   }
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.3 : 0.16);
-  halo.position.y = 0.5;
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.24 : 0.12);
+  halo.position.y = 0.55;
   group.add(halo);
 
   let lastPulseSeq = 0;
@@ -755,9 +1006,9 @@ function createSignalBeaconStation(mats: SharedStageMaterials, pal: ThemePalette
   return {
     index: 5,
     id: chapter.id,
-    label: 'Signal Transmitter · Ready for transmission',
+    label: 'Aerospace Signal Array · Ready',
     group,
-    interactiveRoots: [dishPivot, base],
+    interactiveRoots: [dishPivot, baseLower],
     triggerAction: () => {
       burst = 1.0;
     },
@@ -770,16 +1021,17 @@ function createSignalBeaconStation(mats: SharedStageMaterials, pal: ThemePalette
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
       burst = Math.max(0, burst - state.dt * 0.9);
 
-      armPivot.rotation.y = THREE.MathUtils.lerp(armPivot.rotation.y, state.pointerX * 0.55, 0.06);
-      dishPivot.rotation.x = THREE.MathUtils.lerp(dishPivot.rotation.x, -state.pointerY * 0.32, 0.06);
+      armPivot.rotation.y = THREE.MathUtils.lerp(armPivot.rotation.y, state.pointerX * 0.5, 0.06);
+      dishPivot.rotation.x = THREE.MathUtils.lerp(dishPivot.rotation.x, -state.pointerY * 0.28, 0.06);
       emitterTip.rotation.y = t * (1.8 + burst * 4);
 
       waveRings.forEach((ring, idx) => {
-        const phase = ((t * (0.65 + burst * 1.1) + idx * 0.33) % 1);
-        const s = 0.6 + phase * (1.8 + burst * 1.4);
+        const phase = (t * (0.62 + burst * 1.1) + idx * 0.33) % 1;
+        const s = 0.55 + phase * (1.75 + burst * 1.3);
         ring.scale.setScalar(s);
-        ring.position.z = 0.55 + phase * 0.95;
-        (ring.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * (0.65 + burst * 0.35);
+        ring.position.z = 0.62 + phase * 0.95;
+        ring.position.y = 0.68 + phase * 0.32;
+        (ring.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * (0.55 + burst * 0.4);
       });
     },
     applyPalette: (nextPal) => {
@@ -787,7 +1039,7 @@ function createSignalBeaconStation(mats: SharedStageMaterials, pal: ThemePalette
         (r.material as THREE.MeshBasicMaterial).color.setHex(nextPal.accentHex);
       });
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.3 : 0.16;
+      halo.material.opacity = nextPal.isDark ? 0.24 : 0.12;
     },
   };
 }
@@ -798,20 +1050,17 @@ export interface RunwayAtmosphereHandle {
   applyPalette: (pal: ThemePalette, gridTex: THREE.Texture) => void;
 }
 
-/**
- * Architectural runway floor + instanced floating telemetry shards along the 90m sequential path.
- */
 export function createRunwayAtmosphere(
   pal: ThemePalette,
   gridTex: THREE.Texture
 ): RunwayAtmosphereHandle {
   const group = new THREE.Group();
 
-  const floorGeo = new THREE.PlaneGeometry(48, 175);
+  const floorGeo = new THREE.PlaneGeometry(52, 180);
   const floorMat = new THREE.MeshBasicMaterial({
     map: gridTex,
     transparent: true,
-    opacity: pal.isDark ? 0.55 : 0.45,
+    opacity: pal.isDark ? 0.45 : 0.4,
     depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -819,13 +1068,12 @@ export function createRunwayAtmosphere(
   floor.position.set(0, -2.35, -60);
   group.add(floor);
 
-  // Instanced ambient telemetry shards (zero extra draw calls)
-  const shardCount = 84;
-  const shardGeo = new THREE.OctahedronGeometry(0.08, 0);
+  const shardCount = 72;
+  const shardGeo = new THREE.OctahedronGeometry(0.065, 0);
   const shardMat = new THREE.MeshBasicMaterial({
     color: pal.particleHex,
     transparent: true,
-    opacity: pal.isDark ? 0.55 : 0.45,
+    opacity: pal.isDark ? 0.42 : 0.38,
   });
   const shards = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
 
@@ -834,13 +1082,13 @@ export function createRunwayAtmosphere(
 
   for (let i = 0; i < shardCount; i++) {
     const side = i % 2 === 0 ? 1 : -1;
-    const x = side * (3.4 + ((i * 1.73) % 5.8));
+    const x = side * (3.8 + ((i * 1.73) % 6.2));
     const y = -1.1 + ((i * 0.91) % 4.2);
-    const z = 6 - i * 1.6;
+    const z = 6 - i * 1.85;
     basePositions.push({ x, y, z, phase: i * 0.67 });
 
     dummy.position.set(x, y, z);
-    dummy.scale.setScalar(0.6 + (i % 3) * 0.35);
+    dummy.scale.setScalar(0.6 + (i % 3) * 0.3);
     dummy.updateMatrix();
     shards.setMatrixAt(i, dummy.matrix);
   }
@@ -853,9 +1101,9 @@ export function createRunwayAtmosphere(
       if (reducedMotion) return;
       for (let i = 0; i < shardCount; i++) {
         const bp = basePositions[i];
-        dummy.position.set(bp.x, bp.y + Math.sin(time * 0.85 + bp.phase) * 0.25, bp.z);
-        dummy.rotation.set(time * 0.4 + bp.phase, time * 0.6, 0);
-        dummy.scale.setScalar(0.65 + (i % 3) * 0.3);
+        dummy.position.set(bp.x, bp.y + Math.sin(time * 0.8 + bp.phase) * 0.22, bp.z);
+        dummy.rotation.set(time * 0.35 + bp.phase, time * 0.5, 0);
+        dummy.scale.setScalar(0.6 + (i % 3) * 0.28);
         dummy.updateMatrix();
         shards.setMatrixAt(i, dummy.matrix);
       }
@@ -863,10 +1111,10 @@ export function createRunwayAtmosphere(
     },
     applyPalette: (nextPal, nextGridTex) => {
       floorMat.map = nextGridTex;
-      floorMat.opacity = nextPal.isDark ? 0.55 : 0.45;
+      floorMat.opacity = nextPal.isDark ? 0.45 : 0.4;
       floorMat.needsUpdate = true;
       shardMat.color.setHex(nextPal.particleHex);
-      shardMat.opacity = nextPal.isDark ? 0.55 : 0.45;
+      shardMat.opacity = nextPal.isDark ? 0.42 : 0.38;
     },
   };
 }
@@ -883,10 +1131,9 @@ export function buildAllAnimatronicStations(
     createProjectsDioramaStation(mats, pal),
     createSignalBeaconStation(mats, pal),
   ];
-  // Scale hero & diorama stations slightly larger for bold editorial presence
-  stationList[1].group.scale.setScalar(1.08);
-  stationList[3].group.scale.setScalar(1.12);
-  stationList[4].group.scale.setScalar(1.1);
-  stationList[5].group.scale.setScalar(1.18);
+  stationList[1].group.scale.setScalar(1.06);
+  stationList[3].group.scale.setScalar(1.1);
+  stationList[4].group.scale.setScalar(1.08);
+  stationList[5].group.scale.setScalar(1.12);
   return stationList;
 }

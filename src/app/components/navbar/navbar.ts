@@ -16,7 +16,7 @@ import { RESUME_DOCS } from '../../data/profile';
     >
       <nav
         aria-label="Primary navigation"
-        class="pointer-events-auto mx-auto max-w-5xl glass-panel px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 rounded-full"
+        class="pointer-events-auto mx-auto max-w-[1400px] glass-panel px-4 sm:px-6 py-2 flex items-center justify-between gap-3 rounded-full"
       >
         <!-- Brand Mark -->
         <a
@@ -85,7 +85,8 @@ import { RESUME_DOCS } from '../../data/profile';
           <a
             href="#contact"
             (click)="handleNavClick($event, '#contact')"
-            class="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-xs font-bold tracking-wider uppercase hover:brightness-110 transition-all"
+            style="background-color: var(--color-cta); color: var(--color-cta-ink);"
+            class="hidden md:inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold tracking-wider uppercase hover:opacity-90 transition-all"
           >
             <span>Let's Talk</span>
           </a>

@@ -5,44 +5,43 @@ export interface SequentialCameraPose {
   position: THREE.Vector3;
   lookAt: THREE.Vector3;
   activeChapterIndex: number;
-  /** Proximity weight [0..1] to the nearest station */
   stationFocus: number;
 }
 
 const DESKTOP_CAM_POINTS = [
-  new THREE.Vector3(0.55, 0.45, 7.2),
-  new THREE.Vector3(-0.65, 0.55, -17.4),
-  new THREE.Vector3(0.65, 0.55, -41.4),
-  new THREE.Vector3(-0.65, 0.55, -65.4),
-  new THREE.Vector3(0.65, 0.6, -89.2),
-  new THREE.Vector3(-0.6, 0.5, -113.5),
+  new THREE.Vector3(0.35, 0.45, 7.2),
+  new THREE.Vector3(-0.35, 0.5, -16.8),
+  new THREE.Vector3(0.0, 0.55, -40.5),
+  new THREE.Vector3(-0.35, 0.5, -64.8),
+  new THREE.Vector3(0.35, 0.55, -88.2),
+  new THREE.Vector3(-0.3, 0.5, -112.8),
 ];
 
 const DESKTOP_LOOK_POINTS = [
-  new THREE.Vector3(1.55, 0.15, 0.0),
-  new THREE.Vector3(-1.65, 0.15, -24.0),
-  new THREE.Vector3(1.65, 0.2, -48.0),
-  new THREE.Vector3(-1.65, 0.15, -72.0),
-  new THREE.Vector3(1.65, 0.2, -96.0),
-  new THREE.Vector3(-1.55, 0.2, -120.0),
+  new THREE.Vector3(1.45, 0.1, 0.0),
+  new THREE.Vector3(-1.35, 0.1, -24.0),
+  new THREE.Vector3(0.0, 0.2, -48.0),
+  new THREE.Vector3(-1.35, 0.1, -72.0),
+  new THREE.Vector3(1.35, 0.15, -96.0),
+  new THREE.Vector3(-1.3, 0.1, -120.0),
 ];
 
 const MOBILE_CAM_POINTS = [
-  new THREE.Vector3(1.6, 0.85, 8.6),
-  new THREE.Vector3(-1.7, 0.85, -15.4),
-  new THREE.Vector3(1.7, 0.9, -39.4),
-  new THREE.Vector3(-1.7, 0.85, -63.4),
-  new THREE.Vector3(1.7, 0.95, -87.4),
-  new THREE.Vector3(-1.6, 0.85, -111.4),
+  new THREE.Vector3(1.45, 0.85, 8.6),
+  new THREE.Vector3(-1.55, 0.85, -15.4),
+  new THREE.Vector3(0.0, 0.9, -39.2),
+  new THREE.Vector3(-1.55, 0.85, -63.4),
+  new THREE.Vector3(1.55, 0.9, -87.4),
+  new THREE.Vector3(-1.5, 0.85, -111.4),
 ];
 
 const MOBILE_LOOK_POINTS = [
-  new THREE.Vector3(2.35, -0.15, 0.0),
-  new THREE.Vector3(-2.45, -0.15, -24.0),
-  new THREE.Vector3(2.45, -0.1, -48.0),
-  new THREE.Vector3(-2.45, -0.15, -72.0),
-  new THREE.Vector3(2.45, -0.1, -96.0),
-  new THREE.Vector3(-2.35, -0.1, -120.0),
+  new THREE.Vector3(2.15, -0.15, 0.0),
+  new THREE.Vector3(-2.25, -0.15, -24.0),
+  new THREE.Vector3(0.0, -0.1, -48.0),
+  new THREE.Vector3(-2.25, -0.15, -72.0),
+  new THREE.Vector3(2.25, -0.1, -96.0),
+  new THREE.Vector3(-2.2, -0.1, -120.0),
 ];
 
 const desktopCamCurve = new THREE.CatmullRomCurve3(DESKTOP_CAM_POINTS, false, 'catmullrom', 0.45);
@@ -50,10 +49,6 @@ const desktopLookCurve = new THREE.CatmullRomCurve3(DESKTOP_LOOK_POINTS, false, 
 const mobileCamCurve = new THREE.CatmullRomCurve3(MOBILE_CAM_POINTS, false, 'catmullrom', 0.45);
 const mobileLookCurve = new THREE.CatmullRomCurve3(MOBILE_LOOK_POINTS, false, 'catmullrom', 0.45);
 
-/**
- * Maps current scrollY against measured chapter anchor Y offsets so each chapter's
- * 3D animatronic station locks cleanly into focus when that section is in view.
- */
 export function computeCalibratedStationProgress(
   scrollY: number,
   chapterScrollAnchors: readonly number[]
@@ -76,9 +71,6 @@ export function computeCalibratedStationProgress(
   return 1;
 }
 
-/**
- * Evaluates the sequential 3D camera rail pose for a normalized scroll progress in [0, 1].
- */
 export function computeSequentialCameraPose(
   progress: number,
   isMobile: boolean,

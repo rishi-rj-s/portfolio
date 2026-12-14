@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* ===================================
-   CRITICAL CSS — 2-Theme Design System
-   1. Obsidian (Dark / Black Premium)
-   2. Daylight (Comfy & Playful Light)
+   EDITORIAL LUXURY & PLAYFUL STUDIO
+   1. Obsidian — Architectural Charcoal, Ivory & Champagne Gold
+   2. Daylight — Warm Cream Paper, Espresso Ink & Terracotta-Coral
    =================================== */
 
 @font-face {
@@ -15,8 +15,8 @@
 }
 @font-face {
   font-family: 'Clash Display';
-  src: url('./assets/fonts/clash-display-400.woff2') format('woff2');
-  font-weight: 400;
+  src: url('./assets/fonts/clash-display-600.woff2') format('woff2');
+  font-weight: 600;
   font-display: swap;
   font-style: normal;
 }
@@ -33,22 +33,25 @@
 :root,
 :root[data-theme='obsidian'] {
   color-scheme: dark;
-  --color-background: #050507;
-  --color-card: rgba(12, 13, 18, 0.78);
-  --color-card-solid: #0c0d12;
-  --color-card-hover: rgba(24, 26, 36, 0.88);
-  --color-border: rgba(255, 255, 255, 0.10);
-  --color-border-strong: rgba(210, 255, 0, 0.35);
-  --color-text: #f5f5f7;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
-  --color-primary: #d2ff00;
-  --color-primary-ink: #050507;
-  --color-accent: #38bdf8;
+  --color-background: #09090b;
+  --color-card: rgba(17, 18, 24, 0.72);
+  --color-card-solid: #13151c;
+  --color-card-hover: rgba(29, 32, 42, 0.88);
+  --color-border: rgba(255, 255, 255, 0.11);
+  --color-border-strong: rgba(229, 193, 88, 0.45);
+  --color-text: #fafafa;
+  --color-text-secondary: #e4e4e7;
+  --color-text-muted: #a1a1aa;
+  --color-primary: #e5c158;
+  --color-primary-ink: #09090b;
+  --color-accent: #7dd3fc;
+  --color-cta: #fafafa;
+  --color-cta-ink: #09090b;
   --color-radius-card: 1.25rem;
-  --shadow-card: 0 24px 60px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --navbar-height: 68px;
-  --font-sans: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
+  --shadow-card: 0 24px 64px -20px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --navbar-height: 70px;
+  --font-display: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 }
 
@@ -57,18 +60,20 @@
   --color-background: #faf6ee;
   --color-card: rgba(255, 253, 248, 0.84);
   --color-card-solid: #fffdf8;
-  --color-card-hover: rgba(245, 236, 222, 0.94);
+  --color-card-hover: rgba(244, 234, 219, 0.96);
   --color-border: rgba(24, 24, 27, 0.11);
-  --color-border-strong: rgba(234, 76, 56, 0.38);
+  --color-border-strong: rgba(224, 79, 51, 0.42);
   --color-text: #18181b;
-  --color-text-secondary: #3f3f46;
-  --color-text-muted: #57534e;
-  --color-primary: #ea4c38;
+  --color-text-secondary: #27272a;
+  --color-text-muted: #52525b;
+  --color-primary: #e04f33;
   --color-primary-ink: #fffdf8;
-  --color-accent: #0d9488;
-  --color-radius-card: 1.65rem;
-  --shadow-card: 0 22px 48px -16px rgba(105, 82, 54, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --navbar-height: 68px;
+  --color-accent: #0f766e;
+  --color-cta: #18181b;
+  --color-cta-ink: #faf6ee;
+  --color-radius-card: 1.5rem;
+  --shadow-card: 0 22px 50px -16px rgba(105, 82, 54, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --navbar-height: 70px;
 }
 
 html {
@@ -95,6 +100,12 @@ body::-webkit-scrollbar,
 html::-webkit-scrollbar {
   display: none;
   width: 0;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
 }
 
 .font-serif {
@@ -126,8 +137,8 @@ html::-webkit-scrollbar {
   border: 1px solid var(--color-border);
   border-radius: var(--color-radius-card);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(14px) saturate(1.12);
-  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
   transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -136,7 +147,7 @@ html::-webkit-scrollbar {
 }
 
 :root[data-theme='obsidian'] .theme-inverse {
-  filter: invert(1) brightness(1.05);
+  filter: invert(1) brightness(1.06);
 }
 
 @media (max-width: 768px) {
@@ -145,12 +156,11 @@ html::-webkit-scrollbar {
   }
 
   .glass-panel {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
   }
 }
 
-/* Lenis smooth scroll baseline */
 html.lenis,
 html.lenis body {
   height: auto;

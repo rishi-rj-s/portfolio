@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   PORTFOLIO_CHAPTERS,
   THEME_PALETTES,
@@ -88,8 +89,10 @@ export class SequentialStageComponent implements OnDestroy {
   private gridTexLight: THREE.CanvasTexture | null = null;
   private glowTex: THREE.CanvasTexture | null = null;
   private keyLight: THREE.DirectionalLight | null = null;
+  private fillLight: THREE.DirectionalLight | null = null;
   private hemiLight: THREE.HemisphereLight | null = null;
   private rimLight: THREE.PointLight | null = null;
+  private envRenderTarget: THREE.WebGLRenderTarget | null = null;
 
   // Live animation state (updated outside Angular CD)
   private targetScrollProgress = 0;
@@ -163,28 +166,43 @@ export class SequentialStageComponent implements OnDestroy {
 
     const pal = THEME_PALETTES[this.theme.currentTheme()];
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(pal.fogHex, 0.036);
+    scene.fog = new THREE.FogExp2(pal.fogHex, 0.044);
+
+    // Studio IBL reflections so brushed metallic bevels and glass refractions pop cleanly
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = this.envRenderTarget.texture;
+    (scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.85;
+    roomEnv.dispose();
+    pmrem.dispose();
+
     this.scene = scene;
 
     const isMobile = initW < 768;
     const camera = new THREE.PerspectiveCamera(isMobile ? 48 : 42, initW / initH, 0.2, 180);
     this.camera = camera;
 
-    // Studio & rim lights
+    // 3-point studio lighting (warm key, cool fill, hemisphere bounce, accent rim)
     const hemi = new THREE.HemisphereLight(
-      pal.isDark ? 0xdbeafe : 0xfff8eb,
-      pal.isDark ? 0x0b0e17 : 0xd6c7b2,
-      pal.isDark ? 1.1 : 1.55
+      pal.isDark ? 0xe2e8f0 : 0xfff8eb,
+      pal.isDark ? 0x161925 : 0xd6c7b2,
+      pal.isDark ? 1.2 : 1.55
     );
     scene.add(hemi);
     this.hemiLight = hemi;
 
-    const key = new THREE.DirectionalLight(pal.isDark ? 0xf8fafc : 0xfff7ed, pal.isDark ? 2.1 : 1.9);
+    const key = new THREE.DirectionalLight(pal.isDark ? 0xfff3db : 0xfff9f0, pal.isDark ? 2.4 : 2.1);
     key.position.set(8, 12, 10);
     scene.add(key);
     this.keyLight = key;
 
-    const rim = new THREE.PointLight(pal.accentHex, pal.isDark ? 4.5 : 2.2, 32, 1.6);
+    const fill = new THREE.DirectionalLight(pal.isDark ? 0x93c5fd : 0xe0f2fe, pal.isDark ? 1.15 : 0.85);
+    fill.position.set(-10, 4, -6);
+    scene.add(fill);
+    this.fillLight = fill;
+
+    const rim = new THREE.PointLight(pal.accentHex, pal.isDark ? 3.8 : 2.0, 28, 1.5);
     scene.add(rim);
     this.rimLight = rim;
 
@@ -379,18 +397,23 @@ export class SequentialStageComponent implements OnDestroy {
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.setHex(pal.fogHex);
     }
+    (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.85;
     if (this.hemiLight) {
-      this.hemiLight.color.setHex(pal.isDark ? 0xdbeafe : 0xfff8eb);
-      this.hemiLight.groundColor.setHex(pal.isDark ? 0x0b0e17 : 0xd6c7b2);
-      this.hemiLight.intensity = pal.isDark ? 1.1 : 1.55;
+      this.hemiLight.color.setHex(pal.isDark ? 0xe2e8f0 : 0xfff8eb);
+      this.hemiLight.groundColor.setHex(pal.isDark ? 0x161925 : 0xd6c7b2);
+      this.hemiLight.intensity = pal.isDark ? 1.2 : 1.55;
     }
     if (this.keyLight) {
-      this.keyLight.color.setHex(pal.isDark ? 0xf8fafc : 0xfff7ed);
-      this.keyLight.intensity = pal.isDark ? 2.1 : 1.9;
+      this.keyLight.color.setHex(pal.isDark ? 0xfff3db : 0xfff9f0);
+      this.keyLight.intensity = pal.isDark ? 2.4 : 2.1;
+    }
+    if (this.fillLight) {
+      this.fillLight.color.setHex(pal.isDark ? 0x93c5fd : 0xe0f2fe);
+      this.fillLight.intensity = pal.isDark ? 1.15 : 0.85;
     }
     if (this.rimLight) {
       this.rimLight.color.setHex(pal.accentHex);
-      this.rimLight.intensity = pal.isDark ? 4.5 : 2.2;
+      this.rimLight.intensity = pal.isDark ? 3.8 : 2.0;
     }
 
     this.skyHandle.updatePalette(pal);
@@ -503,6 +526,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.machinedTexLight?.dispose();
     this.gridTexDark?.dispose();
     this.gridTexLight?.dispose();
+    this.envRenderTarget?.dispose();
     this.renderer?.dispose();
   }
 }

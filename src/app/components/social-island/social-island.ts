@@ -59,7 +59,8 @@ import { RESUME_DOCS } from '../../data/profile';
           (click)="resumeOpen.update(v => !v)"
           [attr.aria-expanded]="resumeOpen()"
           aria-label="Resume options"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-[10px] font-extrabold tracking-widest uppercase cursor-pointer hover:brightness-110 transition-all"
+          style="background-color: var(--color-cta); color: var(--color-cta-ink);"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase cursor-pointer hover:opacity-90 transition-all"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
