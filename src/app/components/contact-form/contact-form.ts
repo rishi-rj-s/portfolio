@@ -14,32 +14,32 @@ import { profile } from '../../data/profile';
   template: `
     <section
       id="contact"
-      class="chapter-section relative w-full min-h-[95svh] py-24 md:py-28 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
+      class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left 6 cols completely open for Station 5: Aerospace Signal Array -->
         <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
 
         <!-- Right 6 cols flush right: Editorial Architectural Form -->
         <div class="lg:col-span-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-5 lg:p-0 rounded-md lg:rounded-none">
           @if (!isSubmitted()) {
-            <div class="space-y-6">
-              <div class="space-y-3">
+            <div class="space-y-4">
+              <div class="space-y-2">
                 <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
                   05 · Direct Channel
                 </span>
-                <h2 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
+                <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
                   LET'S TALK
                 </h2>
-                <p class="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
+                <p class="text-sm sm:text-base text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
                   {{ profile.currentTitle }} — {{ profile.availability }} {{ profile.replySla }}
                 </p>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)]">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)]">
                   @for (chip of profile.suitedFor; track chip) {
                     <span>· {{ chip }}</span>
                   }
                 </div>
-                <div class="flex flex-wrap items-center gap-4 pt-1">
+                <div class="flex flex-wrap items-center gap-4 pt-0.5">
                   <a
                     href="mailto:rishirajsajeev@gmail.com"
                     class="text-sm sm:text-base font-mono font-semibold text-[var(--color-primary)] hover:underline underline-offset-4"
@@ -56,10 +56,10 @@ import { profile } from '../../data/profile';
                 </div>
               </div>
 
-              <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" autocomplete="on" class="space-y-5 border-t border-[var(--color-border)] pt-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" autocomplete="on" class="space-y-4 border-t border-[var(--color-border)] pt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label for="contact-name" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                    <label for="contact-name" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                       Name
                     </label>
                     <input
@@ -69,12 +69,12 @@ import { profile } from '../../data/profile';
                       name="name"
                       autocomplete="name"
                       placeholder="Your name"
-                      class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
+                      class="w-full px-0 py-2 border-b border-[var(--color-border)] bg-transparent text-sm sm:text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label for="contact-email" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                    <label for="contact-email" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                       Email
                     </label>
                     <input
@@ -84,23 +84,23 @@ import { profile } from '../../data/profile';
                       name="email"
                       autocomplete="email"
                       placeholder="you@company.com"
-                      class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
+                      class="w-full px-0 py-2 border-b border-[var(--color-border)] bg-transparent text-sm sm:text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label for="contact-message" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
+                  <label for="contact-message" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-1.5">
                     Message
                   </label>
                   <textarea
                     id="contact-message"
                     formControlName="message"
                     name="message"
-                    rows="3"
+                    rows="2"
                     placeholder="Tell me about the role, architecture, or project..."
                     (input)="autoResize($event)"
-                    class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors resize-none"
+                    class="w-full px-0 py-2 border-b border-[var(--color-border)] bg-transparent text-sm sm:text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors resize-none"
                   ></textarea>
                 </div>
 

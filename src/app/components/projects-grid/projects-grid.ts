@@ -10,17 +10,17 @@ import { StageBridgeService } from '../../services/stage-bridge';
   template: `
     <section
       id="projects"
-      class="chapter-section relative w-full min-h-[100svh] py-24 md:py-28 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
+      class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left 6 cols flush left: Editorial Showcase -->
-        <div class="lg:col-span-6 space-y-7 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 rounded-md lg:rounded-none">
+        <div class="lg:col-span-6 space-y-5 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 rounded-md lg:rounded-none">
           <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
                 04 · Selected Works
               </span>
-              <h2 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
+              <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
                 Production <span class="font-serif italic font-normal">Systems</span>
               </h2>
             </div>
@@ -61,7 +61,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
                 [attr.aria-selected]="activeIndex() === i"
                 (click)="selectProject(i)"
                 [style.borderBottomColor]="activeIndex() === i ? 'var(--color-primary)' : 'transparent'"
-                class="pb-3 pr-3 border-b-2 text-left cursor-pointer transition-colors -mb-[1px]"
+                class="pb-2.5 pr-3 border-b-2 text-left cursor-pointer transition-colors -mb-[1px]"
               >
                 <div class="text-[10px] font-mono text-[var(--color-primary)] font-bold">0{{ i + 1 }} · {{ proj.year }}</div>
                 <div
@@ -75,36 +75,36 @@ import { StageBridgeService } from '../../services/stage-bridge';
           </div>
 
           @if (activeProject(); as proj) {
-            <article class="space-y-5 pt-1">
+            <article class="space-y-4 pt-1">
               <div class="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em]">
                 <span class="text-[var(--color-primary)] font-semibold">{{ proj.type }} · {{ proj.year }}</span>
                 <span class="text-[var(--color-text-muted)]">3D Totem 0{{ activeIndex() + 1 }} active</span>
               </div>
 
-              <div class="space-y-3">
+              <div class="space-y-2">
                 <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
                   {{ proj.title }}
                 </h3>
-                <p class="text-base sm:text-lg font-medium text-[var(--color-text)] leading-relaxed">
+                <p class="text-sm sm:text-base font-medium text-[var(--color-text)] leading-relaxed">
                   {{ proj.outcome }}
                 </p>
-                <p class="text-sm sm:text-[15px] text-[var(--color-text-muted)] leading-relaxed">
+                <p class="text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed">
                   {{ proj.description }}
                 </p>
               </div>
 
-              <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
                 @for (tech of proj.stack; track tech) {
                   <span>{{ tech }}</span>
                 }
               </div>
 
-              <div class="pt-4 border-t border-[var(--color-border)] flex flex-wrap items-center gap-3">
+              <div class="pt-3.5 border-t border-[var(--color-border)] flex flex-wrap items-center gap-3">
                 @if (proj.caseStudySlug) {
                   <a
                     [routerLink]="['/work', proj.caseStudySlug]"
                     style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-                    class="px-6 py-3 rounded-md text-xs font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
+                    class="px-5 py-2.5 rounded-md text-xs font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
                   >
                     Read Case Study →
                   </a>
@@ -114,7 +114,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
                     [href]="proj.links.live"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-5 py-3 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
+                    class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
                   >
                     Live Demo ↗
                   </a>
@@ -124,7 +124,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
                     [href]="proj.links.source"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="px-5 py-3 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
+                    class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
                   >
                     GitHub ↗
                   </a>

@@ -78,9 +78,15 @@
 
 html {
   background-color: var(--color-background);
-  scroll-padding-top: var(--navbar-height);
+  scroll-padding-top: 0;
   transition: background-color 0.4s ease;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
 }
 
 body {
@@ -129,7 +135,19 @@ h2,
 }
 
 .chapter-section {
-  scroll-margin-top: var(--navbar-height);
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-margin-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .chapter-section {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
 }
 
 .glass-panel {

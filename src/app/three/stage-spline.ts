@@ -8,47 +8,52 @@ export interface SequentialCameraPose {
   stationFocus: number;
 }
 
-// 36m spacing per station prevents future sculptures from bleeding behind active text
+/**
+ * Parallel-axis desktop framing:
+ * Camera and lookAt shift to opposite side of the sculpture center so left-side stations
+ * project strictly inside the left 44% of the viewport and right-side stations strictly
+ * inside the right 44%, preventing angled bleed behind copy.
+ */
 const DESKTOP_CAM_POINTS = [
-  new THREE.Vector3(0.15, 0.45, 7.6),
-  new THREE.Vector3(-0.35, 0.5, -28.4),
-  new THREE.Vector3(0.0, 0.55, -64.4),
-  new THREE.Vector3(-0.35, 0.5, -100.4),
-  new THREE.Vector3(0.15, 0.55, -136.2),
-  new THREE.Vector3(-0.35, 0.5, -172.3),
+  new THREE.Vector3(0.1, 0.4, 7.8),
+  new THREE.Vector3(-0.2, 0.45, -28.0),
+  new THREE.Vector3(0.0, 0.5, -63.8),
+  new THREE.Vector3(-0.2, 0.45, -99.8),
+  new THREE.Vector3(0.2, 0.45, -135.6),
+  new THREE.Vector3(-0.2, 0.45, -172.0),
 ];
 
 const DESKTOP_LOOK_POINTS = [
-  new THREE.Vector3(1.1, 0.05, 0.0),
-  new THREE.Vector3(-1.5, 0.1, -36.0),
-  new THREE.Vector3(0.0, 0.2, -72.0),
-  new THREE.Vector3(-1.5, 0.1, -108.0),
-  new THREE.Vector3(1.15, 0.15, -144.0),
-  new THREE.Vector3(-1.5, 0.1, -180.0),
+  new THREE.Vector3(0.45, 0.05, 0.0),
+  new THREE.Vector3(-0.6, 0.05, -36.0),
+  new THREE.Vector3(0.0, 0.05, -72.0),
+  new THREE.Vector3(-0.6, 0.05, -108.0),
+  new THREE.Vector3(0.55, 0.05, -144.0),
+  new THREE.Vector3(-0.6, 0.05, -180.0),
 ];
 
 const MOBILE_CAM_POINTS = [
-  new THREE.Vector3(1.85, 0.85, 8.8),
-  new THREE.Vector3(-1.95, 0.85, -27.2),
-  new THREE.Vector3(0.0, 0.9, -63.0),
-  new THREE.Vector3(-1.95, 0.85, -99.2),
-  new THREE.Vector3(1.85, 0.9, -135.2),
-  new THREE.Vector3(-1.85, 0.85, -171.2),
+  new THREE.Vector3(2.2, 0.85, 8.8),
+  new THREE.Vector3(-2.3, 0.85, -27.0),
+  new THREE.Vector3(0.0, 0.9, -62.8),
+  new THREE.Vector3(-2.3, 0.85, -99.0),
+  new THREE.Vector3(2.3, 0.9, -135.0),
+  new THREE.Vector3(-2.3, 0.85, -171.0),
 ];
 
 const MOBILE_LOOK_POINTS = [
-  new THREE.Vector3(2.75, -0.15, 0.0),
-  new THREE.Vector3(-2.85, -0.15, -36.0),
+  new THREE.Vector3(2.55, -0.15, 0.0),
+  new THREE.Vector3(-2.65, -0.15, -36.0),
   new THREE.Vector3(0.0, -0.1, -72.0),
-  new THREE.Vector3(-2.85, -0.15, -108.0),
-  new THREE.Vector3(2.75, -0.1, -144.0),
-  new THREE.Vector3(-2.75, -0.1, -180.0),
+  new THREE.Vector3(-2.65, -0.15, -108.0),
+  new THREE.Vector3(2.65, -0.1, -144.0),
+  new THREE.Vector3(-2.65, -0.1, -180.0),
 ];
 
-const desktopCamCurve = new THREE.CatmullRomCurve3(DESKTOP_CAM_POINTS, false, 'catmullrom', 0.45);
-const desktopLookCurve = new THREE.CatmullRomCurve3(DESKTOP_LOOK_POINTS, false, 'catmullrom', 0.45);
-const mobileCamCurve = new THREE.CatmullRomCurve3(MOBILE_CAM_POINTS, false, 'catmullrom', 0.45);
-const mobileLookCurve = new THREE.CatmullRomCurve3(MOBILE_LOOK_POINTS, false, 'catmullrom', 0.45);
+const desktopCamCurve = new THREE.CatmullRomCurve3(DESKTOP_CAM_POINTS, false, 'catmullrom', 0.4);
+const desktopLookCurve = new THREE.CatmullRomCurve3(DESKTOP_LOOK_POINTS, false, 'catmullrom', 0.4);
+const mobileCamCurve = new THREE.CatmullRomCurve3(MOBILE_CAM_POINTS, false, 'catmullrom', 0.4);
+const mobileLookCurve = new THREE.CatmullRomCurve3(MOBILE_LOOK_POINTS, false, 'catmullrom', 0.4);
 
 export function computeCalibratedStationProgress(
   scrollY: number,

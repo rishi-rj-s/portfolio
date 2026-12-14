@@ -343,14 +343,13 @@ export class SequentialStageComponent implements OnDestroy {
 
   private measureChapterAnchors(): void {
     const anchors: number[] = [];
-    const vh = this.lastViewportH || window.innerHeight || 800;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
     for (const ch of PORTFOLIO_CHAPTERS) {
       const el = document.getElementById(ch.id);
       if (el) {
         const rectTop = el.getBoundingClientRect().top + window.scrollY;
-        const centerOffset = Math.max(0, Math.min(maxScroll, rectTop + el.offsetHeight * 0.5 - vh * 0.5));
-        anchors.push(ch.id === 'hero' ? 0 : ch.id === 'contact' ? maxScroll : centerOffset);
+        const clampedTop = Math.max(0, Math.min(maxScroll, rectTop));
+        anchors.push(ch.id === 'hero' ? 0 : ch.id === 'contact' ? maxScroll : clampedTop);
       }
     }
     if (anchors.length === PORTFOLIO_CHAPTERS.length) {
@@ -434,11 +433,13 @@ export class SequentialStageComponent implements OnDestroy {
     const dt = Math.min(0.05, this.clock.getDelta() || 0.016);
     const elapsed = this.clock.elapsedTime;
 
-    // Smooth camera rail progression
+    // Live per-frame scroll sync + crisp framerate-independent damping (zero lag behind section scroll)
+    this.syncScrollTargetFromDom(this.targetScrollProgress);
+    const damp = 1 - Math.exp(-22 * dt);
     this.smoothScrollProgress = THREE.MathUtils.lerp(
       this.smoothScrollProgress,
       this.targetScrollProgress,
-      0.18
+      damp
     );
     document.documentElement.style.setProperty('--scroll-progress', this.smoothScrollProgress.toFixed(4));
     this.scrollVelocity = THREE.MathUtils.lerp(this.scrollVelocity, 0, 0.08);

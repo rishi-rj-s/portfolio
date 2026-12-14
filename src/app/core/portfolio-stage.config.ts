@@ -98,7 +98,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Arrival',
     anchor: '#hero',
     stationT: 0.0,
-    stationPos: [2.75, 0.1, 0],
+    stationPos: [2.55, 0.05, 0],
   },
   {
     id: 'why-me',
@@ -106,7 +106,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Ethos',
     anchor: '#why-me',
     stationT: 0.2,
-    stationPos: [-3.15, 0.1, -36],
+    stationPos: [-2.65, 0.05, -36],
   },
   {
     id: 'experience',
@@ -114,7 +114,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Journey',
     anchor: '#experience',
     stationT: 0.4,
-    stationPos: [0.0, 0.15, -72],
+    stationPos: [0.0, 0.0, -72],
   },
   {
     id: 'skills',
@@ -122,7 +122,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Arsenal',
     anchor: '#skills',
     stationT: 0.6,
-    stationPos: [-3.15, 0.1, -108],
+    stationPos: [-2.65, 0.05, -108],
   },
   {
     id: 'projects',
@@ -130,7 +130,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Works',
     anchor: '#projects',
     stationT: 0.8,
-    stationPos: [2.75, 0.15, -144],
+    stationPos: [2.65, 0.05, -144],
   },
   {
     id: 'contact',
@@ -138,7 +138,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Signal',
     anchor: '#contact',
     stationT: 1.0,
-    stationPos: [-3.05, 0.1, -180],
+    stationPos: [-2.65, 0.05, -180],
   },
 ] as const;
 

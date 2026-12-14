@@ -14,13 +14,24 @@ async function maybeShot(page: Page, projectName: string, name: string) {
   });
 }
 
-async function scrollToSectionCenter(page: Page, selector: string) {
+async function scrollToSection(page: Page, selector: string) {
   await page.locator(selector).evaluate((el) => {
-    const rect = el.getBoundingClientRect();
-    const top = Math.max(0, window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2);
+    const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top);
     window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
   });
-  await page.waitForTimeout(550);
+  await page.waitForTimeout(450);
+}
+
+async function assertFitsDesktopViewport(page: Page, selector: string, isDesktop: boolean) {
+  if (!isDesktop) return;
+  const metrics = await page.locator(selector).evaluate((el) => ({
+    height: el.getBoundingClientRect().height,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+    vh: window.innerHeight,
+  }));
+  expect(metrics.height).toBeLessThanOrEqual(metrics.vh + 2);
+  expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight + 2);
 }
 
 test.describe('Sequential 3D Portfolio E2E', () => {
@@ -59,6 +70,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     );
     expect(overflowX).toBe(false);
 
+    const isDesktop = testInfo.project.name === 'desktop';
+    await assertFitsDesktopViewport(page, '#hero', isDesktop);
     await maybeShot(page, testInfo.project.name, '01-hero-obsidian');
 
     // 2. Toggle to Daylight (Comfy & Playful Light Theme)
@@ -69,18 +82,21 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.getByRole('button', { name: /Switch to Obsidian dark theme/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
 
-    // 3. Scroll sequentially through chapters (centered in viewport so 3D station locks in focus)
-    await scrollToSectionCenter(page, '#why-me');
+    // 3. Scroll sequentially through chapters (top-aligned per viewport, zero bleed)
+    await scrollToSection(page, '#why-me');
+    await assertFitsDesktopViewport(page, '#why-me', isDesktop);
     await expect(page.getByRole('heading', { name: /Why companies hire me/i })).toBeVisible();
     await page.getByText('Multi-tenant SaaS architecture').hover();
     await maybeShot(page, testInfo.project.name, '03-why-me');
 
-    await scrollToSectionCenter(page, '#experience');
+    await scrollToSection(page, '#experience');
+    await assertFitsDesktopViewport(page, '#experience', isDesktop);
     await expect(page.getByRole('heading', { name: /Journey & Foundations/i })).toBeVisible();
     await expect(page.getByText('Japanese Language Certificate')).toBeVisible();
     await maybeShot(page, testInfo.project.name, '04-experience');
 
-    await scrollToSectionCenter(page, '#skills');
+    await scrollToSection(page, '#skills');
+    await assertFitsDesktopViewport(page, '#skills', isDesktop);
     await expect(page.getByRole('heading', { name: /Shipped Stack/i })).toBeVisible();
     await page.getByRole('tab', { name: /Database & Security/i }).click();
     await expect(page.getByText('RLS multi-tenant isolation designed for Tagtics.')).toBeVisible();
@@ -88,7 +104,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await expect(page.getByText('Angular v20')).toBeVisible();
     await maybeShot(page, testInfo.project.name, '05-skills');
 
-    await scrollToSectionCenter(page, '#projects');
+    await scrollToSection(page, '#projects');
+    await assertFitsDesktopViewport(page, '#projects', isDesktop);
     await expect(page.getByRole('heading', { name: /Production\s+Systems/i })).toBeVisible();
     await page.getByRole('tab', { name: /Tagtics/i }).click();
     await expect(page.getByText(/3D Totem 02 active/i)).toBeVisible();
@@ -105,7 +122,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.getByRole('button', { name: 'Close resume menu' }).click();
 
     // 5. Chapter 05: Contact Form (Localhost submission + Signal Beacon pulse)
-    await scrollToSectionCenter(page, '#contact');
+    await scrollToSection(page, '#contact');
+    await assertFitsDesktopViewport(page, '#contact', isDesktop);
     await expect(page.getByRole('heading', { name: /LET'S TALK/i })).toBeVisible();
     await page.locator('#contact-name').fill('Akira Test');
     await page.locator('#contact-email').fill('akira@example.com');
@@ -128,7 +146,7 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     }
 
     // 7. Navigate to Case Study route and back
-    await scrollToSectionCenter(page, '#projects');
+    await scrollToSection(page, '#projects');
     await page.getByRole('tab', { name: /Tagtics/i }).click();
     await page.getByRole('link', { name: /Read Case Study/i }).click();
     await expect(page).toHaveURL(/\/work\/tagtics/);
