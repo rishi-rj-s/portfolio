@@ -388,116 +388,225 @@ function createWhyEscapementStation(mats: SharedStageMaterials, pal: ThemePalett
 }
 
 /**
- * Station 2: Ascending Career Chronometer Spire (Journey — ZERO Torii imagery)
- * 4 stepped cantilevered glass-and-titanium milestone decks rising to a precision optical caliper crown.
+ * Builds an extruded precision spur gear with trapezoidal involute-style teeth and central bore.
+ */
+function createSpurGearGeometry(
+  teeth: number,
+  outerR: number,
+  rootR: number,
+  boreR: number,
+  depth: number
+): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const step = (Math.PI * 2) / teeth;
+
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.34;
+    const a3 = a0 + step * 0.56;
+    const a4 = a0 + step * 0.72;
+
+    const p0x = Math.cos(a0) * rootR;
+    const p0y = Math.sin(a0) * rootR;
+    if (i === 0) shape.moveTo(p0x, p0y);
+    else shape.lineTo(p0x, p0y);
+
+    shape.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+    shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+    shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+    shape.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+  }
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, boreR, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.008,
+    bevelThickness: 0.008,
+  });
+  geo.center();
+  return geo;
+}
+
+/**
+ * Station 2: Skeleton Tourbillon Chronometer (Journey & Foundations — Career Timepiece)
+ * Interlocking counter-rotating spur gears, sapphire bezel, 12 hour indices & open-heart escapement.
  */
 function createChronoHelixStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[2];
   const group = new THREE.Group();
   group.position.set(...chapter.stationPos);
 
-  const spire = new THREE.Group();
-  group.add(spire);
+  const chronometer = new THREE.Group();
+  group.add(chronometer);
 
-  // Machined multi-stepped architectural foundation
-  const plinthA = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.56, 0.14, 48), mats.secondaryMetal);
-  plinthA.position.y = -1.72;
-  const plinthB = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.16, 0.12, 48), mats.metal);
-  plinthB.position.y = -1.6;
-  const plinthTrim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.016, 10, 64), mats.accent);
+  // Compact watchmaker pedestal + twin cradle stanchions (keeps head strictly below subtitle)
+  const plinthA = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.06, 0.14, 48), mats.secondaryMetal);
+  plinthA.position.y = -1.62;
+  const plinthB = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 0.11, 48), mats.metal);
+  plinthB.position.y = -1.5;
+  const plinthTrim = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.016, 10, 64), mats.accent);
   plinthTrim.rotation.x = Math.PI / 2;
-  plinthTrim.position.y = -1.58;
-  spire.add(plinthA, plinthB, plinthTrim);
+  plinthTrim.position.y = -1.48;
+  chronometer.add(plinthA, plinthB, plinthTrim);
 
-  // Twin vertical elevator spine + central illuminated drive column
-  const centerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 3.0, 20), mats.metal);
-  centerShaft.position.y = -0.05;
-  spire.add(centerShaft);
+  const pedestalNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.42, 20), mats.metal);
+  pedestalNeck.position.y = -1.28;
+  chronometer.add(pedestalNeck);
 
-  for (const ang of [0, Math.PI]) {
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.9, 10), mats.secondaryMetal);
-    rod.position.set(Math.cos(ang) * 0.22, -0.05, Math.sin(ang) * 0.22);
-    spire.add(rod);
-  }
+  // Caliper cradle holding the timepiece vertically at y = -0.34
+  const watchMount = new THREE.Group();
+  watchMount.position.y = -0.34;
+  chronometer.add(watchMount);
 
-  // Ascending precision helix conduit
-  const helixPts: THREE.Vector3[] = [];
-  for (let s = 0; s <= 44; s++) {
-    const f = s / 44;
-    const angle = f * Math.PI * 3.0;
-    const r = 0.62 - f * 0.14;
-    helixPts.push(new THREE.Vector3(Math.cos(angle) * r, -1.35 + f * 2.55, Math.sin(angle) * r));
-  }
-  const helixTube = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPts), 72, 0.026, 10, false),
-    mats.accent
+  const cradleYoke = new THREE.Mesh(
+    new THREE.TorusGeometry(1.04, 0.036, 12, 48, Math.PI * 0.72),
+    mats.secondaryMetal
   );
-  spire.add(helixTube);
+  cradleYoke.rotation.z = Math.PI * 1.14;
+  watchMount.add(cradleYoke);
 
-  // 4 cantilevered milestone decks (2020 B.Sc. -> 2023 Freelance -> Japanese Cert -> 2026 Axolon)
-  const decks: THREE.Group[] = [];
-  const deckGeo = createBeveledPanelGeometry(0.84, 0.1, 0.44, 0.05);
-  const deckGlassGeo = createBeveledPanelGeometry(0.72, 0.05, 0.34, 0.03);
-
-  for (let i = 0; i < 4; i++) {
-    const dGroup = new THREE.Group();
-    dGroup.position.y = -1.12 + i * 0.68;
-    dGroup.rotation.y = i * (Math.PI * 0.52);
-
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76 - i * 0.05, 0.016, 10, 48), mats.secondaryMetal);
-    ring.rotation.x = Math.PI / 2;
-
-    const platform = new THREE.Mesh(deckGeo, mats.secondaryMetal);
-    platform.position.x = 0.62 - i * 0.04;
-    const glassTop = new THREE.Mesh(deckGlassGeo, mats.glass);
-    glassTop.position.set(0.62 - i * 0.04, 0.06, 0);
-
-    const node = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.08, 0.14, 16),
-      i === 3 ? mats.accent : i === 2 ? mats.warm : mats.glow
-    );
-    node.position.set(0.95 - i * 0.04, 0.1, 0);
-
-    dGroup.add(ring, platform, glassTop, node);
-    spire.add(dGroup);
-    decks.push(dGroup);
+  for (const ang of [Math.PI * 0.14, Math.PI * 0.86]) {
+    const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 16), mats.accent);
+    pivotPin.rotation.z = ang - Math.PI / 2;
+    pivotPin.position.set(Math.cos(ang) * 0.99, -Math.sin(ang) * 0.99, 0);
+    watchMount.add(pivotPin);
   }
 
-  // Architectural Horizon Caliper Crown (replaces Torii completely)
-  const crown = new THREE.Group();
-  crown.position.set(0, 1.56, 0);
-  const crownRingA = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 12, 56), mats.accent);
-  crownRingA.rotation.x = Math.PI * 0.38;
-  const crownRingB = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 12, 48), mats.metal);
-  crownRingB.rotation.y = Math.PI * 0.35;
-  const crownCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mats.glow);
-  crown.add(crownRingA, crownRingB, crownCore);
-  spire.add(crown);
+  // Stepped sapphire watch bezel + inner chapter ring + winding crown
+  const outerBezel = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.085, 20, 64), mats.metal);
+  const innerRim = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.025, 12, 64), mats.accent);
+  innerRim.position.z = 0.05;
+  const caseBackRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.038, 12, 64), mats.secondaryMetal);
+  caseBackRing.position.z = -0.09;
+  const sapphireDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.024, 48), mats.glass);
+  sapphireDisc.rotation.x = Math.PI / 2;
+  sapphireDisc.position.z = 0.14;
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.2 : 0.1);
-  halo.position.y = 1.5;
+  // Knurled 2 o'clock winding crown + 4 o'clock chrono pusher
+  const crownKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 16), mats.accent);
+  crownKnob.rotation.z = Math.PI / 2 - 0.35;
+  crownKnob.position.set(Math.cos(0.35) * 1.06, Math.sin(0.35) * 1.06, 0);
+  const pusherKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 12), mats.secondaryMetal);
+  pusherKnob.rotation.z = Math.PI / 2 + 0.45;
+  pusherKnob.position.set(Math.cos(-0.45) * 1.04, Math.sin(-0.45) * 1.04, 0);
+  watchMount.add(outerBezel, innerRim, caseBackRing, sapphireDisc, crownKnob, pusherKnob);
+
+  // 12 precision dial hour baton markers around the chapter ring
+  for (let h = 0; h < 12; h++) {
+    const a = (h / 12) * Math.PI * 2;
+    const isCardinal = h % 3 === 0;
+    const baton = new THREE.Mesh(
+      new THREE.BoxGeometry(isCardinal ? 0.052 : 0.026, isCardinal ? 0.15 : 0.095, 0.045),
+      isCardinal ? mats.accent : mats.secondaryMetal
+    );
+    const r = isCardinal ? 0.74 : 0.77;
+    baton.position.set(Math.sin(a) * r, Math.cos(a) * r, 0.04);
+    baton.rotation.z = -a;
+    watchMount.add(baton);
+  }
+
+  // Exposed skeleton bridge plates supporting the movement
+  const upperBridge = new THREE.Mesh(createBeveledPanelGeometry(1.42, 0.1, 0.045, 0.03), mats.secondaryMetal);
+  upperBridge.position.set(0, 0.28, -0.08);
+  const lowerVBridgeL = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.065, 0.045), mats.secondaryMetal);
+  lowerVBridgeL.position.set(-0.24, -0.26, -0.07);
+  lowerVBridgeL.rotation.z = 0.62;
+  const lowerVBridgeR = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.065, 0.045), mats.secondaryMetal);
+  lowerVBridgeR.position.set(0.24, -0.26, -0.07);
+  lowerVBridgeR.rotation.z = -0.62;
+  watchMount.add(upperBridge, lowerVBridgeL, lowerVBridgeR);
+
+  // Precision interlocking gears inside the movement
+  const barrelGear = new THREE.Mesh(createSpurGearGeometry(20, 0.42, 0.34, 0.14, 0.045), mats.accent);
+  barrelGear.position.set(-0.18, 0.14, -0.02);
+
+  const drivePinion = new THREE.Mesh(createSpurGearGeometry(12, 0.27, 0.21, 0.07, 0.045), mats.metal);
+  drivePinion.position.set(0.28, 0.02, -0.02);
+
+  const minorWheel = new THREE.Mesh(createSpurGearGeometry(14, 0.24, 0.18, 0.06, 0.04), mats.secondaryMetal);
+  minorWheel.position.set(0.0, -0.36, -0.02);
+
+  watchMount.add(barrelGear, drivePinion, minorWheel);
+
+  // Open-heart oscillating Tourbillon balance wheel at 6 o'clock
+  const tourbillon = new THREE.Group();
+  tourbillon.position.set(0, -0.38, 0.055);
+  const balanceRim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 36), mats.glow);
+  const balanceBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.022, 0.02), mats.accent);
+  const jewelPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.045, 16), mats.warm);
+  jewelPivot.rotation.x = Math.PI / 2;
+  tourbillon.add(balanceRim, balanceBar, jewelPivot);
+  watchMount.add(tourbillon);
+
+  // Central sweeping watch hands (hour, minute, second + cap)
+  const hourHandPivot = new THREE.Group();
+  hourHandPivot.position.z = 0.085;
+  const hourBlade = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.44, 0.022), mats.metal);
+  hourBlade.position.y = 0.16;
+  hourHandPivot.add(hourBlade);
+
+  const minuteHandPivot = new THREE.Group();
+  minuteHandPivot.position.z = 0.105;
+  const minuteBlade = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.68, 0.018), mats.accent);
+  minuteBlade.position.y = 0.26;
+  minuteHandPivot.add(minuteBlade);
+
+  const secondHandPivot = new THREE.Group();
+  secondHandPivot.position.z = 0.122;
+  const secondBlade = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.78, 0.012), mats.glow);
+  secondBlade.position.y = 0.25;
+  secondHandPivot.add(secondBlade);
+
+  const centerArbor = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.18, 20), mats.accent);
+  centerArbor.rotation.x = Math.PI / 2;
+  centerArbor.position.z = 0.06;
+
+  watchMount.add(hourHandPivot, minuteHandPivot, secondHandPivot, centerArbor);
+
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.2, pal.isDark ? 0.18 : 0.09);
+  halo.position.y = -0.34;
   group.add(halo);
+
+  let windImpulse = 0;
 
   return {
     index: 2,
     id: chapter.id,
-    label: 'Ascending Career Chronometer',
+    label: 'Skeleton Tourbillon Chronometer',
     group,
-    interactiveRoots: [spire],
+    interactiveRoots: [watchMount],
+    triggerAction: () => {
+      windImpulse = 1.0;
+    },
     update: (state, focusWeight) => {
       if (focusWeight <= 0.02) return;
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
-      spire.rotation.y = t * 0.22 + state.pointerX * 0.28;
-      decks.forEach((d, idx) => {
-        d.rotation.y = idx * (Math.PI * 0.52) + Math.sin(t * 0.7 + idx) * 0.1;
-      });
-      crownRingA.rotation.z = t * 0.55;
-      crownRingB.rotation.x = t * 0.75;
-      crownCore.rotation.y = -t * 0.9;
+      windImpulse = THREE.MathUtils.lerp(windImpulse, 0, 0.04);
+
+      chronometer.rotation.y = THREE.MathUtils.lerp(chronometer.rotation.y, state.pointerX * 0.28, 0.07);
+      watchMount.rotation.x = THREE.MathUtils.lerp(watchMount.rotation.x, -state.pointerY * 0.14, 0.07);
+
+      const gearSpeed = (0.55 + windImpulse * 4.5) * (state.reducedMotion ? 0.2 : 1);
+      barrelGear.rotation.z = t * gearSpeed;
+      drivePinion.rotation.z = -t * gearSpeed * (20 / 12);
+      minorWheel.rotation.z = t * gearSpeed * (20 / 14);
+
+      tourbillon.rotation.z = Math.sin(t * (3.8 + windImpulse * 5)) * 1.15;
+      secondHandPivot.rotation.z = -(t * (0.45 + windImpulse * 2.2));
+      minuteHandPivot.rotation.z = -(0.52 + t * 0.06);
+      hourHandPivot.rotation.z = -(1.45 + t * 0.008);
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.2 : 0.1;
+      halo.material.opacity = nextPal.isDark ? 0.18 : 0.09;
     },
   };
 }
