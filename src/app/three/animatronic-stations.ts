@@ -628,7 +628,9 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   stageRim.position.y = -0.94;
   stageTurntable.add(stageBase, stageRim);
 
-  const dioramaRadius = 1.44;
+  const dioramaRadius = 1.48;
+  const projectCount = 5;
+  const angleStep = (Math.PI * 2) / projectCount;
   const totems: { root: THREE.Group; animatePart: THREE.Object3D }[] = [];
 
   const makePedestal = () => {
@@ -727,7 +729,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     uiAssembly.add(targetCard, pin, pinHead, rlsRing);
     root.add(uiAssembly);
 
-    const ang = Math.PI * 0.5;
+    const ang = angleStep * 1;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: uiAssembly });
@@ -755,7 +757,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     vault.add(glassVitrine, capTop, capBot, corePrism, sealRing);
     root.add(vault);
 
-    const ang = Math.PI;
+    const ang = angleStep * 2;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: vault });
@@ -792,10 +794,54 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     matrix.add(outerCage);
 
     root.add(matrix);
-    const ang = Math.PI * 1.5;
+    const ang = angleStep * 3;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: matrix });
+  }
+
+  // 4: KanjiQuest N4 & N5 — 3D Niwa Shrine Gate & Levitating Kanji Prism
+  {
+    const root = new THREE.Group();
+    root.userData['projectIndex'] = 4;
+    root.add(makePedestal());
+
+    const shrine = new THREE.Group();
+    shrine.position.y = -0.1;
+
+    // Twin tapered pillars + plinth shoes
+    for (const px of [-0.34, 0.34]) {
+      const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.14, 16), mats.secondaryMetal);
+      shoe.position.set(px, -0.58, 0);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.056, 1.12, 16), mats.accent);
+      pillar.position.set(px, 0.0, 0);
+      shrine.add(shoe, pillar);
+    }
+
+    // Lower tie beam (Nuki) & curved top lintel (Kasagi)
+    const tieBeam = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.065, 0.075), mats.secondaryMetal);
+    tieBeam.position.set(0, 0.34, 0);
+    const topLintel = new THREE.Mesh(createBeveledPanelGeometry(1.18, 0.1, 0.13, 0.03), mats.metal);
+    topLintel.position.set(0, 0.56, 0);
+    const crestCap = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.045, 0.15), mats.accent);
+    crestCap.position.set(0, 0.62, 0);
+    const centerPlaque = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.085), mats.warm);
+    centerPlaque.position.set(0, 0.45, 0);
+
+    // Levitating Kanji study crystal inside the gate
+    const kanjiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.glow);
+    kanjiCore.position.set(0, -0.02, 0);
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.016, 10, 40), mats.accent);
+    haloRing.position.set(0, -0.02, 0);
+    haloRing.rotation.x = Math.PI * 0.38;
+
+    shrine.add(tieBeam, topLintel, crestCap, centerPlaque, kanjiCore, haloRing);
+    root.add(shrine);
+
+    const ang = angleStep * 4;
+    root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
+    stageTurntable.add(root);
+    totems.push({ root, animatePart: shrine });
   }
 
   const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.2 : 0.1);
@@ -813,8 +859,12 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
       if (focusWeight <= 0.02) return;
       const t = state.time * (state.reducedMotion ? 0.15 : 1);
 
-      const targetYaw = -(state.activeProjectIndex * Math.PI * 0.5);
-      currentTurnYaw = THREE.MathUtils.lerp(currentTurnYaw, targetYaw, 0.085);
+      const desiredMod = -(state.activeProjectIndex * angleStep);
+      const shortestDelta = Math.atan2(
+        Math.sin(desiredMod - currentTurnYaw),
+        Math.cos(desiredMod - currentTurnYaw)
+      );
+      currentTurnYaw += shortestDelta * 0.12;
       stageTurntable.rotation.y = currentTurnYaw + state.pointerX * 0.14;
 
       totems.forEach((totem, idx) => {

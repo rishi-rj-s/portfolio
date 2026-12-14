@@ -140,8 +140,15 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await scrollToSection(page, '#projects');
     await assertFitsDesktopViewport(page, '#projects', isDesktop);
     await expect(page.getByRole('heading', { name: /Production\s+Systems/i })).toBeVisible();
+    await page.getByRole('tab', { name: /KanjiQuest N4 & N5/i }).click();
+    await expect(page.getByText(/3D Totem 05 active/i)).toBeVisible();
+    await expect(page.locator('a[href="https://github.com/rishi-rj-s/learnJapanese3d"]')).toBeVisible();
+    await page.waitForTimeout(550);
+    await maybeShot(page, testInfo.project.name, '07b-projects-kanjiquest');
+
     await page.getByRole('tab', { name: /Tagtics/i }).click();
     await expect(page.getByText(/3D Totem 02 active/i)).toBeVisible();
+    await page.waitForTimeout(550);
     await maybeShot(page, testInfo.project.name, '06-projects-obsidian');
 
     await page.getByRole('button', { name: /Switch to Daylight light theme/i }).click();

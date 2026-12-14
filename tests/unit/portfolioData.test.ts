@@ -11,7 +11,9 @@ describe('Portfolio Content & Case Study Integrity', () => {
   });
 
   it('links every caseStudySlug in projects to a valid case study definition', () => {
-    expect(projects.length).toBe(4);
+    expect(projects.length).toBe(5);
+    const kanjiQuest = projects.find((p) => p.title.includes('KanjiQuest'));
+    expect(kanjiQuest?.links.source).toBe('https://github.com/rishi-rj-s/learnJapanese3d');
     for (const proj of projects) {
       expect(proj.stack.length).toBeGreaterThan(0);
       if (proj.caseStudySlug) {

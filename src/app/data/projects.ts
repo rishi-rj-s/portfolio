@@ -72,4 +72,17 @@ export const projects: Project[] = [
       live: 'https://app.gauzy.co/#/auth/login',
     },
   },
+  {
+    title: 'KanjiQuest N4 & N5',
+    type: '3D EdTech · PWA',
+    year: '2026',
+    outcome:
+      'Built a procedural Three.js 3D Japanese kanji dojo with SRS exam cramming, 8 game modes, and offline PWA support.',
+    description:
+      'Engineered an interactive 3D world covering 350 JLPT N4/N5 kanji across 19 missions with free-roam shrine navigation, sika deer & avatar rigs, 6 question kinds, genre soundtracks, IndexedDB backup via Zustand, and Vitest + Playwright suites.',
+    stack: ['React 19', 'Three.js', 'TypeScript', 'Zustand', 'IndexedDB', 'Vite PWA'],
+    links: {
+      source: 'https://github.com/rishi-rj-s/learnJapanese3d',
+    },
+  },
 ];

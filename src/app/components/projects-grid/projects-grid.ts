@@ -53,7 +53,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
           </div>
 
           <!-- Architectural Underlined Project Tabs -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 border-b border-[var(--color-border)]" role="tablist" aria-label="Featured projects">
+          <div class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:flex lg:flex-nowrap lg:justify-between lg:gap-x-3 border-b border-[var(--color-border)]" role="tablist" aria-label="Featured projects">
             @for (proj of projects; track proj.title; let i = $index) {
               <button
                 type="button"
@@ -61,12 +61,12 @@ import { StageBridgeService } from '../../services/stage-bridge';
                 [attr.aria-selected]="activeIndex() === i"
                 (click)="selectProject(i)"
                 [style.borderBottomColor]="activeIndex() === i ? 'var(--color-primary)' : 'transparent'"
-                class="pb-2.5 pr-3 border-b-2 text-left cursor-pointer transition-colors -mb-[1px]"
+                class="pb-2.5 pr-1 border-b-2 text-left cursor-pointer transition-colors -mb-[1px] shrink-0"
               >
                 <div class="text-[10px] font-mono text-[var(--color-primary)] font-bold">0{{ i + 1 }} · {{ proj.year }}</div>
                 <div
                   [style.color]="activeIndex() === i ? 'var(--color-text)' : 'var(--color-text-muted)'"
-                  class="text-xs sm:text-sm font-bold truncate mt-0.5"
+                  class="text-xs font-bold whitespace-nowrap mt-0.5"
                 >
                   {{ proj.title }}
                 </div>
@@ -134,7 +134,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
           }
         </div>
 
-        <!-- Right 6 cols completely open for Station 4: 4 Architectural Showcase Dioramas -->
+        <!-- Right 6 cols completely open for Station 4: 5 Architectural Showcase Dioramas -->
         <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
       </div>
     </section>

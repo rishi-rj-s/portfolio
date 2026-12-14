@@ -54,6 +54,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
       expect(station.group.position.z).toBe(PORTFOLIO_CHAPTERS[idx].stationPos[2]);
       expect(station.interactiveRoots.length).toBeGreaterThan(0);
     });
+    expect(stations[4].interactiveRoots).toHaveLength(5);
 
     // Simulate interactive frame updates across all stations
     const baseState = {
