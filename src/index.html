@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="obsidian" class="dark">
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
   <!-- ===================================
@@ -63,166 +63,28 @@
   <base href="/">
   <link rel="icon" type="image/gif" href="r.gif">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/seo/Rishi.jpeg">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#050507">
 
-  <!-- ===================================
-       CRITICAL THEME & LOADER SYSTEM
-       =================================== -->
+  <!-- Pre-paint 2-Theme Sync (Zero Flash) -->
   <script>
     (function () {
       try {
         var d = document.documentElement;
         var saved = localStorage.getItem('theme');
-        // Default: Pure Void (dark) when nothing is saved
-        var theme = saved || 'dark';
-        if (theme !== 'light') d.classList.add('dark');
-        if (['ocean','sunset','cyberpunk','forest'].includes(theme)) d.classList.add('theme-' + theme);
-        var bgMap = {dark:'#000',ocean:'#0d1b32',sunset:'#2b0a0a',cyberpunk:'#09090b',forest:'#052e16',light:'#fff'};
-        d.style.backgroundColor = bgMap[theme] || '#000';
+        var isLight = saved === 'daylight' || saved === 'light';
+        var theme = isLight ? 'daylight' : 'obsidian';
+        d.setAttribute('data-theme', theme);
+        d.classList.remove('dark', 'light');
+        d.classList.add(isLight ? 'light' : 'dark');
+        d.style.colorScheme = isLight ? 'light' : 'dark';
+        d.style.backgroundColor = isLight ? '#faf6ee' : '#050507';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isLight ? '#faf6ee' : '#050507');
       } catch (e) {}
     })();
   </script>
 
-  <style>
-    #app-loader {
-      --l-accent: #6366f1;
-      --l-bg: #000;
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: var(--l-bg) !important;
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-      overflow: hidden;
-      perspective: 1200px;
-    }
-
-    #app-loader.fade-out {
-      opacity: 0;
-      transform: scale(1.05);
-      transition: opacity 0.55s ease, transform 0.55s ease;
-      pointer-events: none;
-    }
-
-    .loader-grid {
-      position: absolute;
-      inset: -100% -50%;
-      background-image:
-        linear-gradient(rgba(99, 102, 241, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(99, 102, 241, 0.1) 1px, transparent 1px);
-      background-size: 50px 50px;
-      mask-image: radial-gradient(circle at center, black, transparent 70%);
-      transform: translate3d(0,0,-200px) rotateX(45deg);
-      opacity: 0.2;
-    }
-
-    .loader-content {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2.5rem;
-      z-index: 10;
-    }
-
-    .l-optic {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .l-ring {
-      position: absolute;
-      inset: 0;
-      border: 1px solid rgba(99, 102, 241, 0.2);
-      border-radius: 50%;
-    }
-
-    .l-ring-active {
-      position: absolute;
-      inset: 15px;
-      border: 2px solid var(--l-accent);
-      border-radius: 50%;
-      border-top-color: transparent;
-      border-bottom-color: transparent;
-      animation: l-spin 3s linear infinite;
-    }
-
-    .l-scan {
-      position: absolute;
-      width: 2px;
-      height: 50%;
-      top: 0;
-      left: 50%;
-      background: linear-gradient(to top, var(--l-accent), transparent);
-      transform-origin: bottom center;
-      animation: l-spin 6s linear infinite;
-      margin-left: -1px;
-    }
-
-    .l-bar-track {
-      width: 240px;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .l-bar-fill {
-      position: absolute;
-      inset: 0;
-      background: var(--l-accent);
-      transform: translate3d(-100%, 0, 0);
-      box-shadow: 0 0 15px var(--l-accent);
-      animation: l-progress 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-    }
-
-    .l-status {
-      font-size: 10px;
-      letter-spacing: 0.4em;
-      opacity: 0.6;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 600;
-    }
-
-    .l-dot {
-      width: 5px;
-      height: 5px;
-      background: var(--l-accent);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--l-accent);
-      animation: l-blink 0.8s infinite alternate;
-    }
-
-    @keyframes l-spin { to { transform: rotate(360deg); } }
-    @keyframes l-progress {
-      0% { transform: translate3d(-100%,0,0); }
-      50% { transform: translate3d(0,0,0); }
-      100% { transform: translate3d(100%,0,0); }
-    }
-    @keyframes l-blink { from { opacity: 1; } to { opacity: 0.3; } }
-
-    /* Scroll lock only while loader is up — content stays painted underneath */
-    html:not(.app-loaded),
-    html:not(.app-loaded) body {
-      overflow: hidden !important;
-      height: 100vh !important;
-    }
-  </style>
-
   <script>
-    // Non-critical CSS after first paint
     requestAnimationFrame(function () {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
@@ -235,44 +97,22 @@
 <body>
   <app-root></app-root>
 
-  <div id="app-loader" aria-hidden="true">
-    <div class="loader-grid"></div>
-    <div class="loader-content">
-      <div class="l-optic">
-        <div class="l-ring"></div>
-        <div class="l-ring-active"></div>
-        <div class="l-scan"></div>
-        <svg width="40" height="40" viewBox="0 0 40 40" style="position:relative;z-index:5" aria-hidden="true">
-          <path d="M20 5V35M5 20H35" stroke="#6366f1" stroke-width="1" stroke-dasharray="2 2" />
-          <circle cx="20" cy="20" r="3" fill="#6366f1" />
-        </svg>
-      </div>
-      <div class="l-bar-track">
-        <div class="l-bar-fill"></div>
-      </div>
-      <div class="l-status">
-        <div class="l-dot"></div>
-        <span id="loader-status"></span>
-      </div>
-    </div>
-  </div>
-
   <noscript>
-    <div style="max-width:640px;margin:0 auto;padding:48px 24px;color:#fff;background:#000;min-height:100vh;font-family:system-ui,sans-serif;line-height:1.6;">
+    <div style="max-width:640px;margin:0 auto;padding:48px 24px;color:#f5f5f7;background:#050507;min-height:100vh;font-family:system-ui,sans-serif;line-height:1.6;">
       <p style="letter-spacing:0.2em;font-size:12px;opacity:0.7;margin:0 0 12px;">FULL-STACK ENGINEER · ANGULAR &amp; NESTJS</p>
       <h1 style="letter-spacing:2px;margin:0 0 16px;font-size:28px;">RISHIRAJ SAJEEV</h1>
       <p style="opacity:0.85;margin:0 0 12px;">Angular Developer at Axolon. Builds enterprise-style Angular frontends and production SaaS backends — always open to interesting offers and news.</p>
       <p style="opacity:0.7;margin:0 0 24px;font-size:14px;">Core stack: NestJS, Node.js, Express, Angular, React, Next.js, TypeScript, PostgreSQL, MongoDB, Redis, Docker, AWS.</p>
       <p style="opacity:0.7;margin:0 0 8px;font-size:14px;"><strong style="opacity:1;">Selected work:</strong> Green Power India (case study), Tagtics (case study), Ever-Gauzy, Fashion Studio.</p>
       <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px;font-family:ui-monospace,monospace;font-size:13px;">
-        <a href="https://github.com/rishi-rj-s" style="color:#6366f1;text-decoration:none">GITHUB</a>
-        <a href="https://www.linkedin.com/in/rishiraj-sajeev" style="color:#6366f1;text-decoration:none">LINKEDIN</a>
-        <a href="mailto:rishirajsajeev@gmail.com" style="color:#6366f1;text-decoration:none">EMAIL</a>
-        <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" style="color:#6366f1;text-decoration:none">RESUME</a>
+        <a href="https://github.com/rishi-rj-s" style="color:#d2ff00;text-decoration:none">GITHUB</a>
+        <a href="https://www.linkedin.com/in/rishiraj-sajeev" style="color:#d2ff00;text-decoration:none">LINKEDIN</a>
+        <a href="mailto:rishirajsajeev@gmail.com" style="color:#d2ff00;text-decoration:none">EMAIL</a>
+        <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" style="color:#d2ff00;text-decoration:none">RESUME</a>
       </div>
     </div>
   </noscript>
-  <script src="https://cdn.tagtics.online/client.js"></script>
+  <script src="https://cdn.tagtics.online/client.js" defer></script>
 </body>
 
 </html>

@@ -1,28 +1,26 @@
 @import "tailwindcss";
 
 /* ===================================
-   CRITICAL CSS ONLY — Render-blocking
-   Keep this as small as possible
+   CRITICAL CSS — 2-Theme Design System
+   1. Obsidian (Dark / Black Premium)
+   2. Daylight (Comfy & Playful Light)
    =================================== */
 
-/* Critical fonts only — extra weights / Playfair load via styles-deferred.css */
 @font-face {
   font-family: 'Clash Display';
   src: url('./assets/fonts/clash-display-700.woff2') format('woff2');
   font-weight: 700;
-  font-display: optional;
+  font-display: swap;
   font-style: normal;
 }
 @font-face {
   font-family: 'Clash Display';
   src: url('./assets/fonts/clash-display-400.woff2') format('woff2');
   font-weight: 400;
-  font-display: optional;
+  font-display: swap;
   font-style: normal;
 }
 
-/* CLS Prevention: Size-adjusted fallback font to match Clash Display metrics.
-   This ensures text doesn't reflow when the web font loads. */
 @font-face {
   font-family: 'Clash Display Fallback';
   src: local('Arial');
@@ -32,132 +30,127 @@
   line-height-override: normal;
 }
 
-/* Light mode theme */
-:root {
-  --color-background: #ffffff;
-  --color-card: #f8fafc;
-  --color-card-hover: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-text: #020617;
-  --color-text-muted: #475569;
-  --color-text-secondary: #334155;
-  --color-primary: #4f46e5; /* Slightly darker indigo for contrast */
-  --color-accent: #7c3aed;
-  --navbar-height: 64px;
+:root,
+:root[data-theme='obsidian'] {
+  color-scheme: dark;
+  --color-background: #050507;
+  --color-card: rgba(12, 13, 18, 0.78);
+  --color-card-solid: #0c0d12;
+  --color-card-hover: rgba(24, 26, 36, 0.88);
+  --color-border: rgba(255, 255, 255, 0.10);
+  --color-border-strong: rgba(210, 255, 0, 0.35);
+  --color-text: #f5f5f7;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-primary: #d2ff00;
+  --color-primary-ink: #050507;
+  --color-accent: #38bdf8;
+  --color-radius-card: 1.25rem;
+  --shadow-card: 0 24px 60px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --navbar-height: 68px;
   --font-sans: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
-  --font-serif: 'Playfair Display', serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
 }
 
-/* Dark mode theme - Pure Void */
-:root.dark {
-  --color-background: #000000; /* Pure Black */
-  --color-card: #0a0a0a;
-  --color-card-hover: #1a1a1a;
-  --color-border: #262626;
-  --color-text: #ffffff;
-  --color-text-muted: #ffffff;
-  --color-text-secondary: #ffffff;
-  --color-primary: #ffffff; /* Stark White for contrast */
-  --color-accent: #333333;
-}
-
-/* --- Curated Themes --- */
-
-/* Ocean */
-:root.theme-ocean {
-  --color-background: #0d1b32; /* Deep Blue */
-  --color-card: #152744;
-  --color-card-hover: #21365b;
-  --color-border: #2a416a;
-  --color-text: #e2e8f0;
-  --color-text-muted: #e2e8f0;
-  --color-text-secondary: #e2e8f0;
-  --color-primary: #38bdf8; /* Sky Blue */
-  --color-accent: #0ea5e9;
-}
-
-/* Sunset */
-:root.theme-sunset {
-  --color-background: #2b0a0a; /* Deep Red-Brown */
-  --color-card: #451212;
-  --color-card-hover: #5c1b1b;
-  --color-border: #7f2e2e;
-  --color-text: #ffe4e6;
-  --color-text-muted: #ffe4e6;
-  --color-text-secondary: #ffe4e6;
-  --color-primary: #fb7185; /* Rose */
-  --color-accent: #f43f5e;
-}
-
-/* Cyberpunk */
-:root.theme-cyberpunk {
-  --color-background: #09090b; /* Zinc 950 */
-  --color-card: #18181b;
-  --color-card-hover: #27272a;
-  --color-border: #3f3f46;
-  --color-text: #e4e4e7;
-  --color-text-muted: #e4e4e7;
-  --color-text-secondary: #e4e4e7;
-  --color-primary: #d946ef; /* Fuchsia */
-  --color-accent: #8b5cf6; /* Violet */
-}
-
-/* Forest */
-:root.theme-forest {
-  --color-background: #052e16;
-  --color-card: #064e3b;
-  --color-card-hover: #065f46;
-  --color-border: #047857;
-  --color-text: #ecfdf5;
-  --color-text-muted: #ecfdf5;
-  --color-text-secondary: #ecfdf5;
-  --color-primary: #34d399;
-  --color-accent: #10b981;
+:root[data-theme='daylight'] {
+  color-scheme: light;
+  --color-background: #faf6ee;
+  --color-card: rgba(255, 253, 248, 0.84);
+  --color-card-solid: #fffdf8;
+  --color-card-hover: rgba(245, 236, 222, 0.94);
+  --color-border: rgba(24, 24, 27, 0.11);
+  --color-border-strong: rgba(234, 76, 56, 0.38);
+  --color-text: #18181b;
+  --color-text-secondary: #3f3f46;
+  --color-text-muted: #57534e;
+  --color-primary: #ea4c38;
+  --color-primary-ink: #fffdf8;
+  --color-accent: #0d9488;
+  --color-radius-card: 1.65rem;
+  --shadow-card: 0 22px 48px -16px rgba(105, 82, 54, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --navbar-height: 68px;
 }
 
 html {
-  color-scheme: light dark;
-  scroll-padding-top: var(--navbar-height);
-  /* Initial background on html prevents white flash on dark themes.
-     The inline theme script in index.html also sets this immediately. */
   background-color: var(--color-background);
-  transition: background-color 0.5s ease;
+  scroll-padding-top: var(--navbar-height);
+  transition: background-color 0.4s ease;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: transparent; /* Must stay transparent so WebGL canvas at z-index:-10 shows through */
+  margin: 0;
+  background-color: transparent;
   color: var(--color-text);
-  transition: color 0.5s ease;
   font-family: var(--font-sans);
   overflow-x: hidden;
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  transition: color 0.35s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+
 body::-webkit-scrollbar,
-html::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
 }
 
 .font-serif {
   font-family: var(--font-serif);
 }
 
-/* Section spacing to account for fixed navbar */
-section {
+/* Mobile-safe full-stage viewport helpers */
+.stage-canvas-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.chapter-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.chapter-section {
   scroll-margin-top: var(--navbar-height);
+}
+
+.glass-panel {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--color-radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(14px) saturate(1.12);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--color-border-strong);
+}
+
+:root[data-theme='obsidian'] .theme-inverse {
+  filter: invert(1) brightness(1.05);
 }
 
 @media (max-width: 768px) {
   :root {
-    --navbar-height: 56px;
+    --navbar-height: 58px;
+  }
+
+  .glass-panel {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 }
 
-/* Content must paint immediately — never gate FCP/LCP on JS (.app-loaded) */
-
-/* Lenis Recommended CSS */
+/* Lenis smooth scroll baseline */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -169,12 +162,4 @@ html.lenis body {
 
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
-}
-
-:root.dark .theme-inverse,
-:root.theme-ocean .theme-inverse,
-:root.theme-sunset .theme-inverse,
-:root.theme-cyberpunk .theme-inverse,
-:root.theme-forest .theme-inverse {
-  filter: invert(1) brightness(1) !important;
 }

@@ -14,7 +14,11 @@
     "build:prod": "ng build --configuration production",
     "build": "node set-env.js && pnpm run build:prod",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:all": "pnpm run test:unit && pnpm run build && pnpm run test:e2e",
     "serve:ssr:rishiraj-portfolio": "node dist/rishiraj-portfolio/server/server.mjs"
   },
   "prettier": {
@@ -51,19 +55,22 @@
     "@angular/build": "^21.2.13",
     "@angular/cli": "^21.2.13",
     "@angular/compiler-cli": "^21.2.15",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.1.17",
     "@types/express": "^5.0.1",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^20.17.19",
     "@types/three": "^0.182.0",
     "jasmine-core": "~5.9.0",
+    "jsdom": "^31.3.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.32.1"
 }
