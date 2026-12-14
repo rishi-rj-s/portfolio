@@ -11,8 +11,8 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
   imports: [RouterLink, ArchitectureDiagram],
   template: `
     @if (study(); as s) {
-      <main class="min-h-screen pt-28 md:pt-36 pb-20 px-6 md:px-28">
-        <div class="max-w-3xl mx-auto">
+      <main class="min-h-screen pt-24 md:pt-32 pb-20 px-4 sm:px-6 md:px-16">
+        <div class="max-w-3xl mx-auto glass-panel p-6 sm:p-10">
           <a routerLink="/" fragment="projects"
              class="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-10">
             <span aria-hidden="true">←</span> Selected works

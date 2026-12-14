@@ -16,9 +16,9 @@ import * as THREE from 'three';
 import {
   PORTFOLIO_CHAPTERS,
   THEME_PALETTES,
-  computeSequentialCameraPose,
   shouldResizeWebGLCanvas,
 } from '../core/portfolio-stage.config';
+import { computeSequentialCameraPose } from './stage-spline';
 import { Theme } from '../services/theme';
 import { ScrollService } from '../services/scroll';
 import { StageBridgeService } from '../services/stage-bridge';

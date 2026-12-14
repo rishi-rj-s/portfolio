@@ -3,10 +3,10 @@ import {
   PORTFOLIO_CHAPTERS,
   THEME_PALETTES,
   clamp01,
-  computeSequentialCameraPose,
   normalizeThemeOption,
   shouldResizeWebGLCanvas,
 } from '../../src/app/core/portfolio-stage.config';
+import { computeSequentialCameraPose } from '../../src/app/three/stage-spline';
 
 describe('Portfolio Stage Config & 2-Theme Palette', () => {
   it('provides exactly 2 distinct themes: obsidian (dark) and daylight (light)', () => {

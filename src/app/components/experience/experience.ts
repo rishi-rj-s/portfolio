@@ -1,68 +1,126 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { profile } from '../../data/profile';
 
 @Component({
   selector: 'app-experience',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="h-full flex flex-col justify-center">
-      <h2 class="text-3xl font-bold text-[var(--color-text)] mb-4 flex items-center gap-3">
-        <span class="text-5xl text-[var(--color-text)]">01</span> EXPERIENCE
-      </h2>
-      <p class="text-sm md:text-base text-[var(--color-text-muted)] mb-8 max-w-xl">
-        {{ profile.currentTitle }}. Full stack background across NestJS, Angular, React, and Next.js — {{ profile.availability }}
-      </p>
+    <section
+      id="experience"
+      class="chapter-section relative min-h-[90svh] py-20 md:py-28 px-5 sm:px-8 md:px-16 lg:px-24 flex items-center"
+    >
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-2">
+            <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-[var(--color-primary)] font-bold">
+              02 · Career &amp; Credentials
+            </span>
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[var(--color-text)] leading-[0.95]">
+              Journey &amp; Foundations
+            </h2>
+            <p class="text-sm md:text-base text-[var(--color-text-secondary)] max-w-xl leading-relaxed">
+              {{ profile.currentTitle }}. Production delivery across Angular, NestJS, React, and Next.js.
+            </p>
+          </div>
 
-      <div class="relative pl-8 border-l border-[var(--color-border)] space-y-12">
-        <div class="relative group">
-          <div class="absolute -left-[37px] top-0 w-4 h-4 rounded-full bg-[var(--color-background)] border-2 border-[var(--color-text)] group-hover:scale-125 transition-transform duration-300"></div>
-
-          <div class="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-            <h3 class="text-xl font-bold text-[var(--color-text)]">Angular Developer</h3>
-            <div class="w-fit flex shrink-0 items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--color-card-hover)]/40 border border-[var(--color-border)] backdrop-blur-sm">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Work Experience -->
+            <div class="glass-panel p-5 space-y-5">
+              <div class="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+                <span class="text-xs font-mono uppercase tracking-widest text-[var(--color-primary)] font-bold">
+                  Experience
                 </span>
-                <span class="text-xs font-bold tracking-wider text-[var(--color-text)] uppercase whitespace-nowrap">April 2026 – Present</span>
+                <span class="text-[10px] font-mono text-[var(--color-text-muted)]">2023 – PRESENT</span>
+              </div>
+
+              <div class="space-y-4">
+                <article class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-[var(--color-text)]">Angular Developer</h3>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                      Apr 2026–Now
+                    </span>
+                  </div>
+                  <a
+                    href="https://www.linkedin.com/company/axolonerp/posts"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline"
+                  >
+                    Axolon <span aria-hidden="true">→</span>
+                  </a>
+                  <ul class="text-xs text-[var(--color-text-muted)] space-y-1 list-disc list-outside ml-4">
+                    <li>Shipping enterprise Angular features with scalable UI architecture.</li>
+                    <li>Implementing patterns for complex business logic in an ERP codebase.</li>
+                  </ul>
+                </article>
+
+                <article class="space-y-1.5 pt-3 border-t border-[var(--color-border)]">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-[var(--color-text)]">Full Stack Engineer</h3>
+                    <span class="text-[10px] font-mono text-[var(--color-text-muted)]">2023 – Mar 2026</span>
+                  </div>
+                  <div class="text-xs font-medium text-[var(--color-text-secondary)]">
+                    Independent / Freelance
+                  </div>
+                  <ul class="text-xs text-[var(--color-text-muted)] space-y-1 list-disc list-outside ml-4">
+                    <li>Delivered client &amp; SaaS products end-to-end (Green Power India, Tagtics).</li>
+                    <li>Operated production backends on AWS EC2 with payments, auth, &amp; Postgres/Mongo.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+
+            <!-- Education & Certifications -->
+            <div class="glass-panel p-5 space-y-5 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+                  <span class="text-xs font-mono uppercase tracking-widest text-[var(--color-accent)] font-bold">
+                    Education &amp; Lang
+                  </span>
+                  <span class="text-[10px] font-mono text-[var(--color-text-muted)]">FOUNDATION</span>
+                </div>
+
+                <article class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-[var(--color-text)]">B.Sc. Computer Science</h3>
+                    <span class="text-[10px] font-mono text-[var(--color-text-muted)]">2020 – 2023</span>
+                  </div>
+                  <p class="text-xs text-[var(--color-text-muted)]">University of Kerala, India</p>
+                </article>
+
+                <article class="space-y-1.5 pt-3 border-t border-[var(--color-border)]">
+                  <h3 class="text-base font-bold text-[var(--color-text)]">
+                    Japanese Language Certificate
+                  </h3>
+                  <p class="text-xs text-[var(--color-text-muted)]">
+                    Upper-Beginner Level — cross-cultural engineering communication &amp; N4/N5 fluency track.
+                  </p>
+                  <a
+                    href="https://www.credly.com/badges/1dbf4ba3-e87b-48eb-8411-2d5a76b379be/linked_in_profile"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:underline pt-0.5"
+                  >
+                    View Credly Badge <span aria-hidden="true">→</span>
+                  </a>
+                </article>
+              </div>
+
+              <div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-[11px] font-mono text-[var(--color-text-muted)]">
+                <span>English · Japanese CV ready</span>
+                <span class="text-[var(--color-primary)]">履歴書対応</span>
+              </div>
             </div>
           </div>
-
-          <h4 class="mb-4">
-            <a href="https://www.linkedin.com/company/axolonerp/posts" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 text-sm text-[var(--color-text)] hover:text-[var(--color-primary)] hover:underline group/company transition-all font-medium">
-               Axolon
-               <span class="group-hover/company:translate-x-1 transition-transform">→</span>
-            </a>
-          </h4>
-
-          <ul class="text-[var(--color-text-muted)] space-y-2 list-disc list-outside ml-4">
-            <li>Shipping enterprise Angular features with a focus on scalable UI architecture and performance.</li>
-            <li>Implementing robust patterns for complex business logic in a production ERP-style codebase.</li>
-          </ul>
         </div>
 
-        <div class="relative group">
-          <div class="absolute -left-[37px] top-0 w-4 h-4 rounded-full bg-[var(--color-background)] border-2 border-[var(--color-text)] group-hover:scale-125 transition-transform duration-300"></div>
-
-          <div class="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-            <h3 class="text-xl font-bold text-[var(--color-text)]">Full Stack Engineering (Freelance)</h3>
-            <div class="w-fit flex shrink-0 items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--color-card-hover)]/40 border border-[var(--color-border)] backdrop-blur-sm">
-                <span class="h-1.5 w-1.5 rounded-full bg-[var(--color-text-muted)]"></span>
-                <span class="text-xs font-bold tracking-wider text-[var(--color-text)] uppercase whitespace-nowrap">2023 – March 2026</span>
-            </div>
-          </div>
-
-          <h4 class="text-base text-[var(--color-text-secondary)] mb-4">Independent / Freelance Full Stack</h4>
-
-          <ul class="text-[var(--color-text-muted)] space-y-2 list-disc list-outside ml-4">
-            <li>Delivered client and SaaS products end-to-end (Green Power India, Tagtics) — UI, schema, APIs, deploy.</li>
-            <li>Operated production backends on AWS EC2 with payments, auth, and Postgres/Mongo/Redis data layers.</li>
-          </ul>
-        </div>
+        <!-- Right viewport reserved for Station 2: Chrono-Helix & Origami Crest -->
+        <div class="hidden lg:block lg:col-span-5 pointer-events-none"></div>
       </div>
-    </div>
-  `
+    </section>
+  `,
 })
 export class Experience {
   readonly profile = profile;

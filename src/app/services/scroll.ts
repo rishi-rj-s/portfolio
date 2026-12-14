@@ -1,5 +1,6 @@
 import { Injectable, NgZone, OnDestroy, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import type Lenis from 'lenis';
 import { clamp01 } from '../core/portfolio-stage.config';
 
 export interface ScrollStatePayload {
@@ -18,12 +19,7 @@ export class ScrollService implements OnDestroy {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly ngZone = inject(NgZone);
 
-  private lenis: {
-    on: (ev: string, cb: (inst: { progress: number; velocity: number }) => void) => void;
-    raf: (time: number) => void;
-    scrollTo: (target: string | HTMLElement | number, options?: Record<string, unknown>) => void;
-    destroy?: () => void;
-  } | null = null;
+  private lenis: Lenis | null = null;
 
   private rafId = 0;
   private initStarted = false;
@@ -100,7 +96,7 @@ export class ScrollService implements OnDestroy {
       if (this.destroyed) return;
 
       this.ngZone.runOutsideAngular(() => {
-        this.lenis = new Lenis({
+        const lenis = new Lenis({
           duration: 1.05,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           orientation: 'vertical',
@@ -111,8 +107,9 @@ export class ScrollService implements OnDestroy {
           infinite: false,
           autoRaf: false,
         });
+        this.lenis = lenis;
 
-        this.lenis.on('scroll', (instance: { progress: number; velocity: number }) => {
+        lenis.on('scroll', (instance: { progress: number; velocity: number }) => {
           const progress = clamp01(instance.progress);
           const vel = instance.velocity ?? 0;
           const dir: 'down' | 'up' | 'idle' = vel > 0.05 ? 'down' : vel < -0.05 ? 'up' : 'idle';
@@ -124,7 +121,7 @@ export class ScrollService implements OnDestroy {
 
         const raf = (time: number) => {
           if (this.destroyed) return;
-          this.lenis?.raf(time);
+          lenis.raf(time);
           this.rafId = requestAnimationFrame(raf);
         };
         this.rafId = requestAnimationFrame(raf);

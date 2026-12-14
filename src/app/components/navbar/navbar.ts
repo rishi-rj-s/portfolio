@@ -1,265 +1,177 @@
-import { Component, ElementRef, viewChildren, signal, inject, PLATFORM_ID, NgZone, afterNextRender, viewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Theme } from '../../services/theme';
 import { Router } from '@angular/router';
+import { Theme } from '../../services/theme';
 import { ScrollService } from '../../services/scroll';
+import { StageBridgeService } from '../../services/stage-bridge';
 
 @Component({
   selector: 'app-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="fixed top-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300">
-      <div 
-        #navbarContainer
-        class="relative px-6 py-3 rounded-full flex items-center gap-6 shadow-2xl border border-white/10 overflow-hidden"
+    <header
+      class="fixed left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none"
+      style="top: max(0.75rem, env(safe-area-inset-top));"
+    >
+      <nav
+        aria-label="Primary navigation"
+        class="pointer-events-auto mx-auto max-w-5xl glass-panel px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 rounded-full"
       >
-        <!-- Glass Background Layer (Absolute) -->
-        <div class="absolute inset-0 glass-bg pointer-events-none"></div>
-
-        <!-- Content Layer (Relative) -->
-        <div class="relative z-10 flex items-center gap-6">
-          <!-- Logo -->
-          <a href="/" (click)="handleLogoClick($event)" class="nav-item group relative font-bold text-xl tracking-tighter text-[var(--color-text)] cursor-pointer select-none" #navItem>
+        <!-- Brand Mark -->
+        <a
+          href="/"
+          (click)="handleLogoClick($event)"
+          class="flex items-center gap-2.5 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors shrink-0"
+        >
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full font-black text-xs tracking-tighter border border-[var(--color-border)] bg-[var(--color-card-solid)]"
+          >
             RS
+          </span>
+          <span class="hidden sm:inline text-xs font-semibold tracking-[0.18em] uppercase opacity-80">
+            Rishiraj
+          </span>
+        </a>
+
+        <!-- Desktop Sequential Chapter Links -->
+        <div class="hidden md:flex items-center gap-1">
+          @for (item of navLinks; track item.id) {
+            <a
+              [href]="item.href"
+              (click)="handleNavClick($event, item.href)"
+              [class.text-[var(--color-primary)]]="bridge.activeChapterIndex() === item.chapterIdx"
+              [class.opacity-100]="bridge.activeChapterIndex() === item.chapterIdx"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-[var(--color-text-secondary)] opacity-80 hover:opacity-100 hover:bg-[var(--color-card-hover)] transition-all flex items-center gap-1.5"
+            >
+              <span class="font-mono text-[10px] opacity-55">{{ item.code }}</span>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </div>
+
+        <!-- Theme Switcher + Primary CTA + Mobile Toggle -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="theme.toggleTheme($event)"
+            [attr.aria-label]="theme.isDark() ? 'Switch to Daylight light theme' : 'Switch to Obsidian dark theme'"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer"
+          >
+            @if (theme.isDark()) {
+              <svg class="w-3.5 h-3.5 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="hidden sm:inline">Obsidian</span>
+            } @else {
+              <svg class="w-3.5 h-3.5 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+              </svg>
+              <span class="hidden sm:inline">Daylight</span>
+            }
+          </button>
+
+          <a
+            href="#contact"
+            (click)="handleNavClick($event, '#contact')"
+            class="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-xs font-bold tracking-wider uppercase hover:brightness-110 transition-all"
+          >
+            <span>Let's Talk</span>
           </a>
 
-          <!-- Desktop Links -->
-          <div class="hidden md:flex items-center gap-1">
-             <a href="#info" (click)="handleNavClick($event, '#info')" class="nav-item px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors rounded-full hover:bg-[var(--color-card-hover)]" #navItem>Info</a>
-            <a href="#skills" (click)="handleNavClick($event, '#skills')" class="nav-item px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors rounded-full hover:bg-[var(--color-card-hover)]" #navItem>Skills</a>
-            <a href="#projects" (click)="handleNavClick($event, '#projects')" class="nav-item px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors rounded-full hover:bg-[var(--color-card-hover)]" #navItem>Projects</a>
-          </div>
-
-          <!-- Actions -->
-          <div class="flex items-center gap-4">
-
-
-            <!-- Palette Selector -->
-            <button 
-              #navItem
-              class="nav-item p-2 rounded-full text-[var(--color-text)] hover:bg-[var(--color-card-hover)] transition-colors duration-300"
-              (click)="theme.toggleSelector()"
-              aria-label="Select theme"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-            </button>
-
-            <!-- CTA / Mobile Menu Toggle -->
-             <a href="#contact" (click)="handleNavClick($event, '#contact')" class="hidden md:block nav-item px-5 py-2 bg-[var(--color-text)] text-[var(--color-background)] rounded-full text-sm font-bold" #navItem>
-              Let's Talk
-            </a>
-
-            <button (click)="toggleMobileMenu()" class="md:hidden nav-item p-2 text-[var(--color-text)]" #navItem aria-label="Toggle mobile menu" [attr.aria-expanded]="mobileMenuOpen()">
-              @if (!mobileMenuOpen()) {
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-              }
-              @if (mobileMenuOpen()) {
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-              }
-            </button>
-          </div>
+          <button
+            type="button"
+            (click)="toggleMobileMenu()"
+            aria-label="Toggle mobile menu"
+            [attr.aria-expanded]="mobileMenuOpen()"
+            class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] cursor-pointer"
+          >
+            @if (!mobileMenuOpen()) {
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            } @else {
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            }
+          </button>
         </div>
-      </div>
+      </nav>
 
-      <!-- Mobile Menu Dropdown -->
+      <!-- Mobile Dropdown Menu -->
       @if (mobileMenuOpen()) {
-        <div 
-          class="absolute top-full left-0 right-0 mt-4 p-4 rounded-2xl flex flex-col gap-4 md:hidden origin-top shadow-xl border border-white/10 glass-bg"
+        <div
+          class="pointer-events-auto md:hidden mt-2 mx-auto max-w-md glass-panel p-3 flex flex-col gap-1"
         >
-          <a href="#info" (click)="closeMobileMenu(); handleNavClick($event, '#info')" class="p-3 text-[var(--color-text)] hover:bg-[var(--color-card-hover)] rounded-xl font-bold">Info</a>
-          <a href="#skills" (click)="closeMobileMenu(); handleNavClick($event, '#skills')" class="p-3 text-[var(--color-text)] hover:bg-[var(--color-card-hover)] rounded-xl font-bold">Skills</a>
-          <a href="#projects" (click)="closeMobileMenu(); handleNavClick($event, '#projects')" class="p-3 text-[var(--color-text)] hover:bg-[var(--color-card-hover)] rounded-xl font-bold">Projects</a>
-          <a href="#contact" (click)="closeMobileMenu(); handleNavClick($event, '#contact')" class="p-3 bg-[var(--color-text)] text-[var(--color-background)] rounded-xl text-center font-bold">Let's Talk</a>
+          @for (item of navLinks; track item.id) {
+            <a
+              [href]="item.href"
+              (click)="closeMobileMenu(); handleNavClick($event, item.href)"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-card-hover)] transition-colors"
+            >
+              <span>{{ item.label }}</span>
+              <span class="font-mono text-xs text-[var(--color-primary)]">{{ item.code }}</span>
+            </a>
+          }
+          <a
+            href="#contact"
+            (click)="closeMobileMenu(); handleNavClick($event, '#contact')"
+            class="mt-1 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-center text-xs font-bold tracking-widest uppercase"
+          >
+            Let's Talk
+          </a>
         </div>
       }
-    </nav>
+    </header>
   `,
-  styles: [`
-    .glass-bg {
-      background: rgba(125, 125, 125, 0.05);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-  `]
 })
-export class Navbar implements OnDestroy {
-  navItems = viewChildren<ElementRef>('navItem');
-  navbarContainer = viewChild<ElementRef>('navbarContainer');
-  mobileMenuOpen = signal(false);
+export class Navbar {
+  readonly theme = inject(Theme);
+  readonly bridge = inject(StageBridgeService);
+  private readonly router = inject(Router);
+  private readonly scrollService = inject(ScrollService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-  private platformId = inject(PLATFORM_ID);
-  public theme = inject(Theme);
-  private router = inject(Router);
-  private scrollService = inject(ScrollService);
-  private ngZone = inject(NgZone);
+  readonly mobileMenuOpen = signal(false);
 
-  private mouseMoveListener: ((e: MouseEvent) => void) | null = null;
-  private mouseLeaveListener: (() => void) | null = null;
+  readonly navLinks = [
+    { id: 'why-me', code: '01', label: 'Ethos', href: '#why-me', chapterIdx: 1 },
+    { id: 'experience', code: '02', label: 'Journey', href: '#experience', chapterIdx: 2 },
+    { id: 'skills', code: '03', label: 'Arsenal', href: '#skills', chapterIdx: 3 },
+    { id: 'projects', code: '04', label: 'Works', href: '#projects', chapterIdx: 4 },
+  ];
 
-  // Performance: Cache GSAP module to avoid repeated dynamic imports
-  private gsapModule: any = null;
-  private gsapLoading: Promise<any> | null = null;
-  
-  // Performance: Throttle magnetic mouse tracking
-  private lastMouseMoveTime = 0;
-  private static readonly MOUSE_THROTTLE_MS = 20; // More responsive, fluid animation
-
-  constructor() {
-    afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
-      const containerEl = this.navbarContainer()?.nativeElement;
-      if (!containerEl) return;
-
-      // Attach magnetic GSAP only after first pointer intent — keeps GSAP off initial boot
-      const arm = () => {
-        this.mouseMoveListener = (e: MouseEvent) => this.handleMouseMove(e);
-        this.mouseLeaveListener = () => this.resetMagnets();
-        this.ngZone.runOutsideAngular(() => {
-          containerEl.addEventListener('mousemove', this.mouseMoveListener!);
-          containerEl.addEventListener('mouseleave', this.mouseLeaveListener!);
-        });
-        containerEl.removeEventListener('pointerenter', arm);
-      };
-
-      containerEl.addEventListener('pointerenter', arm, { once: true });
-    });
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((v) => !v);
   }
 
-  ngOnDestroy() {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const containerEl = this.navbarContainer()?.nativeElement;
-    if (containerEl) {
-      if (this.mouseMoveListener) containerEl.removeEventListener('mousemove', this.mouseMoveListener);
-      if (this.mouseLeaveListener) containerEl.removeEventListener('mouseleave', this.mouseLeaveListener);
-    }
-  }
-
-  private async getGsap() {
-    if (this.gsapModule) return this.gsapModule;
-    if (!this.gsapLoading) {
-      this.gsapLoading = import('gsap').then(({ default: gsap }) => {
-        this.gsapModule = gsap;
-        return gsap;
-      });
-    }
-    return this.gsapLoading;
-  }
-
-  handleMouseMove(e: MouseEvent) {
-    if (!isPlatformBrowser(this.platformId)) return;
-    
-    // Performance: Throttle mouse move processing
-    const now = performance.now();
-    if (now - this.lastMouseMoveTime < Navbar.MOUSE_THROTTLE_MS) return;
-    this.lastMouseMoveTime = now;
-    
-    requestAnimationFrame(async () => {
-      const mouseX = e.clientX;
-      const mouseY = e.clientY;
-      
-      // Performance: Single cached GSAP import for all items
-      const gsap = await this.getGsap();
-      
-      this.navItems().forEach((item) => {
-        const el = item.nativeElement;
-        
-        // Get current translation to calculate original center
-        const currentX = gsap.getProperty(el, 'x') as number || 0;
-        const currentY = gsap.getProperty(el, 'y') as number || 0;
-        
-        const rect = el.getBoundingClientRect();
-        const centerX = (rect.left - currentX) + rect.width / 2;
-        const centerY = (rect.top - currentY) + rect.height / 2;
-
-        // Calculate distance from mouse to center of item
-        const dist = Math.sqrt(Math.pow(mouseX - centerX, 2) + Math.pow(mouseY - centerY, 2));
-        
-        // Magnetic effect calculation
-        // Only effect closer items
-        if (dist < 65) {
-          const moveX = (mouseX - centerX) * 0.35;
-          const moveY = (mouseY - centerY) * 0.35;
-          
-          gsap.to(el, {
-            x: moveX,
-            y: moveY,
-            scale: 1.1, // Fixed scale for better predictability
-            duration: 0.3,
-            ease: 'power2.out',
-            overwrite: 'auto'
-          });
-        } else {
-          // Smooth return when mouse is outside the immediate magnetic radius
-          gsap.to(el, {
-            x: 0,
-            y: 0,
-            scale: 1,
-            duration: 0.4,
-            ease: 'power3.out',
-            overwrite: 'auto'
-          });
-        }
-      });
-    });
-  }
-
-  async resetMagnets() {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const gsap = await this.getGsap();
-    this.navItems().forEach((item) => {
-      gsap.to(item.nativeElement, {
-        x: 0,
-        y: 0,
-        scale: 1,
-        duration: 0.5,
-        ease: 'elastic.out(1, 0.3)'
-      });
-    });
-  }
-
-  toggleMobileMenu() {
-    this.mobileMenuOpen.update(v => !v);
-  }
-
-  closeMobileMenu() {
+  closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }
 
-  async handleNavClick(e: Event, id: string) {
+  async handleNavClick(e: Event, id: string): Promise<void> {
     e.preventDefault();
-    if (!isPlatformBrowser(this.platformId)) return;
-
+    if (!this.isBrowser) return;
     const fragment = id.replace(/^#/, '');
     const onHome = this.router.url === '/' || this.router.url.startsWith('/#');
-
     if (onHome) {
       this.scrollService.scrollTo(id);
       return;
     }
-
     await this.router.navigate(['/'], { fragment });
-    // Wait for home to render, then scroll (Lenis may not catch the fragment alone)
-    setTimeout(() => this.scrollService.scrollTo(id), 100);
+    setTimeout(() => this.scrollService.scrollTo(id), 120);
   }
 
-  handleLogoClick(e: Event) {
+  handleLogoClick(e: Event): void {
     e.preventDefault();
-    if (!isPlatformBrowser(this.platformId)) return;
-
+    if (!this.isBrowser) return;
+    this.closeMobileMenu();
     if (this.router.url === '/' || this.router.url.startsWith('/#')) {
-      this.smoothScrollToTop();
-    } else {
-      this.router.navigateByUrl('/');
-    }
-  }
-
-  private async smoothScrollToTop() {
-    if (isPlatformBrowser(this.platformId)) {
       this.scrollService.scrollTo(0);
+    } else {
+      void this.router.navigateByUrl('/');
     }
   }
 }

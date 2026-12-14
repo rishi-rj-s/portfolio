@@ -1,35 +1,22 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <footer class="py-6 bg-[var(--color-background)] border-t border-[var(--color-border)] text-center relative z-10">
-      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        
-        <p class="text-[var(--color-text-muted)] text-sm font-mono">
-          © {{ currentYear }} Rishiraj Sajeev. All Rights Reserved.
-        </p>
-
-        <div class="flex items-center gap-6">
-           <a href="https://github.com/rishi-rj-s" target="_blank" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">
-              GitHub
-           </a>
-           <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">
-              LinkedIn
-           </a>
-           <a href="mailto:rishirajsajeev@gmail.com" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors">
-              Email
-           </a>
-           <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" download class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors font-bold">
-              Resume
-           </a>
+    <footer class="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-card)]/90 backdrop-blur-md py-6 pb-20 md:pb-6">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 md:px-16 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[var(--color-text-muted)]">
+        <p>© {{ currentYear }} Rishiraj Sajeev · Sequential 3D Portfolio</p>
+        <div class="flex items-center gap-5">
+          <a href="https://github.com/rishi-rj-s" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)] transition-colors">GitHub</a>
+          <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)] transition-colors">LinkedIn</a>
+          <a href="mailto:rishirajsajeev@gmail.com" class="hover:text-[var(--color-primary)] transition-colors">Email</a>
+          <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" download class="text-[var(--color-primary)] font-bold hover:underline">Resume</a>
         </div>
-
       </div>
     </footer>
-  `
+  `,
 })
 export class Footer {
-  currentYear = new Date().getFullYear();
+  readonly currentYear = new Date().getFullYear();
 }
