@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Theme } from '../../services/theme';
 import { ScrollService } from '../../services/scroll';
 import { StageBridgeService } from '../../services/stage-bridge';
-import { RESUME_DOCS } from '../social-island/social-island';
+import { RESUME_DOCS } from '../../data/profile';
 
 @Component({
   selector: 'app-navbar',

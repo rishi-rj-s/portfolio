@@ -1,14 +1,5 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface StageBridgeState {
-  activeChapterIndex: number;
-  hoveredWhyIndex: number | null;
-  activeSkillCategoryIndex: number;
-  activeProjectIndex: number;
-  contactPulseSeq: number;
-  hovered3DStationLabel: string | null;
-}
-
 @Injectable({
   providedIn: 'root',
 })

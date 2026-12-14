@@ -1,36 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-
-export interface ResumeDoc {
-  id: string;
-  label: string;
-  subtitle: string;
-  url: string;
-  tag: string;
-}
-
-export const RESUME_DOCS: ResumeDoc[] = [
-  {
-    id: 'en',
-    label: 'English Resume',
-    subtitle: 'Global Full-Stack CV',
-    url: '/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf',
-    tag: 'PDF',
-  },
-  {
-    id: 'rirekisho',
-    label: 'Rirekisho (履歴書)',
-    subtitle: 'Standard Japanese format',
-    url: '/assets/resumes/Rishiraj_Sajeev_Rirekisho.pdf',
-    tag: 'JP',
-  },
-  {
-    id: 'shokumu',
-    label: 'Shokumu Keirekisho',
-    subtitle: 'Work history (Japanese)',
-    url: '/assets/resumes/Rishiraj_Sajeev_Shokumu_Keirekisho.pdf',
-    tag: 'JP',
-  },
-];
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { RESUME_DOCS } from '../../data/profile';
 
 @Component({
   selector: 'app-social-island',

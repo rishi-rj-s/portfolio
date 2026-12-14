@@ -32,7 +32,6 @@ export class ScrollService implements OnDestroy {
   private lastScrollTs = 0;
 
   readonly scrollDirection = signal<'down' | 'up' | 'idle'>('idle');
-  readonly progressSignal = signal<number>(0);
 
   constructor() {
     if (this.isBrowser) {
