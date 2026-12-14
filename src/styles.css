@@ -79,14 +79,9 @@
 html {
   background-color: var(--color-background);
   scroll-padding-top: 0;
+  overflow-x: clip;
   transition: background-color 0.4s ease;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (min-width: 1024px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
 }
 
 body {
@@ -94,7 +89,7 @@ body {
   background-color: transparent;
   color: var(--color-text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: color 0.35s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -146,7 +141,6 @@ h2,
     height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
-    scroll-snap-align: start;
   }
 }
 

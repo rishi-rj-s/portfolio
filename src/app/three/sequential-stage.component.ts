@@ -490,9 +490,23 @@ export class SequentialStageComponent implements OnDestroy {
     };
 
     for (let i = 0; i < this.stations.length; i++) {
-      const dist = Math.abs(this.smoothScrollProgress - PORTFOLIO_CHAPTERS[i].stationT);
-      const focusWeight = Math.max(0, 1 - dist / 0.32);
-      this.stations[i].update(interactionState, focusWeight);
+      const station = this.stations[i];
+      const delta = this.smoothScrollProgress - PORTFOLIO_CHAPTERS[i].stationT;
+      const dist = Math.abs(delta);
+      // Hard visibility boundary prevents upcoming/past shapes from ever casting silhouettes
+      const rawFocus = Math.max(0, 1 - dist / 0.13);
+      const focusWeight = rawFocus * rawFocus * (3 - 2 * rawFocus);
+
+      station.group.visible = focusWeight > 0.01;
+      if (!station.group.visible) continue;
+
+      // Smooth scale & subtle elevation settle as each station enters/exits
+      const scale = 0.66 + 0.34 * focusWeight;
+      station.group.scale.setScalar(scale);
+      station.group.position.y =
+        PORTFOLIO_CHAPTERS[i].stationPos[1] + (1 - focusWeight) * (delta > 0 ? 0.45 : -0.45);
+
+      station.update(interactionState, focusWeight);
     }
 
     this.runwayHandle?.update(elapsed, this.reducedMotion);

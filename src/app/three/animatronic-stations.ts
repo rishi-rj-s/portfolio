@@ -987,7 +987,7 @@ export function createRunwayAtmosphere(
 ): RunwayAtmosphereHandle {
   const group = new THREE.Group();
 
-  const floorGeo = new THREE.PlaneGeometry(80, 260);
+  const floorGeo = new THREE.PlaneGeometry(70, 130);
   const floorMat = new THREE.MeshBasicMaterial({
     map: gridTex,
     transparent: true,
@@ -996,16 +996,16 @@ export function createRunwayAtmosphere(
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -2.35, -90);
+  floor.position.set(0, -2.35, -35);
   group.add(floor);
 
-  const moteCount = 110;
+  const moteCount = 90;
   const positions = new Float32Array(moteCount * 3);
   for (let i = 0; i < moteCount; i++) {
     const side = i % 2 === 0 ? 1 : -1;
     positions[i * 3] = side * (1.2 + ((i * 2.17) % 8.5));
     positions[i * 3 + 1] = -1.2 + ((i * 0.93) % 5.2);
-    positions[i * 3 + 2] = 8 - i * 1.85;
+    positions[i * 3 + 2] = 8 - i * 0.95;
   }
   const moteGeo = new THREE.BufferGeometry();
   moteGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));

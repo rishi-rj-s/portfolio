@@ -82,6 +82,23 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.getByRole('button', { name: /Switch to Obsidian dark theme/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
 
+    // 2b. Verify deliberate slow-wheel scrolling advances smoothly without snapping or stalling
+    if (isDesktop) {
+      await page.mouse.move(720, 450);
+      await page.mouse.wheel(0, 140);
+      await page.waitForTimeout(350);
+      const yStep1 = await page.evaluate(() => window.scrollY);
+      expect(yStep1).toBeGreaterThan(40);
+      expect(yStep1).toBeLessThan(400);
+
+      await page.mouse.wheel(0, 160);
+      await page.waitForTimeout(400);
+      const yStep2 = await page.evaluate(() => window.scrollY);
+      expect(yStep2).toBeGreaterThan(yStep1);
+      expect(yStep2).toBeLessThan(700);
+      await maybeShot(page, testInfo.project.name, '02b-hero-transition');
+    }
+
     // 3. Scroll sequentially through chapters (top-aligned per viewport, zero bleed)
     await scrollToSection(page, '#why-me');
     await assertFitsDesktopViewport(page, '#why-me', isDesktop);

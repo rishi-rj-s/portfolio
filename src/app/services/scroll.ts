@@ -96,12 +96,12 @@ export class ScrollService implements OnDestroy {
 
       this.ngZone.runOutsideAngular(() => {
         const lenis = new Lenis({
-          duration: 1.05,
+          duration: 0.65,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           orientation: 'vertical',
           gestureOrientation: 'vertical',
           smoothWheel: true,
-          wheelMultiplier: 0.95,
+          wheelMultiplier: 1.0,
           touchMultiplier: 0,
           infinite: false,
           autoRaf: false,

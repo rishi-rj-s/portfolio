@@ -44,8 +44,8 @@ export const THEME_PALETTES: Record<ThemeOption, ThemePalette> = {
     primaryInk: '#09090b',
     secondary: '#7dd3fc',
     skyTopHex: 0x070709,
-    skyBottomHex: 0x131621,
-    fogHex: 0x09090d,
+    skyBottomHex: 0x0c0d13,
+    fogHex: 0x0c0d13,
     metalHex: 0x9aa3b2,
     secondaryMetalHex: 0x3b4254,
     accentHex: 0xe5c158,
@@ -70,8 +70,8 @@ export const THEME_PALETTES: Record<ThemeOption, ThemePalette> = {
     primaryInk: '#fffdf8',
     secondary: '#0f766e',
     skyTopHex: 0xfefaf2,
-    skyBottomHex: 0xe8ddcc,
-    fogHex: 0xf6efe3,
+    skyBottomHex: 0xf0e8da,
+    fogHex: 0xf0e8da,
     metalHex: 0xf4efe6,
     secondaryMetalHex: 0xc8bca8,
     accentHex: 0xe04f33,
@@ -106,7 +106,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Ethos',
     anchor: '#why-me',
     stationT: 0.2,
-    stationPos: [-2.65, 0.05, -36],
+    stationPos: [-2.65, 0.05, -14],
   },
   {
     id: 'experience',
@@ -114,7 +114,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Journey',
     anchor: '#experience',
     stationT: 0.4,
-    stationPos: [0.0, 0.0, -72],
+    stationPos: [0.0, 0.0, -28],
   },
   {
     id: 'skills',
@@ -122,7 +122,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Arsenal',
     anchor: '#skills',
     stationT: 0.6,
-    stationPos: [-2.65, 0.05, -108],
+    stationPos: [-2.65, 0.05, -42],
   },
   {
     id: 'projects',
@@ -130,7 +130,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Works',
     anchor: '#projects',
     stationT: 0.8,
-    stationPos: [2.65, 0.05, -144],
+    stationPos: [2.65, 0.05, -56],
   },
   {
     id: 'contact',
@@ -138,7 +138,7 @@ export const PORTFOLIO_CHAPTERS: readonly ChapterSpec[] = [
     label: 'Signal',
     anchor: '#contact',
     stationT: 1.0,
-    stationPos: [-2.65, 0.05, -180],
+    stationPos: [-2.65, 0.05, -70],
   },
 ] as const;
 
