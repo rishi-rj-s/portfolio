@@ -70,6 +70,22 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     );
     expect(overflowX).toBe(false);
 
+    // Ensure custom Clash Display font applies to both headings and body copy
+    const fontCheck = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const bodyFont = getComputedStyle(document.body).fontFamily;
+      const h1Font = getComputedStyle(document.querySelector('h1')!).fontFamily;
+      const pFont = getComputedStyle(document.querySelector('p')!).fontFamily;
+      const loadedClash = Array.from(document.fonts)
+        .filter((f) => f.family.includes('Clash Display') && f.status === 'loaded')
+        .map((f) => String(f.weight));
+      return { bodyFont, h1Font, pFont, loadedClash };
+    });
+    expect(fontCheck.bodyFont).toContain('Clash Display');
+    expect(fontCheck.h1Font).toContain('Clash Display');
+    expect(fontCheck.pFont).toContain('Clash Display');
+    expect(fontCheck.loadedClash.length).toBeGreaterThanOrEqual(2);
+
     const isDesktop = testInfo.project.name === 'desktop';
     await assertFitsDesktopViewport(page, '#hero', isDesktop);
     await maybeShot(page, testInfo.project.name, '01-hero-obsidian');

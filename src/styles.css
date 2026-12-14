@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
+  --font-display: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+}
+
 /* ===================================
    EDITORIAL LUXURY & PLAYFUL STUDIO
    1. Obsidian — Architectural Charcoal, Ivory & Champagne Gold
@@ -8,8 +14,15 @@
 
 @font-face {
   font-family: 'Clash Display';
-  src: url('./assets/fonts/clash-display-700.woff2') format('woff2');
-  font-weight: 700;
+  src: url('./assets/fonts/clash-display-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Clash Display';
+  src: url('./assets/fonts/clash-display-500.woff2') format('woff2');
+  font-weight: 500;
   font-display: swap;
   font-style: normal;
 }
@@ -17,6 +30,13 @@
   font-family: 'Clash Display';
   src: url('./assets/fonts/clash-display-600.woff2') format('woff2');
   font-weight: 600;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Clash Display';
+  src: url('./assets/fonts/clash-display-700.woff2') format('woff2');
+  font-weight: 700;
   font-display: swap;
   font-style: normal;
 }
@@ -51,7 +71,7 @@
   --shadow-card: 0 24px 64px -20px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --navbar-height: 70px;
   --font-display: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 }
 
