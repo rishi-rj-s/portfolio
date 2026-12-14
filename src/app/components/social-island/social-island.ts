@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
-interface ResumeDoc {
+export interface ResumeDoc {
   id: string;
   label: string;
   subtitle: string;
@@ -8,13 +8,38 @@ interface ResumeDoc {
   tag: string;
 }
 
+export const RESUME_DOCS: ResumeDoc[] = [
+  {
+    id: 'en',
+    label: 'English Resume',
+    subtitle: 'Global Full-Stack CV',
+    url: '/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf',
+    tag: 'PDF',
+  },
+  {
+    id: 'rirekisho',
+    label: 'Rirekisho (履歴書)',
+    subtitle: 'Standard Japanese format',
+    url: '/assets/resumes/Rishiraj_Sajeev_Rirekisho.pdf',
+    tag: 'JP',
+  },
+  {
+    id: 'shokumu',
+    label: 'Shokumu Keirekisho',
+    subtitle: 'Work history (Japanese)',
+    url: '/assets/resumes/Rishiraj_Sajeev_Shokumu_Keirekisho.pdf',
+    tag: 'JP',
+  },
+];
+
 @Component({
   selector: 'app-social-island',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!-- Desktop-only bottom-left dock (mobile CV & socials live cleanly in top navbar) -->
     <div
-      class="fixed left-4 md:left-6 z-40 flex flex-col items-start gap-2 pointer-events-none"
-      style="bottom: max(0.85rem, env(safe-area-inset-bottom));"
+      class="hidden md:flex fixed left-6 z-40 flex-col items-start gap-2 pointer-events-none"
+      style="bottom: max(1rem, env(safe-area-inset-bottom));"
     >
       @if (resumeOpen()) {
         <div
@@ -56,7 +81,6 @@ interface ResumeDoc {
         </div>
       }
 
-      <!-- Compact Dock Pill -->
       <aside
         aria-label="Quick links and resumes"
         class="pointer-events-auto glass-panel px-2 py-1.5 rounded-full flex items-center gap-1"
@@ -113,28 +137,5 @@ interface ResumeDoc {
 })
 export class SocialIsland {
   readonly resumeOpen = signal(false);
-
-  readonly resumes: ResumeDoc[] = [
-    {
-      id: 'en',
-      label: 'English Resume',
-      subtitle: 'Global Full-Stack CV',
-      url: '/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf',
-      tag: 'PDF',
-    },
-    {
-      id: 'rirekisho',
-      label: 'Rirekisho (履歴書)',
-      subtitle: 'Standard Japanese format',
-      url: '/assets/resumes/Rishiraj_Sajeev_Rirekisho.pdf',
-      tag: 'JP',
-    },
-    {
-      id: 'shokumu',
-      label: 'Shokumu Keirekisho',
-      subtitle: 'Work history (Japanese)',
-      url: '/assets/resumes/Rishiraj_Sajeev_Shokumu_Keirekisho.pdf',
-      tag: 'JP',
-    },
-  ];
+  readonly resumes = RESUME_DOCS;
 }

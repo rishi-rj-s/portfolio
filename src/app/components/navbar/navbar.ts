@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Theme } from '../../services/theme';
 import { ScrollService } from '../../services/scroll';
 import { StageBridgeService } from '../../services/stage-bridge';
+import { RESUME_DOCS } from '../social-island/social-island';
 
 @Component({
   selector: 'app-navbar',
@@ -49,8 +50,18 @@ import { StageBridgeService } from '../../services/stage-bridge';
           }
         </div>
 
-        <!-- Theme Switcher + Primary CTA + Mobile Toggle -->
+        <!-- Mobile CV Trigger + Theme Switcher + Primary CTA + Mobile Toggle -->
         <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="toggleMobileResume()"
+            [attr.aria-expanded]="mobileResumeOpen()"
+            aria-label="Mobile resume options"
+            class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-[10px] font-extrabold tracking-widest uppercase cursor-pointer"
+          >
+            <span>CV</span>
+          </button>
+
           <button
             type="button"
             (click)="theme.toggleTheme($event)"
@@ -99,7 +110,46 @@ import { StageBridgeService } from '../../services/stage-bridge';
         </div>
       </nav>
 
-      <!-- Mobile Dropdown Menu -->
+      <!-- Mobile Resume Dossier Dropdown -->
+      @if (mobileResumeOpen()) {
+        <div
+          class="pointer-events-auto md:hidden mt-2 mx-auto max-w-md glass-panel p-3 space-y-2"
+          role="dialog"
+          aria-label="Download resume formats"
+        >
+          <div class="flex items-center justify-between pb-1.5 border-b border-[var(--color-border)]">
+            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)] font-bold">
+              Resume Dossier
+            </span>
+            <button
+              type="button"
+              (click)="mobileResumeOpen.set(false)"
+              aria-label="Close resume menu"
+              class="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-1 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          @for (doc of resumes; track doc.id) {
+            <a
+              [href]="doc.url"
+              download
+              (click)="mobileResumeOpen.set(false)"
+              class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[var(--color-card-hover)] transition-colors"
+            >
+              <div>
+                <div class="text-xs font-bold text-[var(--color-text)]">{{ doc.label }}</div>
+                <div class="text-[10px] text-[var(--color-text-muted)]">{{ doc.subtitle }}</div>
+              </div>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--color-border)] text-[var(--color-primary)]">
+                {{ doc.tag }}
+              </span>
+            </a>
+          }
+        </div>
+      }
+
+      <!-- Mobile Navigation & Social Dropdown -->
       @if (mobileMenuOpen()) {
         <div
           class="pointer-events-auto md:hidden mt-2 mx-auto max-w-md glass-panel p-3 flex flex-col gap-1"
@@ -121,6 +171,11 @@ import { StageBridgeService } from '../../services/stage-bridge';
           >
             Let's Talk
           </a>
+          <div class="pt-2 mt-1 border-t border-[var(--color-border)] flex items-center justify-around text-xs font-mono text-[var(--color-text-secondary)]">
+            <a href="https://github.com/rishi-rj-s" target="_blank" rel="noopener noreferrer" class="py-1 hover:text-[var(--color-primary)]">GitHub ↗</a>
+            <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" rel="noopener noreferrer" class="py-1 hover:text-[var(--color-primary)]">LinkedIn ↗</a>
+            <a href="mailto:rishirajsajeev@gmail.com" class="py-1 hover:text-[var(--color-primary)]">Email</a>
+          </div>
         </div>
       }
     </header>
@@ -135,6 +190,8 @@ export class Navbar {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly mobileMenuOpen = signal(false);
+  readonly mobileResumeOpen = signal(false);
+  readonly resumes = RESUME_DOCS;
 
   readonly navLinks = [
     { id: 'why-me', code: '01', label: 'Ethos', href: '#why-me', chapterIdx: 1 },
@@ -144,7 +201,13 @@ export class Navbar {
   ];
 
   toggleMobileMenu(): void {
+    this.mobileResumeOpen.set(false);
     this.mobileMenuOpen.update((v) => !v);
+  }
+
+  toggleMobileResume(): void {
+    this.mobileMenuOpen.set(false);
+    this.mobileResumeOpen.update((v) => !v);
   }
 
   closeMobileMenu(): void {
@@ -168,6 +231,7 @@ export class Navbar {
     e.preventDefault();
     if (!this.isBrowser) return;
     this.closeMobileMenu();
+    this.mobileResumeOpen.set(false);
     if (this.router.url === '/' || this.router.url.startsWith('/#')) {
       this.scrollService.scrollTo(0);
     } else {

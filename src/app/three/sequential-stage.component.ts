@@ -18,7 +18,7 @@ import {
   THEME_PALETTES,
   shouldResizeWebGLCanvas,
 } from '../core/portfolio-stage.config';
-import { computeSequentialCameraPose } from './stage-spline';
+import { computeCalibratedStationProgress, computeSequentialCameraPose } from './stage-spline';
 import { Theme } from '../services/theme';
 import { ScrollService } from '../services/scroll';
 import { StageBridgeService } from '../services/stage-bridge';
@@ -103,6 +103,7 @@ export class SequentialStageComponent implements OnDestroy {
   private lastViewportH = 0;
   private reducedMotion = false;
   private lastReportedChapter = -1;
+  private chapterAnchors: number[] = [];
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -110,6 +111,7 @@ export class SequentialStageComponent implements OnDestroy {
   private onPointerMoveBound: ((e: PointerEvent) => void) | null = null;
   private onWindowClickBound: ((e: MouseEvent) => void) | null = null;
   private onResizeBound: (() => void) | null = null;
+  private onScrollBound: (() => void) | null = null;
   private onVisBound: (() => void) | null = null;
 
   constructor() {
@@ -161,7 +163,7 @@ export class SequentialStageComponent implements OnDestroy {
 
     const pal = THEME_PALETTES[this.theme.currentTheme()];
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(pal.fogHex, 0.024);
+    scene.fog = new THREE.FogExp2(pal.fogHex, 0.036);
     this.scene = scene;
 
     const isMobile = initW < 768;
@@ -208,9 +210,12 @@ export class SequentialStageComponent implements OnDestroy {
       scene.add(s.group);
     }
 
+    this.measureChapterAnchors();
+    this.syncScrollTargetFromDom(0);
+
     // Subscribe to ScrollService
     this.unsubScroll = this.scrollService.onScroll(({ progress, velocity }) => {
-      this.targetScrollProgress = progress;
+      this.syncScrollTargetFromDom(progress);
       this.scrollVelocity = velocity;
     });
 
@@ -273,6 +278,10 @@ export class SequentialStageComponent implements OnDestroy {
       this.resizeTimer = setTimeout(() => this.handleViewportResize(), 120);
     };
 
+    this.onScrollBound = () => {
+      this.syncScrollTargetFromDom(this.targetScrollProgress);
+    };
+
     this.onVisBound = () => {
       this.paused = document.hidden;
       if (!this.paused && !this.destroyed) {
@@ -284,6 +293,7 @@ export class SequentialStageComponent implements OnDestroy {
     window.addEventListener('pointermove', this.onPointerMoveBound, { passive: true });
     window.addEventListener('click', this.onWindowClickBound, { passive: true });
     window.addEventListener('resize', this.onResizeBound, { passive: true });
+    window.addEventListener('scroll', this.onScrollBound, { passive: true });
     document.addEventListener('visibilitychange', this.onVisBound);
 
     this.animate();
@@ -314,6 +324,31 @@ export class SequentialStageComponent implements OnDestroy {
     return null;
   }
 
+  private measureChapterAnchors(): void {
+    const anchors: number[] = [];
+    const vh = this.lastViewportH || window.innerHeight || 800;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    for (const ch of PORTFOLIO_CHAPTERS) {
+      const el = document.getElementById(ch.id);
+      if (el) {
+        const rectTop = el.getBoundingClientRect().top + window.scrollY;
+        const centerOffset = Math.max(0, Math.min(maxScroll, rectTop + el.offsetHeight * 0.5 - vh * 0.5));
+        anchors.push(ch.id === 'hero' ? 0 : ch.id === 'contact' ? maxScroll : centerOffset);
+      }
+    }
+    if (anchors.length === PORTFOLIO_CHAPTERS.length) {
+      this.chapterAnchors = anchors;
+    }
+  }
+
+  private syncScrollTargetFromDom(fallbackProgress: number): void {
+    if (this.chapterAnchors.length === PORTFOLIO_CHAPTERS.length) {
+      this.targetScrollProgress = computeCalibratedStationProgress(window.scrollY, this.chapterAnchors);
+    } else {
+      this.targetScrollProgress = fallbackProgress;
+    }
+  }
+
   private handleViewportResize(): void {
     if (!this.renderer || !this.camera || this.destroyed) return;
     const shell = this.renderer.domElement.parentElement;
@@ -332,6 +367,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.camera.aspect = nextW / nextH;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(nextW, nextH, false);
+    this.measureChapterAnchors();
   }
 
   private applyThemePalette(themeOption: 'obsidian' | 'daylight'): void {
@@ -380,7 +416,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.smoothScrollProgress = THREE.MathUtils.lerp(
       this.smoothScrollProgress,
       this.targetScrollProgress,
-      0.11
+      0.18
     );
     this.scrollVelocity = THREE.MathUtils.lerp(this.scrollVelocity, 0, 0.08);
     this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
@@ -449,6 +485,7 @@ export class SequentialStageComponent implements OnDestroy {
       if (this.onPointerMoveBound) window.removeEventListener('pointermove', this.onPointerMoveBound);
       if (this.onWindowClickBound) window.removeEventListener('click', this.onWindowClickBound);
       if (this.onResizeBound) window.removeEventListener('resize', this.onResizeBound);
+      if (this.onScrollBound) window.removeEventListener('scroll', this.onScrollBound);
       if (this.onVisBound) document.removeEventListener('visibilitychange', this.onVisBound);
     }
 

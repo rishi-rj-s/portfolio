@@ -1,5 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const webglArgs = [
+  '--enable-webgl',
+  '--ignore-gpu-blocklist',
+  '--use-gl=angle',
+  '--use-angle=swiftshader',
+];
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 120_000,
@@ -9,21 +16,29 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:4273',
+    channel: 'chrome',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    launchOptions: {
+      args: webglArgs,
+    },
   },
   projects: [
     {
       name: 'desktop',
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         viewport: { width: 1440, height: 900 },
+        launchOptions: { args: webglArgs },
       },
     },
     {
       name: 'mobile',
       use: {
         ...devices['Pixel 7'],
+        channel: 'chrome',
+        launchOptions: { args: webglArgs },
       },
     },
   ],

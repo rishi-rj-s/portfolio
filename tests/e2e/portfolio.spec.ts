@@ -1,0 +1,140 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const SCREENSHOT_DIR = process.env['SCREENSHOT_DIR'] || '';
+
+async function maybeShot(page: Page, projectName: string, name: string) {
+  if (!SCREENSHOT_DIR) return;
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  await page.waitForTimeout(650);
+  await page.screenshot({
+    path: path.join(SCREENSHOT_DIR, `${projectName}-${name}.png`),
+    fullPage: false,
+  });
+}
+
+async function scrollToSectionCenter(page: Page, selector: string) {
+  await page.locator(selector).evaluate((el) => {
+    el.scrollIntoView({ behavior: 'instant', block: 'center' });
+  });
+  await page.waitForTimeout(450);
+}
+
+test.describe('Sequential 3D Portfolio E2E', () => {
+  test('renders 3D stage, supports 2 themes, sequential chapters, interactive controls, case studies & contact', async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        const loc = msg.location()?.url || '';
+        if (!loc.includes('tagtics.online') && !loc.includes('hcaptcha')) {
+          errors.push(`${msg.text()} (${loc})`);
+        }
+      }
+    });
+
+    await page.route('https://cdn.tagtics.online/**', (route) => route.abort());
+
+    await page.goto('/');
+
+    // 1. Hero & Obsidian Default Theme
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
+    await expect(page.getByRole('heading', { name: /Rishiraj\s+Sajeev/i })).toBeVisible();
+
+    const canvas = page.locator('canvas').first();
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.stage-canvas-shell')).toHaveClass(/opacity-100/, { timeout: 15_000 });
+
+    const box = await canvas.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(350);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(600);
+
+    const overflowX = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(overflowX).toBe(false);
+
+    await maybeShot(page, testInfo.project.name, '01-hero-obsidian');
+
+    // 2. Toggle to Daylight (Comfy & Playful Light Theme)
+    await page.getByRole('button', { name: /Switch to Daylight light theme/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
+    await maybeShot(page, testInfo.project.name, '02-hero-daylight');
+
+    await page.getByRole('button', { name: /Switch to Obsidian dark theme/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
+
+    // 3. Scroll sequentially through chapters (centered in viewport so 3D station locks in focus)
+    await scrollToSectionCenter(page, '#why-me');
+    await expect(page.getByRole('heading', { name: /Why companies hire me/i })).toBeVisible();
+    await page.getByText('Multi-tenant SaaS architecture').hover();
+    await maybeShot(page, testInfo.project.name, '03-why-me');
+
+    await scrollToSectionCenter(page, '#experience');
+    await expect(page.getByRole('heading', { name: /Journey & Foundations/i })).toBeVisible();
+    await expect(page.getByText('Japanese Language Certificate')).toBeVisible();
+    await maybeShot(page, testInfo.project.name, '04-experience');
+
+    await scrollToSectionCenter(page, '#skills');
+    await expect(page.getByRole('heading', { name: /Shipped Stack/i })).toBeVisible();
+    await page.getByRole('tab', { name: /Database & Security/i }).click();
+    await expect(page.getByText('RLS multi-tenant isolation designed for Tagtics.')).toBeVisible();
+    await page.getByRole('tab', { name: /Frontend Engineering/i }).click();
+    await expect(page.getByText('Angular v20')).toBeVisible();
+    await maybeShot(page, testInfo.project.name, '05-skills');
+
+    await scrollToSectionCenter(page, '#projects');
+    await expect(page.getByRole('heading', { name: /Production\s+Systems/i })).toBeVisible();
+    await page.getByRole('tab', { name: /Tagtics/i }).click();
+    await expect(page.getByText(/3D Totem 02 active/i)).toBeVisible();
+    await maybeShot(page, testInfo.project.name, '06-projects-obsidian');
+
+    await page.getByRole('button', { name: /Switch to Daylight light theme/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
+    await maybeShot(page, testInfo.project.name, '07-projects-daylight');
+    await page.getByRole('button', { name: /Switch to Obsidian dark theme/i }).click();
+
+    // 4. Resume Dossier Dock (desktop dock vs mobile navbar CV trigger)
+    const resumeBtnLabel = testInfo.project.name === 'mobile' ? 'Mobile resume options' : 'Resume options';
+    await page.getByRole('button', { name: resumeBtnLabel }).click();
+    await expect(page.getByText('Rirekisho (履歴書)')).toBeVisible();
+    await page.getByRole('button', { name: 'Close resume menu' }).click();
+
+    // 5. Chapter 05: Contact Form (Localhost submission + Signal Beacon pulse)
+    await scrollToSectionCenter(page, '#contact');
+    await expect(page.getByRole('heading', { name: /LET'S TALK/i })).toBeVisible();
+    await page.locator('#contact-name').fill('Akira Test');
+    await page.locator('#contact-email').fill('akira@example.com');
+    await page.locator('#contact-message').fill('Testing the sequential 3D signal transmitter.');
+    await maybeShot(page, testInfo.project.name, '08-contact');
+    await page.locator('#submit-button').click();
+    await expect(page.getByText('TRANSMISSION RECEIVED')).toBeVisible({ timeout: 10_000 });
+
+    // 6. Mobile dynamic browser toolbar height change simulation
+    if (testInfo.project.name === 'mobile') {
+      await page.setViewportSize({ width: 412, height: 999 });
+      await page.waitForTimeout(200);
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForTimeout(200);
+
+      const postResizeOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+      );
+      expect(postResizeOverflow).toBe(false);
+    }
+
+    // 7. Navigate to Case Study route and back
+    await scrollToSectionCenter(page, '#projects');
+    await page.getByRole('tab', { name: /Tagtics/i }).click();
+    await page.getByRole('link', { name: /Read Case Study/i }).click();
+    await expect(page).toHaveURL(/\/work\/tagtics/);
+    await expect(page.getByRole('heading', { name: 'Tagtics' })).toBeVisible();
+    await page.getByRole('link', { name: /Selected works/i }).click();
+    await expect(page).toHaveURL(/\/#projects/);
+
+    expect(errors).toEqual([]);
+  });
+});

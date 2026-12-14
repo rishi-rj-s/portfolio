@@ -807,7 +807,7 @@ export function createRunwayAtmosphere(
 ): RunwayAtmosphereHandle {
   const group = new THREE.Group();
 
-  const floorGeo = new THREE.PlaneGeometry(42, 130);
+  const floorGeo = new THREE.PlaneGeometry(48, 175);
   const floorMat = new THREE.MeshBasicMaterial({
     map: gridTex,
     transparent: true,
@@ -816,11 +816,11 @@ export function createRunwayAtmosphere(
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -2.35, -45);
+  floor.position.set(0, -2.35, -60);
   group.add(floor);
 
   // Instanced ambient telemetry shards (zero extra draw calls)
-  const shardCount = 72;
+  const shardCount = 84;
   const shardGeo = new THREE.OctahedronGeometry(0.08, 0);
   const shardMat = new THREE.MeshBasicMaterial({
     color: pal.particleHex,
@@ -834,9 +834,9 @@ export function createRunwayAtmosphere(
 
   for (let i = 0; i < shardCount; i++) {
     const side = i % 2 === 0 ? 1 : -1;
-    const x = side * (3.2 + ((i * 1.73) % 5.5));
+    const x = side * (3.4 + ((i * 1.73) % 5.8));
     const y = -1.1 + ((i * 0.91) % 4.2);
-    const z = 6 - i * 1.48;
+    const z = 6 - i * 1.6;
     basePositions.push({ x, y, z, phase: i * 0.67 });
 
     dummy.position.set(x, y, z);
@@ -875,7 +875,7 @@ export function buildAllAnimatronicStations(
   mats: SharedStageMaterials,
   pal: ThemePalette
 ): AnimatronicStation[] {
-  return [
+  const stationList = [
     createHeroGyroStation(mats, pal),
     createWhyEscapementStation(mats, pal),
     createChronoHelixStation(mats, pal),
@@ -883,4 +883,10 @@ export function buildAllAnimatronicStations(
     createProjectsDioramaStation(mats, pal),
     createSignalBeaconStation(mats, pal),
   ];
+  // Scale hero & diorama stations slightly larger for bold editorial presence
+  stationList[1].group.scale.setScalar(1.08);
+  stationList[3].group.scale.setScalar(1.12);
+  stationList[4].group.scale.setScalar(1.1);
+  stationList[5].group.scale.setScalar(1.18);
+  return stationList;
 }

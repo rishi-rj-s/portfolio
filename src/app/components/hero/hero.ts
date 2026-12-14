@@ -67,8 +67,7 @@ import { ScrollService } from '../../services/scroll';
       </div>
 
       <!-- Bottom Scroll Cue -->
-      <div class="max-w-7xl mx-auto w-full flex items-center justify-between pt-4 text-[10px] font-mono uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-        <span>Sequential 3D Showcase</span>
+      <div class="max-w-7xl mx-auto w-full flex items-center justify-end pt-4 text-[10px] font-mono uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
         <span class="inline-flex items-center gap-2">
           <span class="w-6 h-[1px] bg-[var(--color-border)]"></span>
           Scroll

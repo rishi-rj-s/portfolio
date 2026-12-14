@@ -8,7 +8,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
   template: `
     <section
       id="skills"
-      class="chapter-section relative min-h-[95svh] py-20 md:py-28 px-5 sm:px-8 md:px-16 lg:px-24 flex items-center"
+      class="chapter-section relative min-h-[95svh] pt-20 pb-24 md:py-28 px-5 sm:px-8 md:px-16 lg:pl-20 lg:pr-28 flex items-center"
     >
       <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left space reserved for Station 3: 5-Domain Orbital Stack Turret -->

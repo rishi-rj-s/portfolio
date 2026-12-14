@@ -6,7 +6,10 @@ import {
   normalizeThemeOption,
   shouldResizeWebGLCanvas,
 } from '../../src/app/core/portfolio-stage.config';
-import { computeSequentialCameraPose } from '../../src/app/three/stage-spline';
+import {
+  computeCalibratedStationProgress,
+  computeSequentialCameraPose,
+} from '../../src/app/three/stage-spline';
 
 describe('Portfolio Stage Config & 2-Theme Palette', () => {
   it('provides exactly 2 distinct themes: obsidian (dark) and daylight (light)', () => {
@@ -53,6 +56,15 @@ describe('Portfolio Stage Config & 2-Theme Palette', () => {
     // Mobile framing pulls camera further back for full sculpture visibility
     const mobileStart = computeSequentialCameraPose(0, true);
     expect(mobileStart.position.z).toBeGreaterThan(startPose.position.z);
+  });
+
+  it('calibrates DOM section scroll offsets accurately to sequential stationT anchors', () => {
+    const anchors = [0, 900, 1800, 2700, 3600, 4500];
+    expect(computeCalibratedStationProgress(0, anchors)).toBe(0);
+    expect(computeCalibratedStationProgress(900, anchors)).toBeCloseTo(0.2, 4);
+    expect(computeCalibratedStationProgress(2250, anchors)).toBeCloseTo(0.5, 4);
+    expect(computeCalibratedStationProgress(4500, anchors)).toBe(1);
+    expect(computeCalibratedStationProgress(9999, anchors)).toBe(1);
   });
 
   it('clamps out-of-bounds or invalid scroll progress safely', () => {
