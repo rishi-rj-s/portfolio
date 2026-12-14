@@ -6,6 +6,13 @@ beforeEach(() => {
   document.documentElement.removeAttribute('data-theme');
 });
 
+if (typeof HTMLCanvasElement !== 'undefined') {
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    writable: true,
+    value: vi.fn().mockReturnValue(null),
+  });
+}
+
 if (typeof window !== 'undefined' && !window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
