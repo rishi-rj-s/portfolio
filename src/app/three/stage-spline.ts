@@ -8,40 +8,41 @@ export interface SequentialCameraPose {
   stationFocus: number;
 }
 
+// 36m spacing per station prevents future sculptures from bleeding behind active text
 const DESKTOP_CAM_POINTS = [
-  new THREE.Vector3(0.35, 0.45, 7.2),
-  new THREE.Vector3(-0.35, 0.5, -16.8),
-  new THREE.Vector3(0.0, 0.55, -40.5),
-  new THREE.Vector3(-0.35, 0.5, -64.8),
-  new THREE.Vector3(0.35, 0.55, -88.2),
-  new THREE.Vector3(-0.3, 0.5, -112.8),
+  new THREE.Vector3(0.15, 0.45, 7.6),
+  new THREE.Vector3(-0.35, 0.5, -28.4),
+  new THREE.Vector3(0.0, 0.55, -64.4),
+  new THREE.Vector3(-0.35, 0.5, -100.4),
+  new THREE.Vector3(0.15, 0.55, -136.2),
+  new THREE.Vector3(-0.35, 0.5, -172.3),
 ];
 
 const DESKTOP_LOOK_POINTS = [
-  new THREE.Vector3(1.45, 0.1, 0.0),
-  new THREE.Vector3(-1.35, 0.1, -24.0),
-  new THREE.Vector3(0.0, 0.2, -48.0),
-  new THREE.Vector3(-1.35, 0.1, -72.0),
-  new THREE.Vector3(1.35, 0.15, -96.0),
-  new THREE.Vector3(-1.3, 0.1, -120.0),
+  new THREE.Vector3(1.1, 0.05, 0.0),
+  new THREE.Vector3(-1.5, 0.1, -36.0),
+  new THREE.Vector3(0.0, 0.2, -72.0),
+  new THREE.Vector3(-1.5, 0.1, -108.0),
+  new THREE.Vector3(1.15, 0.15, -144.0),
+  new THREE.Vector3(-1.5, 0.1, -180.0),
 ];
 
 const MOBILE_CAM_POINTS = [
-  new THREE.Vector3(1.45, 0.85, 8.6),
-  new THREE.Vector3(-1.55, 0.85, -15.4),
-  new THREE.Vector3(0.0, 0.9, -39.2),
-  new THREE.Vector3(-1.55, 0.85, -63.4),
-  new THREE.Vector3(1.55, 0.9, -87.4),
-  new THREE.Vector3(-1.5, 0.85, -111.4),
+  new THREE.Vector3(1.85, 0.85, 8.8),
+  new THREE.Vector3(-1.95, 0.85, -27.2),
+  new THREE.Vector3(0.0, 0.9, -63.0),
+  new THREE.Vector3(-1.95, 0.85, -99.2),
+  new THREE.Vector3(1.85, 0.9, -135.2),
+  new THREE.Vector3(-1.85, 0.85, -171.2),
 ];
 
 const MOBILE_LOOK_POINTS = [
-  new THREE.Vector3(2.15, -0.15, 0.0),
-  new THREE.Vector3(-2.25, -0.15, -24.0),
-  new THREE.Vector3(0.0, -0.1, -48.0),
-  new THREE.Vector3(-2.25, -0.15, -72.0),
-  new THREE.Vector3(2.25, -0.1, -96.0),
-  new THREE.Vector3(-2.2, -0.1, -120.0),
+  new THREE.Vector3(2.75, -0.15, 0.0),
+  new THREE.Vector3(-2.85, -0.15, -36.0),
+  new THREE.Vector3(0.0, -0.1, -72.0),
+  new THREE.Vector3(-2.85, -0.15, -108.0),
+  new THREE.Vector3(2.75, -0.1, -144.0),
+  new THREE.Vector3(-2.75, -0.1, -180.0),
 ];
 
 const desktopCamCurve = new THREE.CatmullRomCurve3(DESKTOP_CAM_POINTS, false, 'catmullrom', 0.45);

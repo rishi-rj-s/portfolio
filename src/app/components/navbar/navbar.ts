@@ -11,62 +11,66 @@ import { RESUME_DOCS } from '../../data/profile';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header
-      class="fixed left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none"
-      style="top: max(0.75rem, env(safe-area-inset-top));"
+      class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-background)]/80 backdrop-blur-xl transition-colors"
+      style="padding-top: env(safe-area-inset-top);"
     >
       <nav
         aria-label="Primary navigation"
-        class="pointer-events-auto mx-auto max-w-[1400px] glass-panel px-4 sm:px-6 py-2 flex items-center justify-between gap-3 rounded-full"
+        class="w-full px-5 sm:px-8 md:px-12 xl:px-16 h-14 md:h-16 flex items-center justify-between gap-4"
       >
-        <!-- Brand Mark -->
+        <!-- Brand Mark (Flush Left) -->
         <a
           href="/"
           (click)="handleLogoClick($event)"
-          class="flex items-center gap-2.5 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors shrink-0"
+          class="flex items-center gap-3 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors shrink-0"
         >
-          <span
-            class="inline-flex h-8 w-8 items-center justify-center rounded-full font-black text-xs tracking-tighter border border-[var(--color-border)] bg-[var(--color-card-solid)]"
-          >
-            RS
+          <span class="font-display font-bold text-base tracking-[-0.03em] uppercase">
+            Rishiraj<span class="text-[var(--color-primary)]">.</span>
           </span>
-          <span class="hidden sm:inline text-xs font-semibold tracking-[0.18em] uppercase opacity-80">
-            Rishiraj
+          <span class="hidden lg:inline text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+            Full-Stack Engineer
           </span>
         </a>
 
         <!-- Desktop Sequential Chapter Links -->
-        <div class="hidden md:flex items-center gap-1">
+        <div class="hidden md:flex items-center gap-6 lg:gap-8">
           @for (item of navLinks; track item.id) {
             <a
               [href]="item.href"
               (click)="handleNavClick($event, item.href)"
-              [class.text-[var(--color-primary)]]="bridge.activeChapterIndex() === item.chapterIdx"
-              [class.opacity-100]="bridge.activeChapterIndex() === item.chapterIdx"
-              class="px-3 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase text-[var(--color-text-secondary)] opacity-80 hover:opacity-100 hover:bg-[var(--color-card-hover)] transition-all flex items-center gap-1.5"
+              [style.color]="
+                bridge.activeChapterIndex() === item.chapterIdx ? 'var(--color-primary)' : 'var(--color-text-secondary)'
+              "
+              class="relative py-1 text-xs font-mono uppercase tracking-[0.16em] hover:text-[var(--color-text)] transition-colors flex items-center gap-1.5"
             >
-              <span class="font-mono text-[10px] opacity-55">{{ item.code }}</span>
+              <span class="opacity-45">{{ item.code }}</span>
               <span>{{ item.label }}</span>
+              @if (bridge.activeChapterIndex() === item.chapterIdx) {
+                <span class="absolute left-0 right-0 -bottom-1 h-[1.5px] bg-[var(--color-primary)]"></span>
+              }
             </a>
           }
         </div>
 
-        <!-- Mobile CV Trigger + Theme Switcher + Primary CTA + Mobile Toggle -->
-        <div class="flex items-center gap-2">
+        <!-- Actions (Flush Right) -->
+        <div class="relative flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <!-- CV Dossier Dropdown Trigger (Desktop + Mobile) -->
           <button
             type="button"
-            (click)="toggleMobileResume()"
-            [attr.aria-expanded]="mobileResumeOpen()"
-            aria-label="Mobile resume options"
-            class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-[10px] font-extrabold tracking-widest uppercase cursor-pointer"
+            (click)="toggleResumeMenu()"
+            [attr.aria-expanded]="resumeOpen()"
+            aria-label="Resume options"
+            class="px-3 py-1.5 rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
           >
-            <span>CV</span>
+            CV ↓
           </button>
 
+          <!-- 2-Theme Toggle -->
           <button
             type="button"
             (click)="theme.toggleTheme($event)"
             [attr.aria-label]="theme.isDark() ? 'Switch to Daylight light theme' : 'Switch to Obsidian dark theme'"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
           >
             @if (theme.isDark()) {
               <svg class="w-3.5 h-3.5 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -86,9 +90,9 @@ import { RESUME_DOCS } from '../../data/profile';
             href="#contact"
             (click)="handleNavClick($event, '#contact')"
             style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-            class="hidden md:inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold tracking-wider uppercase hover:opacity-90 transition-all"
+            class="hidden md:inline-flex items-center px-4 py-1.5 rounded-md text-xs font-bold tracking-wider uppercase hover:opacity-90 transition-opacity"
           >
-            <span>Let's Talk</span>
+            Let's Talk
           </a>
 
           <button
@@ -96,7 +100,7 @@ import { RESUME_DOCS } from '../../data/profile';
             (click)="toggleMobileMenu()"
             aria-label="Toggle mobile menu"
             [attr.aria-expanded]="mobileMenuOpen()"
-            class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-text)] cursor-pointer"
+            class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-text)] cursor-pointer"
           >
             @if (!mobileMenuOpen()) {
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -108,58 +112,56 @@ import { RESUME_DOCS } from '../../data/profile';
               </svg>
             }
           </button>
+
+          <!-- Shared Resume Dossier Dropdown -->
+          @if (resumeOpen()) {
+            <div
+              role="dialog"
+              aria-label="Download resume formats"
+              class="absolute right-0 top-full mt-3 w-64 border border-[var(--color-border)] bg-[var(--color-card-solid)] shadow-2xl rounded-lg p-3 space-y-1.5"
+            >
+              <div class="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
+                <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)] font-bold">
+                  Resume Dossier
+                </span>
+                <button
+                  type="button"
+                  (click)="resumeOpen.set(false)"
+                  aria-label="Close resume menu"
+                  class="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-1 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              @for (doc of resumes; track doc.id) {
+                <a
+                  [href]="doc.url"
+                  download
+                  (click)="resumeOpen.set(false)"
+                  class="flex items-center justify-between px-2.5 py-2 rounded-md hover:bg-[var(--color-card-hover)] transition-colors"
+                >
+                  <div>
+                    <div class="text-xs font-bold text-[var(--color-text)]">{{ doc.label }}</div>
+                    <div class="text-[10px] text-[var(--color-text-muted)]">{{ doc.subtitle }}</div>
+                  </div>
+                  <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border border-[var(--color-border)] text-[var(--color-primary)]">
+                    {{ doc.tag }}
+                  </span>
+                </a>
+              }
+            </div>
+          }
         </div>
       </nav>
 
-      <!-- Mobile Resume Dossier Dropdown -->
-      @if (mobileResumeOpen()) {
-        <div
-          class="pointer-events-auto md:hidden mt-2 mx-auto max-w-md glass-panel p-3 space-y-2"
-          role="dialog"
-          aria-label="Download resume formats"
-        >
-          <div class="flex items-center justify-between pb-1.5 border-b border-[var(--color-border)]">
-            <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)] font-bold">
-              Resume Dossier
-            </span>
-            <button
-              type="button"
-              (click)="mobileResumeOpen.set(false)"
-              aria-label="Close resume menu"
-              class="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] px-1 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-          @for (doc of resumes; track doc.id) {
-            <a
-              [href]="doc.url"
-              download
-              (click)="mobileResumeOpen.set(false)"
-              class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[var(--color-card-hover)] transition-colors"
-            >
-              <div>
-                <div class="text-xs font-bold text-[var(--color-text)]">{{ doc.label }}</div>
-                <div class="text-[10px] text-[var(--color-text-muted)]">{{ doc.subtitle }}</div>
-              </div>
-              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--color-border)] text-[var(--color-primary)]">
-                {{ doc.tag }}
-              </span>
-            </a>
-          }
-        </div>
-      }
-
-      <!-- Mobile Navigation & Social Dropdown -->
+      <!-- Mobile Navigation Drawer -->
       @if (mobileMenuOpen()) {
-        <div
-          class="pointer-events-auto md:hidden mt-2 mx-auto max-w-md glass-panel p-3 flex flex-col gap-1"
-        >
+        <div class="md:hidden border-t border-[var(--color-border)] bg-[var(--color-card-solid)] px-5 py-4 space-y-1">
           @for (item of navLinks; track item.id) {
             <a
               [href]="item.href"
               (click)="closeMobileMenu(); handleNavClick($event, item.href)"
-              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-card-hover)] transition-colors"
+              class="flex items-center justify-between py-2.5 border-b border-[var(--color-border)]/50 text-sm font-semibold text-[var(--color-text)]"
             >
               <span>{{ item.label }}</span>
               <span class="font-mono text-xs text-[var(--color-primary)]">{{ item.code }}</span>
@@ -168,17 +170,26 @@ import { RESUME_DOCS } from '../../data/profile';
           <a
             href="#contact"
             (click)="closeMobileMenu(); handleNavClick($event, '#contact')"
-            class="mt-1 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] text-center text-xs font-bold tracking-widest uppercase"
+            style="background-color: var(--color-cta); color: var(--color-cta-ink);"
+            class="block mt-3 px-4 py-2.5 rounded-md text-center text-xs font-bold tracking-widest uppercase"
           >
             Let's Talk
           </a>
-          <div class="pt-2 mt-1 border-t border-[var(--color-border)] flex items-center justify-around text-xs font-mono text-[var(--color-text-secondary)]">
-            <a href="https://github.com/rishi-rj-s" target="_blank" rel="noopener noreferrer" class="py-1 hover:text-[var(--color-primary)]">GitHub ↗</a>
-            <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" rel="noopener noreferrer" class="py-1 hover:text-[var(--color-primary)]">LinkedIn ↗</a>
-            <a href="mailto:rishirajsajeev@gmail.com" class="py-1 hover:text-[var(--color-primary)]">Email</a>
+          <div class="pt-3 flex items-center justify-between text-xs font-mono text-[var(--color-text-muted)]">
+            <a href="https://github.com/rishi-rj-s" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)]">GitHub ↗</a>
+            <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)]">LinkedIn ↗</a>
+            <a href="mailto:rishirajsajeev@gmail.com" class="hover:text-[var(--color-primary)]">Email</a>
           </div>
         </div>
       }
+
+      <!-- Sleek 2px continuous scroll progress seam (replaces right sidebar) -->
+      <div class="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
+        <div
+          class="h-full w-full origin-left bg-[var(--color-primary)] transition-colors"
+          style="transform: scaleX(var(--scroll-progress, 0));"
+        ></div>
+      </div>
     </header>
   `,
 })
@@ -191,7 +202,7 @@ export class Navbar {
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly mobileMenuOpen = signal(false);
-  readonly mobileResumeOpen = signal(false);
+  readonly resumeOpen = signal(false);
   readonly resumes = RESUME_DOCS;
 
   readonly navLinks = [
@@ -199,16 +210,17 @@ export class Navbar {
     { id: 'experience', code: '02', label: 'Journey', href: '#experience', chapterIdx: 2 },
     { id: 'skills', code: '03', label: 'Arsenal', href: '#skills', chapterIdx: 3 },
     { id: 'projects', code: '04', label: 'Works', href: '#projects', chapterIdx: 4 },
+    { id: 'contact', code: '05', label: 'Signal', href: '#contact', chapterIdx: 5 },
   ];
 
   toggleMobileMenu(): void {
-    this.mobileResumeOpen.set(false);
+    this.resumeOpen.set(false);
     this.mobileMenuOpen.update((v) => !v);
   }
 
-  toggleMobileResume(): void {
+  toggleResumeMenu(): void {
     this.mobileMenuOpen.set(false);
-    this.mobileResumeOpen.update((v) => !v);
+    this.resumeOpen.update((v) => !v);
   }
 
   closeMobileMenu(): void {
@@ -218,6 +230,7 @@ export class Navbar {
   async handleNavClick(e: Event, id: string): Promise<void> {
     e.preventDefault();
     if (!this.isBrowser) return;
+    this.resumeOpen.set(false);
     const fragment = id.replace(/^#/, '');
     const onHome = this.router.url === '/' || this.router.url.startsWith('/#');
     if (onHome) {
@@ -232,7 +245,7 @@ export class Navbar {
     e.preventDefault();
     if (!this.isBrowser) return;
     this.closeMobileMenu();
-    this.mobileResumeOpen.set(false);
+    this.resumeOpen.set(false);
     if (this.router.url === '/' || this.router.url.startsWith('/#')) {
       this.scrollService.scrollTo(0);
     } else {

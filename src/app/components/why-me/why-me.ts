@@ -8,18 +8,19 @@ import { StageBridgeService } from '../../services/stage-bridge';
   template: `
     <section
       id="why-me"
-      class="chapter-section relative min-h-[92svh] pt-20 pb-24 md:py-28 px-5 sm:px-8 md:px-14 xl:px-20 flex items-center"
+      class="chapter-section relative w-full min-h-[92svh] py-24 md:py-28 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="max-w-[1400px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <!-- Left stage showcases Station 1: 4-Blade Architectural Vault -->
-        <div class="hidden lg:block lg:col-span-5 pointer-events-none"></div>
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left 6 cols left completely open for Station 1: 4-Blade Architectural Vault -->
+        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
 
-        <div class="lg:col-span-7 space-y-6">
-          <div class="space-y-2.5">
+        <!-- Right 6 cols flush right with clean Swiss hairline rows -->
+        <div class="lg:col-span-6 space-y-8">
+          <div class="space-y-3">
             <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
               01 · Engineering Ethos
             </span>
-            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
+            <h2 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
               {{ copy.headline }}
             </h2>
             <p class="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
@@ -27,7 +28,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
             @for (point of copy.points; track point.title; let i = $index) {
               <article
                 (mouseenter)="bridge.setHoveredWhy(i)"
@@ -35,14 +36,13 @@ import { StageBridgeService } from '../../services/stage-bridge';
                 (focusin)="bridge.setHoveredWhy(i)"
                 (focusout)="bridge.setHoveredWhy(null)"
                 tabindex="0"
-                [style.borderColor]="bridge.hoveredWhyIndex() === i ? 'var(--color-primary)' : null"
-                class="glass-panel p-5 sm:p-6 group cursor-default space-y-2.5"
+                [style.borderColor]="bridge.hoveredWhyIndex() === i ? 'var(--color-primary)' : 'var(--color-border)'"
+                class="border-t pt-5 transition-colors cursor-default space-y-2 bg-[var(--color-background)]/45 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none p-3 sm:p-0 sm:pt-5 rounded-md sm:rounded-none"
               >
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-xs font-bold tracking-widest text-[var(--color-primary)]">
                     0{{ i + 1 }}
                   </span>
-                  <span class="w-2 h-2 rounded-full bg-[var(--color-border)] group-hover:bg-[var(--color-primary)] transition-colors"></span>
                 </div>
                 <h3 class="text-lg md:text-xl font-bold text-[var(--color-text)] tracking-tight">
                   {{ point.title }}

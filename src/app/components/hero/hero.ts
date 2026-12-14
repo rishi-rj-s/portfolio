@@ -8,71 +8,67 @@ import { ScrollService } from '../../services/scroll';
   template: `
     <section
       id="hero"
-      class="chapter-hero chapter-section relative flex flex-col justify-between px-5 sm:px-8 md:px-14 xl:px-20 pt-24 pb-8"
+      class="chapter-hero chapter-section relative w-full flex flex-col justify-between px-5 sm:px-8 md:px-12 xl:px-16 pt-24 md:pt-28 pb-6"
     >
-      <div class="my-auto max-w-[1400px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Editorial Left Column (Right stage showcases the Tourbillon Chronometer) -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel">
-            <span class="relative flex h-2 w-2">
+      <!-- Full-bleed asymmetric grid: Editorial Left (5 cols) | Pure 3D Chronometer Right (7 cols) -->
+      <div class="my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 space-y-6">
+          <div class="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
+            <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span class="text-xs font-mono font-semibold tracking-[0.16em] uppercase text-[var(--color-text-secondary)]">
-              {{ profile.eyebrow }}
-            </span>
+            <span>{{ profile.eyebrow }}</span>
           </div>
 
-          <h1 class="font-display text-5xl sm:text-6xl md:text-7xl xl:text-[5.5rem] font-bold tracking-[-0.03em] leading-[0.9] text-[var(--color-text)] uppercase">
+          <h1 class="font-display text-5xl sm:text-6xl md:text-7xl xl:text-[5.5rem] font-bold tracking-[-0.03em] leading-[0.88] text-[var(--color-text)] uppercase">
             Rishiraj
             <span class="block text-[var(--color-primary)]">Sajeev</span>
           </h1>
 
-          <div class="max-w-2xl glass-panel p-5 sm:p-6 space-y-2.5">
-            <p class="text-base sm:text-lg xl:text-[1.15rem] text-[var(--color-text)] leading-relaxed font-medium">
+          <div class="border-l-2 border-[var(--color-primary)] pl-4 sm:pl-5 space-y-2 max-w-lg">
+            <p class="text-base sm:text-lg text-[var(--color-text-secondary)] leading-relaxed">
               {{ profile.subhead }}
             </p>
-            <p class="text-xs sm:text-sm text-[var(--color-text-muted)] font-mono">
+            <p class="text-xs sm:text-sm font-mono text-[var(--color-text-muted)]">
               {{ profile.currentTitle }} · {{ profile.availability }}
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+          <div class="flex flex-wrap items-center gap-4 pt-2">
             <a
               href="#projects"
               (click)="scrollTo($event, '#projects')"
               style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-              class="px-7 py-3.5 rounded-full text-xs font-bold tracking-[0.16em] uppercase hover:opacity-90 transition-all shadow-lg"
+              class="px-7 py-3.5 rounded-md text-xs font-bold tracking-[0.18em] uppercase hover:opacity-90 transition-opacity"
             >
-              Explore Works
+              Explore Works →
             </a>
             <a
               href="#why-me"
               (click)="scrollTo($event, '#why-me')"
-              class="px-7 py-3.5 rounded-full glass-panel text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-all"
+              class="px-6 py-3.5 rounded-md border border-[var(--color-border)] text-xs font-mono font-semibold tracking-[0.16em] uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
             >
-              Scroll Journey ↓
+              Begin Scroll ↓
             </a>
           </div>
         </div>
 
-        <div class="hidden lg:flex lg:col-span-5 flex-col items-end justify-end self-end pb-4 pointer-events-none select-none">
-          <div class="text-right space-y-1">
-            <div class="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--color-primary)]">
-              00 · Tourbillon Chronometer
-            </div>
-            <div class="text-xs text-[var(--color-text-muted)]">
-              Click 3D core to impulse · Scroll to navigate
-            </div>
-          </div>
-        </div>
+        <!-- Open 3D Stage Zone (right 7 columns completely unobstructed) -->
+        <div class="hidden lg:block lg:col-span-7 pointer-events-none"></div>
       </div>
 
-      <!-- Bottom Scroll Cue -->
-      <div class="max-w-[1400px] mx-auto w-full flex items-center justify-end pt-4 text-[11px] font-mono uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-        <span class="inline-flex items-center gap-2.5">
-          <span class="w-8 h-[1px] bg-[var(--color-border)]"></span>
-          Scroll
+      <!-- Edge-to-Edge Architectural Bottom Bar -->
+      <div class="w-full pt-4 border-t border-[var(--color-border)] flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+        <div class="flex items-center gap-5 sm:gap-6">
+          <a href="https://github.com/rishi-rj-s" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)] transition-colors">GitHub ↗</a>
+          <a href="https://linkedin.com/in/rishiraj-sajeev" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-primary)] transition-colors">LinkedIn ↗</a>
+          <a href="mailto:rishirajsajeev@gmail.com" class="hover:text-[var(--color-primary)] transition-colors">Email</a>
+          <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" download class="text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors font-semibold">Resume PDF ↓</a>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-2.5">
+          <span class="w-6 h-[1px] bg-[var(--color-border)]"></span>
+          00 · Arrival — Scroll
         </span>
       </div>
     </section>

@@ -166,7 +166,7 @@ export class SequentialStageComponent implements OnDestroy {
 
     const pal = THEME_PALETTES[this.theme.currentTheme()];
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(pal.fogHex, 0.044);
+    scene.fog = new THREE.FogExp2(pal.fogHex, 0.048);
 
     // Studio IBL reflections so brushed metallic bevels and glass refractions pop cleanly
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -180,7 +180,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.scene = scene;
 
     const isMobile = initW < 768;
-    const camera = new THREE.PerspectiveCamera(isMobile ? 48 : 42, initW / initH, 0.2, 180);
+    const camera = new THREE.PerspectiveCamera(isMobile ? 48 : 42, initW / initH, 0.2, 240);
     this.camera = camera;
 
     // 3-point studio lighting (warm key, cool fill, hemisphere bounce, accent rim)
@@ -219,7 +219,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.skyHandle = createSkyDome(pal);
     scene.add(this.skyHandle.mesh);
 
-    this.runwayHandle = createRunwayAtmosphere(pal, activeGrid);
+    this.runwayHandle = createRunwayAtmosphere(pal, activeGrid, this.glowTex);
     scene.add(this.runwayHandle.group);
 
     this.mats = createSharedStageMaterials(pal, activeMachined, this.glowTex);
@@ -231,7 +231,6 @@ export class SequentialStageComponent implements OnDestroy {
     this.measureChapterAnchors();
     this.syncScrollTargetFromDom(0);
 
-    // Subscribe to ScrollService
     this.unsubScroll = this.scrollService.onScroll(({ progress, velocity }) => {
       this.syncScrollTargetFromDom(progress);
       this.scrollVelocity = velocity;
@@ -441,6 +440,7 @@ export class SequentialStageComponent implements OnDestroy {
       this.targetScrollProgress,
       0.18
     );
+    document.documentElement.style.setProperty('--scroll-progress', this.smoothScrollProgress.toFixed(4));
     this.scrollVelocity = THREE.MathUtils.lerp(this.scrollVelocity, 0, 0.08);
     this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
     this.smoothPointerY = THREE.MathUtils.lerp(this.smoothPointerY, this.pointerY, 0.08);

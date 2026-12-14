@@ -14,33 +14,32 @@ import { profile } from '../../data/profile';
   template: `
     <section
       id="contact"
-      class="chapter-section relative min-h-[95svh] pt-20 pb-24 md:py-28 px-5 sm:px-8 md:px-14 xl:px-20 flex items-center"
+      class="chapter-section relative w-full min-h-[95svh] py-24 md:py-28 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="max-w-[1400px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <!-- Left viewport reserved cleanly for Station 5: Aerospace Signal Array -->
-        <div class="hidden lg:block lg:col-span-5 pointer-events-none"></div>
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left 6 cols completely open for Station 5: Aerospace Signal Array -->
+        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
 
-        <div class="lg:col-span-7">
-          <div class="glass-panel p-6 sm:p-9 space-y-6">
-            @if (!isSubmitted()) {
+        <!-- Right 6 cols flush right: Editorial Architectural Form -->
+        <div class="lg:col-span-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-5 lg:p-0 rounded-md lg:rounded-none">
+          @if (!isSubmitted()) {
+            <div class="space-y-6">
               <div class="space-y-3">
                 <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
                   05 · Direct Channel
                 </span>
-                <h2 class="font-display text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
+                <h2 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
                   LET'S TALK
                 </h2>
-                <p class="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed">
+                <p class="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
                   {{ profile.currentTitle }} — {{ profile.availability }} {{ profile.replySla }}
                 </p>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)]">
                   @for (chip of profile.suitedFor; track chip) {
-                    <span class="text-xs font-mono font-semibold tracking-wider uppercase px-3 py-1 rounded-full border border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                      {{ chip }}
-                    </span>
+                    <span>· {{ chip }}</span>
                   }
                 </div>
-                <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="flex flex-wrap items-center gap-4 pt-1">
                   <a
                     href="mailto:rishirajsajeev@gmail.com"
                     class="text-sm sm:text-base font-mono font-semibold text-[var(--color-primary)] hover:underline underline-offset-4"
@@ -50,15 +49,15 @@ import { profile } from '../../data/profile';
                   <button
                     type="button"
                     (click)="copyEmail()"
-                    class="px-3 py-1 rounded-full border border-[var(--color-border)] text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors cursor-pointer"
+                    class="px-3 py-1 rounded-md border border-[var(--color-border)] text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors cursor-pointer"
                   >
                     {{ emailCopied() ? 'Copied ✓' : 'Copy email' }}
                   </button>
                 </div>
               </div>
 
-              <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" autocomplete="on" class="space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" autocomplete="on" class="space-y-5 border-t border-[var(--color-border)] pt-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label for="contact-name" class="block text-xs font-mono uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
                       Name
@@ -70,7 +69,7 @@ import { profile } from '../../data/profile';
                       name="name"
                       autocomplete="name"
                       placeholder="Your name"
-                      class="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
+                      class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
                     />
                   </div>
 
@@ -85,7 +84,7 @@ import { profile } from '../../data/profile';
                       name="email"
                       autocomplete="email"
                       placeholder="you@company.com"
-                      class="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
+                      class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -101,7 +100,7 @@ import { profile } from '../../data/profile';
                     rows="3"
                     placeholder="Tell me about the role, architecture, or project..."
                     (input)="autoResize($event)"
-                    class="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors resize-none"
+                    class="w-full px-0 py-2.5 border-b border-[var(--color-border)] bg-transparent text-base text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/60 focus:border-[var(--color-primary)] outline-none transition-colors resize-none"
                   ></textarea>
                 </div>
 
@@ -116,13 +115,13 @@ import { profile } from '../../data/profile';
                   </div>
                 }
 
-                <div class="pt-1 flex flex-wrap items-center gap-4">
+                <div class="pt-2 flex flex-wrap items-center gap-4">
                   <button
                     type="submit"
                     id="submit-button"
                     [disabled]="contactForm.invalid || isSubmitting() || !canSubmit()"
                     style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-                    class="px-7 py-3.5 rounded-full text-xs font-bold tracking-[0.18em] uppercase hover:opacity-90 transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                    class="px-7 py-3.5 rounded-md text-xs font-bold tracking-[0.18em] uppercase hover:opacity-90 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {{ isSubmitting() ? 'Transmitting...' : 'Send Transmission →' }}
                   </button>
@@ -131,28 +130,28 @@ import { profile } from '../../data/profile';
                   }
                 </div>
               </form>
-            } @else {
-              <div class="py-10 text-center space-y-4">
-                <div
-                  style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-                  class="inline-flex h-12 w-12 items-center justify-center rounded-full font-black text-lg"
-                >
-                  ✓
-                </div>
-                <h3 class="text-3xl font-bold text-[var(--color-text)]">TRANSMISSION RECEIVED</h3>
-                <p class="text-base text-[var(--color-text-muted)]">
-                  Signal array pulsed — I'll get back to you within 48 hours.
-                </p>
-                <button
-                  type="button"
-                  (click)="resetForm()"
-                  class="px-6 py-2.5 rounded-full border border-[var(--color-border)] text-xs font-bold uppercase tracking-widest text-[var(--color-text)] hover:border-[var(--color-primary)] cursor-pointer"
-                >
-                  Send another
-                </button>
+            </div>
+          } @else {
+            <div class="py-12 space-y-4 border-t border-[var(--color-border)]">
+              <div
+                style="background-color: var(--color-cta); color: var(--color-cta-ink);"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-md font-black text-base"
+              >
+                ✓
               </div>
-            }
-          </div>
+              <h3 class="text-3xl font-bold text-[var(--color-text)]">TRANSMISSION RECEIVED</h3>
+              <p class="text-base text-[var(--color-text-muted)]">
+                Signal array pulsed — I'll get back to you within 48 hours.
+              </p>
+              <button
+                type="button"
+                (click)="resetForm()"
+                class="px-6 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold uppercase tracking-widest text-[var(--color-text)] hover:border-[var(--color-primary)] cursor-pointer"
+              >
+                Send another
+              </button>
+            </div>
+          }
         </div>
       </div>
     </section>

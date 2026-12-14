@@ -7,14 +7,14 @@ import { profile } from '../../data/profile';
   template: `
     <section
       id="experience"
-      class="chapter-section relative min-h-[92svh] pt-20 pb-28 md:py-32 px-5 sm:px-8 md:px-14 xl:px-20 flex items-center"
+      class="chapter-section relative w-full min-h-[92svh] py-24 md:py-28 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="max-w-[1400px] mx-auto w-full space-y-8">
+      <div class="w-full space-y-10">
         <div class="max-w-2xl space-y-2.5">
           <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
             02 · Career &amp; Credentials
           </span>
-          <h2 class="font-display text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
+          <h2 class="font-display text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
             Journey &amp; Foundations
           </h2>
           <p class="text-base md:text-lg text-[var(--color-text-secondary)] leading-relaxed">
@@ -22,22 +22,22 @@ import { profile } from '../../data/profile';
           </p>
         </div>
 
-        <!-- Triptych Layout on Large Viewports: Experience Left | 3D Spiral Atrium & Torii Center | Education Right -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- Left Wing: Work Experience -->
-          <div class="lg:col-span-4 glass-panel p-6 space-y-5">
-            <div class="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+        <!-- Edge-to-Edge Triptych: Experience Flush Left | Open 3D Spiral Atrium & Torii Center | Education Flush Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Wing: Experience -->
+          <div class="lg:col-span-4 border-t border-[var(--color-border)] pt-6 space-y-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 lg:pt-6 rounded-md lg:rounded-none">
+            <div class="flex items-center justify-between">
               <span class="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-primary)] font-bold">
                 Experience
               </span>
               <span class="text-xs font-mono text-[var(--color-text-muted)]">2023 – PRESENT</span>
             </div>
 
-            <div class="space-y-5">
+            <div class="space-y-6 border-l border-[var(--color-border)] pl-5">
               <article class="space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-lg font-bold text-[var(--color-text)]">Angular Developer</h3>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-emerald-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
                     Apr 2026–Now
                   </span>
@@ -72,25 +72,19 @@ import { profile } from '../../data/profile';
             </div>
           </div>
 
-          <!-- Center Avenue reserved for Station 2: Spiral Atrium & Curved-Eave Torii Gate -->
-          <div class="hidden lg:flex lg:col-span-4 flex-col items-center justify-end pb-2 pointer-events-none select-none">
-            <div class="glass-panel px-4 py-2 text-center">
-              <span class="text-[11px] font-mono uppercase tracking-[0.18em] text-[var(--color-primary)]">
-                Spiral Atrium &amp; Torii Crest
-              </span>
-            </div>
-          </div>
+          <!-- Center Avenue completely open for Station 2: Spiral Atrium & Torii Gate -->
+          <div class="hidden lg:block lg:col-span-4 pointer-events-none"></div>
 
           <!-- Right Wing: Education & Credentials -->
-          <div class="lg:col-span-4 glass-panel p-6 space-y-5 flex flex-col justify-between">
-            <div class="space-y-5">
-              <div class="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-                <span class="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-accent)] font-bold">
-                  Education &amp; Lang
-                </span>
-                <span class="text-xs font-mono text-[var(--color-text-muted)]">FOUNDATION</span>
-              </div>
+          <div class="lg:col-span-4 border-t border-[var(--color-border)] pt-6 space-y-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 lg:pt-6 rounded-md lg:rounded-none">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-accent)] font-bold">
+                Education &amp; Language
+              </span>
+              <span class="text-xs font-mono text-[var(--color-text-muted)]">FOUNDATION</span>
+            </div>
 
+            <div class="space-y-6 border-l border-[var(--color-border)] pl-5">
               <article class="space-y-1.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-lg font-bold text-[var(--color-text)]">B.Sc. Computer Science</h3>
@@ -117,11 +111,11 @@ import { profile } from '../../data/profile';
                   View Credly Badge <span aria-hidden="true">→</span>
                 </a>
               </article>
-            </div>
 
-            <div class="pt-4 border-t border-[var(--color-border)] flex items-center justify-between text-xs font-mono text-[var(--color-text-muted)]">
-              <span>English · Japanese CV ready</span>
-              <span class="text-[var(--color-primary)] font-semibold">履歴書対応</span>
+              <div class="pt-4 border-t border-[var(--color-border)] flex items-center justify-between text-xs font-mono text-[var(--color-text-muted)]">
+                <span>English · Japanese CV ready</span>
+                <span class="text-[var(--color-primary)] font-semibold">履歴書対応</span>
+              </div>
             </div>
           </div>
         </div>

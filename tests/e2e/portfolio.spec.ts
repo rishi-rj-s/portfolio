@@ -16,9 +16,11 @@ async function maybeShot(page: Page, projectName: string, name: string) {
 
 async function scrollToSectionCenter(page: Page, selector: string) {
   await page.locator(selector).evaluate((el) => {
-    el.scrollIntoView({ behavior: 'instant', block: 'center' });
+    const rect = el.getBoundingClientRect();
+    const top = Math.max(0, window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2);
+    window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
   });
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(550);
 }
 
 test.describe('Sequential 3D Portfolio E2E', () => {
@@ -97,9 +99,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await maybeShot(page, testInfo.project.name, '07-projects-daylight');
     await page.getByRole('button', { name: /Switch to Obsidian dark theme/i }).click();
 
-    // 4. Resume Dossier Dock (desktop dock vs mobile navbar CV trigger)
-    const resumeBtnLabel = testInfo.project.name === 'mobile' ? 'Mobile resume options' : 'Resume options';
-    await page.getByRole('button', { name: resumeBtnLabel }).click();
+    // 4. Resume Dossier Dropdown in unified architectural header
+    await page.getByRole('button', { name: 'Resume options' }).click();
     await expect(page.getByText('Rirekisho (履歴書)')).toBeVisible();
     await page.getByRole('button', { name: 'Close resume menu' }).click();
 

@@ -1052,69 +1052,59 @@ export interface RunwayAtmosphereHandle {
 
 export function createRunwayAtmosphere(
   pal: ThemePalette,
-  gridTex: THREE.Texture
+  gridTex: THREE.Texture,
+  glowTex?: THREE.Texture
 ): RunwayAtmosphereHandle {
   const group = new THREE.Group();
 
-  const floorGeo = new THREE.PlaneGeometry(52, 180);
+  const floorGeo = new THREE.PlaneGeometry(80, 260);
   const floorMat = new THREE.MeshBasicMaterial({
     map: gridTex,
     transparent: true,
-    opacity: pal.isDark ? 0.45 : 0.4,
+    opacity: pal.isDark ? 0.65 : 0.7,
     depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -2.35, -60);
+  floor.position.set(0, -2.35, -90);
   group.add(floor);
 
-  const shardCount = 72;
-  const shardGeo = new THREE.OctahedronGeometry(0.065, 0);
-  const shardMat = new THREE.MeshBasicMaterial({
-    color: pal.particleHex,
-    transparent: true,
-    opacity: pal.isDark ? 0.42 : 0.38,
-  });
-  const shards = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
-
-  const basePositions: { x: number; y: number; z: number; phase: number }[] = [];
-  const dummy = new THREE.Object3D();
-
-  for (let i = 0; i < shardCount; i++) {
+  // Subtle ambient studio dust motes instead of sharp polygonal shards
+  const moteCount = 110;
+  const positions = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
     const side = i % 2 === 0 ? 1 : -1;
-    const x = side * (3.8 + ((i * 1.73) % 6.2));
-    const y = -1.1 + ((i * 0.91) % 4.2);
-    const z = 6 - i * 1.85;
-    basePositions.push({ x, y, z, phase: i * 0.67 });
-
-    dummy.position.set(x, y, z);
-    dummy.scale.setScalar(0.6 + (i % 3) * 0.3);
-    dummy.updateMatrix();
-    shards.setMatrixAt(i, dummy.matrix);
+    positions[i * 3] = side * (1.2 + ((i * 2.17) % 8.5));
+    positions[i * 3 + 1] = -1.2 + ((i * 0.93) % 5.2);
+    positions[i * 3 + 2] = 8 - i * 1.85;
   }
-  shards.instanceMatrix.needsUpdate = true;
-  group.add(shards);
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const moteMat = new THREE.PointsMaterial({
+    color: pal.particleHex,
+    map: glowTex ?? null,
+    size: 0.14,
+    transparent: true,
+    opacity: pal.isDark ? 0.32 : 0.28,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const motes = new THREE.Points(moteGeo, moteMat);
+  group.add(motes);
 
   return {
     group,
     update: (time, reducedMotion) => {
       if (reducedMotion) return;
-      for (let i = 0; i < shardCount; i++) {
-        const bp = basePositions[i];
-        dummy.position.set(bp.x, bp.y + Math.sin(time * 0.8 + bp.phase) * 0.22, bp.z);
-        dummy.rotation.set(time * 0.35 + bp.phase, time * 0.5, 0);
-        dummy.scale.setScalar(0.6 + (i % 3) * 0.28);
-        dummy.updateMatrix();
-        shards.setMatrixAt(i, dummy.matrix);
-      }
-      shards.instanceMatrix.needsUpdate = true;
+      motes.position.y = Math.sin(time * 0.45) * 0.14;
     },
     applyPalette: (nextPal, nextGridTex) => {
       floorMat.map = nextGridTex;
-      floorMat.opacity = nextPal.isDark ? 0.45 : 0.4;
+      floorMat.opacity = nextPal.isDark ? 0.65 : 0.7;
       floorMat.needsUpdate = true;
-      shardMat.color.setHex(nextPal.particleHex);
-      shardMat.opacity = nextPal.isDark ? 0.42 : 0.38;
+      moteMat.color.setHex(nextPal.particleHex);
+      moteMat.opacity = nextPal.isDark ? 0.32 : 0.28;
+      moteMat.blending = nextPal.isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     },
   };
 }

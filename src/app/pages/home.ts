@@ -7,8 +7,6 @@ import { Experience } from '../components/experience/experience';
 import { Skills } from '../components/skills/skills';
 import { ProjectsGrid } from '../components/projects-grid/projects-grid';
 import { ContactForm } from '../components/contact-form/contact-form';
-import { SocialIsland } from '../components/social-island/social-island';
-import { ChapterRailComponent } from '../components/chapter-rail/chapter-rail';
 import { ScrollService } from '../services/scroll';
 
 @Component({
@@ -21,8 +19,6 @@ import { ScrollService } from '../services/scroll';
     Skills,
     ProjectsGrid,
     ContactForm,
-    SocialIsland,
-    ChapterRailComponent,
   ],
   template: `
     <main class="relative z-10">
@@ -32,8 +28,6 @@ import { ScrollService } from '../services/scroll';
       <app-skills />
       <app-projects-grid />
       <app-contact-form />
-      <app-chapter-rail />
-      <app-social-island />
     </main>
   `,
 })
