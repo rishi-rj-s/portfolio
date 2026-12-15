@@ -10,6 +10,9 @@ export class StageBridgeService {
   readonly activeProjectIndex = signal<number>(0);
   readonly contactPulseSeq = signal<number>(0);
   readonly hovered3DLabel = signal<string | null>(null);
+  readonly secretWhisper = signal<string | null>(null);
+
+  private whisperTimer: ReturnType<typeof setTimeout> | null = null;
 
   setActiveChapter(index: number): void {
     if (this.activeChapterIndex() !== index) {
@@ -37,5 +40,13 @@ export class StageBridgeService {
     if (this.hovered3DLabel() !== label) {
       this.hovered3DLabel.set(label);
     }
+  }
+
+  revealSecretWhisper(message: string): void {
+    this.secretWhisper.set(message);
+    if (this.whisperTimer) clearTimeout(this.whisperTimer);
+    this.whisperTimer = setTimeout(() => {
+      this.secretWhisper.set(null);
+    }, 5200);
   }
 }

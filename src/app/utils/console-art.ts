@@ -1,5 +1,13 @@
-export function printAsciiArt(color: string = '#3b82f6') {
-    const art = `
+import { getVisitAtmosphere } from './inaka-easter-egg';
+
+let printedOnce = false;
+
+export function printAsciiArt(color: string = '#e5c158') {
+  const visit = getVisitAtmosphere();
+  if (!printedOnce) {
+    printedOnce = true;
+  }
+  const art = `
 %c
     ██████╗ ██╗██╗██╗███████╗██╗  ██╗██╗██╗██╗
     ██╔══██╗██║██║██║██╔════╝██║  ██║██║██║██║
@@ -7,9 +15,10 @@ export function printAsciiArt(color: string = '#3b82f6') {
     ██╔══██╗██║██║██║╚════██║██╔══██║██║██║██║
     ██║  ██║██║██║██║███████║██║  ██║██║██║██║
     ╚═╝  ╚═╝╚═╝╚═╝╚═╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝╚═╝
-    
-    > Portfolio v2.0 | Developed by Rishi
+
+    > Portfolio v2.0 | Rishiraj Sajeev
+    > [${visit.code}] ${visit.note}
     `;
-    const style = `color: ${color}; font-family: monospace; font-weight: 900; line-height: 1.2; text-shadow: 0 0 10px ${color}80;`;
-    console.log(art, style);
+  const style = `color: ${color}; font-family: monospace; font-weight: 900; line-height: 1.2;`;
+  console.log(art, style);
 }
