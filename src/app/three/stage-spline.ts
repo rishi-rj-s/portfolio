@@ -11,20 +11,20 @@ export interface SequentialCameraPose {
 // Gentle 14m station spacing keeps transitions deliberate and weighted when scrolling slowly
 const DESKTOP_CAM_POINTS = [
   new THREE.Vector3(0.1, 0.4, 7.8),
-  new THREE.Vector3(-0.2, 0.45, -6.0),
+  new THREE.Vector3(0.35, 0.45, -6.0),
   new THREE.Vector3(0.0, 0.5, -19.8),
-  new THREE.Vector3(-0.2, 0.45, -34.0),
-  new THREE.Vector3(0.2, 0.45, -47.6),
-  new THREE.Vector3(-0.2, 0.45, -62.0),
+  new THREE.Vector3(0.35, 0.45, -34.0),
+  new THREE.Vector3(-0.25, 0.45, -47.6),
+  new THREE.Vector3(0.35, 0.45, -62.0),
 ];
 
 const DESKTOP_LOOK_POINTS = [
   new THREE.Vector3(0.45, 0.05, 0.0),
-  new THREE.Vector3(-0.6, 0.05, -14.0),
+  new THREE.Vector3(0.0, 0.05, -14.0),
   new THREE.Vector3(0.0, 0.05, -28.0),
-  new THREE.Vector3(-0.6, 0.05, -42.0),
-  new THREE.Vector3(0.55, 0.05, -56.0),
-  new THREE.Vector3(-0.6, 0.05, -70.0),
+  new THREE.Vector3(0.0, 0.05, -42.0),
+  new THREE.Vector3(0.05, 0.05, -56.0),
+  new THREE.Vector3(0.0, 0.05, -70.0),
 ];
 
 const MOBILE_CAM_POINTS = [
