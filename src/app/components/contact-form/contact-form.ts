@@ -16,12 +16,12 @@ import { profile } from '../../data/profile';
       id="contact"
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols completely open for Station 5: Rural Train Crossing Signal -->
-        <div data-stage-slot="contact" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+        <!-- Dedicated 3D Stage Zone for Station 5: Direct-Line Telephone & Dispatch Envelope -->
+        <div data-stage-slot="contact" class="h-[220px] sm:h-[255px] lg:h-auto lg:col-span-6 self-stretch pointer-events-none"></div>
 
-        <!-- Right 6 cols flush right: Editorial Architectural Form -->
-        <div class="lg:col-span-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-5 lg:p-0 rounded-md lg:rounded-none">
+        <!-- Editorial Architectural Form -->
+        <div class="lg:col-span-6">
           @if (!isSubmitted()) {
             <div class="space-y-4">
               <div class="space-y-2">

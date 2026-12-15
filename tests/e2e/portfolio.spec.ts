@@ -23,15 +23,33 @@ async function scrollToSection(page: Page, selector: string) {
 }
 
 async function assertFitsDesktopViewport(page: Page, selector: string, isDesktop: boolean) {
-  if (!isDesktop) return;
-  const metrics = await page.locator(selector).evaluate((el) => ({
-    height: el.getBoundingClientRect().height,
-    scrollHeight: el.scrollHeight,
-    clientHeight: el.clientHeight,
-    vh: window.innerHeight,
-  }));
-  expect(metrics.height).toBeLessThanOrEqual(metrics.vh + 2);
-  expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight + 2);
+  const metrics = await page.locator(selector).evaluate((el) => {
+    const slot = el.querySelector<HTMLElement>('[data-stage-slot]');
+    const heading = el.querySelector<HTMLElement>('h1, h2');
+    const slotRect = slot?.getBoundingClientRect();
+    const headingRect = heading?.getBoundingClientRect();
+    const nonOverlapping =
+      slotRect && headingRect
+        ? slotRect.bottom <= headingRect.top + 6 || headingRect.bottom <= slotRect.top + 6
+        : false;
+    return {
+      height: el.getBoundingClientRect().height,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      vh: window.innerHeight,
+      slotW: slotRect?.width ?? 0,
+      slotH: slotRect?.height ?? 0,
+      nonOverlapping,
+    };
+  });
+  if (isDesktop) {
+    expect(metrics.height).toBeLessThanOrEqual(metrics.vh + 2);
+    expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight + 2);
+  } else {
+    expect(metrics.slotW).toBeGreaterThanOrEqual(260);
+    expect(metrics.slotH).toBeGreaterThanOrEqual(190);
+    expect(metrics.nonOverlapping).toBe(true);
+  }
 }
 
 test.describe('Sequential 3D Portfolio E2E', () => {

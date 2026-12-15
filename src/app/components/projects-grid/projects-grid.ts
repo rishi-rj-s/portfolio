@@ -12,9 +12,9 @@ import { StageBridgeService } from '../../services/stage-bridge';
       id="projects"
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols flush left: Editorial Showcase -->
-        <div class="lg:col-span-6 space-y-5 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 rounded-md lg:rounded-none">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+        <!-- Editorial Showcase -->
+        <div class="order-2 lg:order-1 lg:col-span-6 space-y-5">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1.5">
               <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
@@ -134,8 +134,8 @@ import { StageBridgeService } from '../../services/stage-bridge';
           }
         </div>
 
-        <!-- Right 6 cols completely open for Station 4: 5 Architectural Showcase Dioramas -->
-        <div data-stage-slot="projects" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
+        <!-- Dedicated 3D Stage Zone for Station 4: 5 Architectural Showcase Dioramas -->
+        <div data-stage-slot="projects" class="order-1 lg:order-2 h-[225px] sm:h-[265px] lg:h-auto lg:col-span-6 self-stretch pointer-events-none"></div>
       </div>
     </section>
   `,

@@ -114,12 +114,19 @@ export class SequentialStageComponent implements OnDestroy {
   private lastReportedChapter = -1;
   private lastMeasuredScrollHeight = 0;
   private chapterAnchors: number[] = [];
-  private stationSlotTargets: ({ x: number; y: number; scale: number } | null)[] = [];
+  private stationSlotTargets: ({
+    x: number;
+    y: number;
+    scale: number;
+    slotCenterX: number;
+    slotDocCenterY: number;
+  } | null)[] = [];
   private stationMeshBounds: { w: number; h: number; centerX: number; centerY: number }[] = [];
   private bodyResizeObserver: ResizeObserver | null = null;
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
+  private readonly mobileRayTmp = new THREE.Vector3();
 
   private onPointerMoveBound: ((e: PointerEvent) => void) | null = null;
   private onWindowClickBound: ((e: MouseEvent) => void) | null = null;
@@ -421,16 +428,23 @@ export class SequentialStageComponent implements OnDestroy {
 
   private measureChapterAnchors(): void {
     const anchors: number[] = [];
-    const slotTargets: ({ x: number; y: number; scale: number } | null)[] = [];
+    const slotTargets: ({
+      x: number;
+      y: number;
+      scale: number;
+      slotCenterX: number;
+      slotDocCenterY: number;
+    } | null)[] = [];
     const scrollH = document.documentElement.scrollHeight;
     const maxScroll = Math.max(1, scrollH - document.documentElement.clientHeight);
 
     const shell = this.renderer?.domElement.parentElement;
     const vpW = shell?.clientWidth || window.innerWidth || 1280;
     const vpH = shell?.clientHeight || window.innerHeight || 800;
-    const isDesktop = vpW >= 1024 && Boolean(this.camera);
+    const isDesktopLayout = vpW >= 1024;
+    const isMobileCam = vpW < 768;
 
-    const tmpCam = isDesktop && this.camera
+    const tmpCam = this.camera
       ? new THREE.PerspectiveCamera(this.camera.fov, vpW / vpH, this.camera.near, this.camera.far)
       : null;
     const tmpPos = new THREE.Vector3();
@@ -448,14 +462,15 @@ export class SequentialStageComponent implements OnDestroy {
 
         const slotEl = el.querySelector<HTMLElement>('[data-stage-slot]');
         const slotRect = slotEl?.getBoundingClientRect();
-        if (isDesktop && tmpCam && slotRect && slotRect.width > 40 && slotRect.height > 40) {
+        if (tmpCam && slotRect && slotRect.width > 40 && slotRect.height > 40) {
           const slotLocalTop = slotRect.top - sectionRect.top;
           const slotCenterX = slotRect.left + slotRect.width * 0.5;
-          const slotCenterY = slotLocalTop + slotRect.height * 0.5;
+          const slotDocCenterY = slotRect.top + window.scrollY + slotRect.height * 0.5;
+          const slotRefY = isDesktopLayout ? slotLocalTop + slotRect.height * 0.5 : slotRect.height * 0.5 + 88;
           const ndcX = (slotCenterX / vpW) * 2 - 1;
-          const ndcY = 1 - (slotCenterY / vpH) * 2;
+          const ndcY = 1 - (slotRefY / vpH) * 2;
 
-          const pose = computeSequentialCameraPose(ch.stationT, false, tmpPos, tmpLook);
+          const pose = computeSequentialCameraPose(ch.stationT, isMobileCam, tmpPos, tmpLook);
           tmpCam.position.copy(pose.position);
           tmpCam.lookAt(pose.lookAt);
           tmpCam.updateMatrixWorld();
@@ -472,14 +487,18 @@ export class SequentialStageComponent implements OnDestroy {
           const slotWorldH = visH * (slotRect.height / vpH);
 
           const bounds = this.stationMeshBounds[i] ?? { w: 2.5, h: 2.0, centerX: 0, centerY: 0 };
-          const fillW = (slotWorldW * 0.78) / bounds.w;
-          const fillH = (slotWorldH * 0.88) / bounds.h;
-          const scale = THREE.MathUtils.clamp(Math.min(fillW, fillH), 0.9, 1.42);
+          const fillW = (slotWorldW * (isDesktopLayout ? 0.78 : 0.88)) / bounds.w;
+          const fillH = (slotWorldH * (isDesktopLayout ? 0.88 : 0.86)) / bounds.h;
+          const minScale = isDesktopLayout ? 0.9 : 0.42;
+          const maxScale = isDesktopLayout ? 1.42 : 1.15;
+          const scale = THREE.MathUtils.clamp(Math.min(fillW, fillH), minScale, maxScale);
 
           slotTargets.push({
             x: worldX - bounds.centerX * scale,
             y: worldY - bounds.centerY * scale,
             scale,
+            slotCenterX,
+            slotDocCenterY,
           });
         } else {
           slotTargets.push(null);
@@ -599,6 +618,7 @@ export class SequentialStageComponent implements OnDestroy {
         pose.position.z
       );
       this.camera.lookAt(pose.lookAt);
+    this.camera.updateMatrixWorld();
 
       if (this.skyHandle) this.skyHandle.mesh.position.copy(this.camera.position);
       if (this.rimLight) {
@@ -642,6 +662,7 @@ export class SequentialStageComponent implements OnDestroy {
       pose.position.z
     );
     this.camera.lookAt(pose.lookAt);
+    this.camera.updateMatrixWorld();
 
     if (this.skyHandle) {
       this.skyHandle.mesh.position.copy(this.camera.position);
@@ -681,16 +702,35 @@ export class SequentialStageComponent implements OnDestroy {
       station.group.visible = focusWeight > 0.01;
       if (!station.group.visible) continue;
 
-      // Smooth scale & subtle elevation settle as each station enters/exits
+      // Smooth scale & subtle elevation settle as each station enters/exits;
+      // on <1024px viewports track the visible slot DOM box natively as the tall page scrolls
       const slotTarget = this.stationSlotTargets[i];
-      const baseX = slotTarget ? slotTarget.x : PORTFOLIO_CHAPTERS[i].stationPos[0];
-      const baseY = slotTarget ? slotTarget.y : PORTFOLIO_CHAPTERS[i].stationPos[1];
+      let baseX = slotTarget ? slotTarget.x : PORTFOLIO_CHAPTERS[i].stationPos[0];
+      let baseY = slotTarget ? slotTarget.y : PORTFOLIO_CHAPTERS[i].stationPos[1];
       const baseScale = slotTarget ? slotTarget.scale : 1.0;
 
-      const scale = baseScale * (0.68 + 0.32 * focusWeight);
+      const isNarrowViewport = this.lastViewportW < 1024;
+      if (isNarrowViewport && slotTarget) {
+        const vpW = Math.max(1, this.lastViewportW);
+        const vpH = Math.max(1, this.lastViewportH);
+        const slotScreenY = slotTarget.slotDocCenterY - window.scrollY;
+        const ndcX = (slotTarget.slotCenterX / vpW) * 2 - 1;
+        const ndcY = 1 - (slotScreenY / vpH) * 2;
+        this.mobileRayTmp.set(ndcX, ndcY, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
+        if (Math.abs(this.mobileRayTmp.z) > 0.001) {
+          const tPlane = (PORTFOLIO_CHAPTERS[i].stationPos[2] - this.camera.position.z) / this.mobileRayTmp.z;
+          const bounds = this.stationMeshBounds[i] ?? { w: 2.5, h: 2.0, centerX: 0, centerY: 0 };
+          baseX = this.camera.position.x + this.mobileRayTmp.x * tPlane - bounds.centerX * baseScale;
+          baseY = this.camera.position.y + this.mobileRayTmp.y * tPlane - bounds.centerY * baseScale;
+        }
+      }
+
+      const scale = baseScale * (isNarrowViewport ? 0.8 + 0.2 * focusWeight : 0.68 + 0.32 * focusWeight);
       station.group.scale.setScalar(scale);
       station.group.position.x = baseX;
-      station.group.position.y = baseY + (1 - focusWeight) * (delta > 0 ? 0.28 : -0.28);
+      station.group.position.y = isNarrowViewport
+        ? baseY
+        : baseY + (1 - focusWeight) * (delta > 0 ? 0.28 : -0.28);
 
       station.update(interactionState, focusWeight);
     }

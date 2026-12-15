@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, afterNextRender, inject } from '@angular/core';
 import { Location, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Hero } from '../components/hero/hero';
 import { WhyMe } from '../components/why-me/why-me';
 import { Experience } from '../components/experience/experience';
@@ -63,9 +64,17 @@ export class Home {
 
     window.addEventListener('hashchange', onHashChange);
     this.destroyRef.onDestroy(() => window.removeEventListener('hashchange', onHashChange));
+
+    this.route.fragment.pipe(takeUntilDestroyed()).subscribe((fragment) => {
+      if (initialHandled && fragment) {
+        this.scrollAndClearUrl(fragment);
+      }
+    });
   }
 
   private scrollAndClearUrl(sectionId: string): void {
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    this.location.replaceState('/');
     setTimeout(() => {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
       this.location.replaceState('/');

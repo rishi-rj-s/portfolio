@@ -10,9 +10,9 @@ import { StageBridgeService } from '../../services/stage-bridge';
       id="skills"
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols completely open for Station 3: Interactive Shokado Bento Box -->
-        <div data-stage-slot="skills" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+        <!-- Dedicated 3D Stage Zone for Station 3: Interactive Shokado Bento Box -->
+        <div data-stage-slot="skills" class="h-[220px] sm:h-[260px] lg:h-auto lg:col-span-6 self-stretch pointer-events-none"></div>
 
         <!-- Right 6 cols flush right with clean architectural underlined domain tabs -->
         <div class="lg:col-span-6 space-y-5">
@@ -52,7 +52,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
           </div>
 
           @if (activeCategory(); as cat) {
-            <div class="space-y-4 bg-[var(--color-background)]/55 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none p-4 sm:p-0 rounded-md sm:rounded-none">
+            <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-base sm:text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="cat.color"></span>

@@ -10,9 +10,9 @@ import { StageBridgeService } from '../../services/stage-bridge';
       id="why-me"
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
-      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols left completely open for Station 1: Bed, Fan, Coffee & Snack -->
-        <div data-stage-slot="why-me" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+        <!-- Dedicated 3D Stage Zone: Top showcase on mobile, Left 6 cols on desktop -->
+        <div data-stage-slot="why-me" class="h-[220px] sm:h-[260px] lg:h-auto lg:col-span-6 self-stretch pointer-events-none"></div>
 
         <!-- Right 6 cols flush right with clean Swiss hairline rows -->
         <div class="lg:col-span-6 space-y-5 xl:space-y-6">
@@ -37,7 +37,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
                 (focusout)="bridge.setHoveredWhy(null)"
                 tabindex="0"
                 [style.borderColor]="bridge.hoveredWhyIndex() === i ? 'var(--color-primary)' : 'var(--color-border)'"
-                class="border-t pt-3.5 xl:pt-4 transition-colors cursor-default space-y-1.5 bg-[var(--color-background)]/45 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none p-3 sm:p-0 sm:pt-3.5 rounded-md sm:rounded-none"
+                class="border-t pt-3.5 xl:pt-4 transition-colors cursor-default space-y-1.5"
               >
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-xs font-bold tracking-widest text-[var(--color-primary)]">

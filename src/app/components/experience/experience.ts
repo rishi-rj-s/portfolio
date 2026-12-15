@@ -22,10 +22,10 @@ import { profile } from '../../data/profile';
           </p>
         </div>
 
-        <!-- Edge-to-Edge Triptych: Experience Flush Left | Open 3D Career Chronometer Center | Education Flush Right -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+        <!-- Edge-to-Edge Triptych: Dedicated 3D Signpost Showcase Above on Mobile / Center on Desktop -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 xl:gap-8 items-start">
           <!-- Left Wing: Experience -->
-          <div class="lg:col-span-4 border-t border-[var(--color-border)] pt-4 space-y-4 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 lg:pt-4 rounded-md lg:rounded-none">
+          <div class="order-2 lg:order-1 lg:col-span-4 border-t border-[var(--color-border)] pt-4 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-primary)] font-bold">
                 Experience
@@ -73,10 +73,10 @@ import { profile } from '../../data/profile';
           </div>
 
           <!-- Center Avenue completely open for Station 2: Milestone Signpost -->
-          <div data-stage-slot="experience" class="hidden lg:block lg:col-span-4 self-stretch pointer-events-none"></div>
+          <div data-stage-slot="experience" class="order-1 lg:order-2 h-[225px] sm:h-[260px] lg:h-auto lg:col-span-4 self-stretch pointer-events-none"></div>
 
           <!-- Right Wing: Education & Credentials -->
-          <div class="lg:col-span-4 border-t border-[var(--color-border)] pt-4 space-y-4 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 lg:pt-4 rounded-md lg:rounded-none">
+          <div class="order-3 lg:order-3 lg:col-span-4 border-t border-[var(--color-border)] pt-4 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-accent)] font-bold">
                 Education &amp; Language
