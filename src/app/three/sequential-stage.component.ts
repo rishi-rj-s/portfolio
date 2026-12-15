@@ -192,7 +192,7 @@ export class SequentialStageComponent implements OnDestroy {
     const roomEnv = new RoomEnvironment();
     this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = this.envRenderTarget.texture;
-    (scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.85;
+    (scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.62;
     roomEnv.dispose();
     pmrem.dispose();
 
@@ -205,18 +205,18 @@ export class SequentialStageComponent implements OnDestroy {
     // 3-point studio lighting (warm key, cool fill, hemisphere bounce, accent rim)
     const hemi = new THREE.HemisphereLight(
       pal.isDark ? 0xe2e8f0 : 0xfff8eb,
-      pal.isDark ? 0x161925 : 0xd6c7b2,
-      pal.isDark ? 1.2 : 1.55
+      pal.isDark ? 0x161925 : 0x8d8272,
+      pal.isDark ? 1.2 : 1.05
     );
     scene.add(hemi);
     this.hemiLight = hemi;
 
-    const key = new THREE.DirectionalLight(pal.isDark ? 0xfff3db : 0xfff9f0, pal.isDark ? 2.4 : 2.1);
+    const key = new THREE.DirectionalLight(pal.isDark ? 0xfff3db : 0xfff9f0, pal.isDark ? 2.4 : 2.35);
     key.position.set(8, 12, 10);
     scene.add(key);
     this.keyLight = key;
 
-    const fill = new THREE.DirectionalLight(pal.isDark ? 0x93c5fd : 0xe0f2fe, pal.isDark ? 1.15 : 0.85);
+    const fill = new THREE.DirectionalLight(pal.isDark ? 0x93c5fd : 0xdbeafe, pal.isDark ? 1.15 : 0.95);
     fill.position.set(-10, 4, -6);
     scene.add(fill);
     this.fillLight = fill;
@@ -528,19 +528,19 @@ export class SequentialStageComponent implements OnDestroy {
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.setHex(pal.fogHex);
     }
-    (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.85;
+    (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.62;
     if (this.hemiLight) {
       this.hemiLight.color.setHex(pal.isDark ? 0xe2e8f0 : 0xfff8eb);
-      this.hemiLight.groundColor.setHex(pal.isDark ? 0x161925 : 0xd6c7b2);
-      this.hemiLight.intensity = pal.isDark ? 1.2 : 1.55;
+      this.hemiLight.groundColor.setHex(pal.isDark ? 0x161925 : 0x8d8272);
+      this.hemiLight.intensity = pal.isDark ? 1.2 : 1.05;
     }
     if (this.keyLight) {
       this.keyLight.color.setHex(pal.isDark ? 0xfff3db : 0xfff9f0);
-      this.keyLight.intensity = pal.isDark ? 2.4 : 2.1;
+      this.keyLight.intensity = pal.isDark ? 2.4 : 2.35;
     }
     if (this.fillLight) {
-      this.fillLight.color.setHex(pal.isDark ? 0x93c5fd : 0xe0f2fe);
-      this.fillLight.intensity = pal.isDark ? 1.15 : 0.85;
+      this.fillLight.color.setHex(pal.isDark ? 0x93c5fd : 0xdbeafe);
+      this.fillLight.intensity = pal.isDark ? 1.15 : 0.95;
     }
     if (this.rimLight) {
       this.rimLight.color.setHex(pal.accentHex);

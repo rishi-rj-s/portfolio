@@ -32,10 +32,10 @@ export function createGlowSpriteTexture(): THREE.CanvasTexture {
 export function createMachinedSurfaceTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(128, 128);
   if (ctx) {
-    ctx.fillStyle = isDark ? '#14151a' : '#f2ebe0';
+    ctx.fillStyle = isDark ? '#14151a' : '#d6d2ca';
     ctx.fillRect(0, 0, 128, 128);
 
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.032)' : 'rgba(24, 24, 27, 0.035)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.032)' : 'rgba(24, 24, 27, 0.065)';
     ctx.lineWidth = 1;
     for (let y = 2; y < 128; y += 5) {
       ctx.beginPath();
@@ -61,8 +61,8 @@ export function createRunwayGridTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(512, 512);
   if (ctx) {
     ctx.clearRect(0, 0, 512, 512);
-    const primaryStroke = isDark ? 'rgba(229, 193, 88, 0.075)' : 'rgba(24, 24, 27, 0.065)';
-    const subtleStroke = isDark ? 'rgba(250, 250, 250, 0.035)' : 'rgba(15, 118, 110, 0.045)';
+    const primaryStroke = isDark ? 'rgba(229, 193, 88, 0.075)' : 'rgba(24, 24, 27, 0.095)';
+    const subtleStroke = isDark ? 'rgba(250, 250, 250, 0.035)' : 'rgba(15, 118, 110, 0.07)';
 
     // Seamless periodic topographic contour ribbons along Y
     const contourCount = 14;

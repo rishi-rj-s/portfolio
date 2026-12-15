@@ -47,41 +47,41 @@ export function createSharedStageMaterials(
     metal: new THREE.MeshStandardMaterial({
       color: pal.metalHex,
       map: machinedTex,
-      metalness: pal.isDark ? 0.62 : 0.18,
-      roughness: pal.isDark ? 0.34 : 0.42,
+      metalness: pal.isDark ? 0.62 : 0.36,
+      roughness: pal.isDark ? 0.34 : 0.38,
     }),
     secondaryMetal: new THREE.MeshStandardMaterial({
       color: pal.secondaryMetalHex,
-      metalness: pal.isDark ? 0.45 : 0.14,
-      roughness: pal.isDark ? 0.52 : 0.56,
+      metalness: pal.isDark ? 0.45 : 0.28,
+      roughness: pal.isDark ? 0.52 : 0.44,
     }),
     accent: new THREE.MeshStandardMaterial({
       color: pal.accentHex,
       emissive: pal.accentHex,
-      emissiveIntensity: pal.isDark ? 0.3 : 0.12,
-      metalness: pal.isDark ? 0.68 : 0.28,
+      emissiveIntensity: pal.isDark ? 0.3 : 0.14,
+      metalness: pal.isDark ? 0.68 : 0.32,
       roughness: 0.24,
     }),
     glow: new THREE.MeshStandardMaterial({
       color: pal.glowHex,
       emissive: pal.glowHex,
-      emissiveIntensity: pal.isDark ? 0.38 : 0.14,
+      emissiveIntensity: pal.isDark ? 0.38 : 0.16,
       metalness: 0.38,
-      roughness: 0.24,
+      roughness: 0.26,
     }),
     warm: new THREE.MeshStandardMaterial({
       color: pal.warmHex,
       emissive: pal.warmHex,
-      emissiveIntensity: pal.isDark ? 0.32 : 0.14,
+      emissiveIntensity: pal.isDark ? 0.32 : 0.16,
       metalness: 0.48,
       roughness: 0.28,
     }),
     glass: new THREE.MeshPhysicalMaterial({
-      color: pal.isDark ? 0xe4e4e7 : 0xffffff,
+      color: pal.isDark ? 0xe4e4e7 : 0x334155,
       transparent: true,
-      opacity: pal.isDark ? 0.28 : 0.52,
-      roughness: 0.12,
-      metalness: 0.06,
+      opacity: pal.isDark ? 0.28 : 0.4,
+      roughness: 0.14,
+      metalness: 0.08,
       clearcoat: 1.0,
       clearcoatRoughness: 0.12,
     }),
@@ -96,29 +96,29 @@ export function syncSharedMaterialsPalette(
 ): void {
   mats.metal.color.setHex(pal.metalHex);
   mats.metal.map = machinedTex;
-  mats.metal.metalness = pal.isDark ? 0.62 : 0.18;
-  mats.metal.roughness = pal.isDark ? 0.34 : 0.42;
+  mats.metal.metalness = pal.isDark ? 0.62 : 0.36;
+  mats.metal.roughness = pal.isDark ? 0.34 : 0.38;
   mats.metal.needsUpdate = true;
 
   mats.secondaryMetal.color.setHex(pal.secondaryMetalHex);
-  mats.secondaryMetal.metalness = pal.isDark ? 0.45 : 0.14;
-  mats.secondaryMetal.roughness = pal.isDark ? 0.52 : 0.56;
+  mats.secondaryMetal.metalness = pal.isDark ? 0.45 : 0.28;
+  mats.secondaryMetal.roughness = pal.isDark ? 0.52 : 0.44;
 
   mats.accent.color.setHex(pal.accentHex);
   mats.accent.emissive.setHex(pal.accentHex);
-  mats.accent.emissiveIntensity = pal.isDark ? 0.3 : 0.12;
-  mats.accent.metalness = pal.isDark ? 0.68 : 0.28;
+  mats.accent.emissiveIntensity = pal.isDark ? 0.3 : 0.14;
+  mats.accent.metalness = pal.isDark ? 0.68 : 0.32;
 
   mats.glow.color.setHex(pal.glowHex);
   mats.glow.emissive.setHex(pal.glowHex);
-  mats.glow.emissiveIntensity = pal.isDark ? 0.38 : 0.14;
+  mats.glow.emissiveIntensity = pal.isDark ? 0.38 : 0.16;
 
   mats.warm.color.setHex(pal.warmHex);
   mats.warm.emissive.setHex(pal.warmHex);
-  mats.warm.emissiveIntensity = pal.isDark ? 0.32 : 0.14;
+  mats.warm.emissiveIntensity = pal.isDark ? 0.32 : 0.16;
 
-  mats.glass.color.setHex(pal.isDark ? 0xe4e4e7 : 0xffffff);
-  mats.glass.opacity = pal.isDark ? 0.28 : 0.52;
+  mats.glass.color.setHex(pal.isDark ? 0xe4e4e7 : 0x334155);
+  mats.glass.opacity = pal.isDark ? 0.28 : 0.4;
 }
 
 function makeSpriteHalo(tex: THREE.Texture, hex: number, scale: number, opacity: number): THREE.Sprite {

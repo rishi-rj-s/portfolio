@@ -72,13 +72,13 @@ export const THEME_PALETTES: Record<ThemeOption, ThemePalette> = {
     skyTopHex: 0xfefaf2,
     skyBottomHex: 0xf0e8da,
     fogHex: 0xf0e8da,
-    metalHex: 0xf4efe6,
-    secondaryMetalHex: 0xc8bca8,
+    metalHex: 0x525763,
+    secondaryMetalHex: 0x23252c,
     accentHex: 0xe04f33,
     glowHex: 0x0f766e,
     warmHex: 0xd97706,
     particleHex: 0xe04f33,
-    gridHex: 0xd4c8b4,
+    gridHex: 0xc2b59f,
   },
 };
 
