@@ -118,8 +118,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     // 3. Scroll sequentially through chapters (top-aligned per viewport, zero bleed)
     await scrollToSection(page, '#why-me');
     await assertFitsDesktopViewport(page, '#why-me', isDesktop);
-    await expect(page.getByRole('heading', { name: /Why companies hire me/i })).toBeVisible();
-    await page.getByText('Multi-tenant SaaS architecture').hover();
+    await expect(page.getByRole('heading', { name: /Quiet setup, real ownership/i })).toBeVisible();
+    await page.getByText('Zero-bloat focus').hover();
     await maybeShot(page, testInfo.project.name, '03-why-me');
 
     await scrollToSection(page, '#experience');

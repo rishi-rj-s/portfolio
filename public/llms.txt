@@ -23,8 +23,8 @@
 
 ## Selected work
 
-- [Green Power India](https://greenpowerindia.com/) — Client contract; end-to-end corporate platform. Case study: https://www.rishiraj-sajeev.space/work/green-power-india
-- [Tagtics](https://www.tagtics.online) — Multi-tenant UI feedback SaaS with PostgreSQL RLS. Case study: https://www.rishiraj-sajeev.space/work/tagtics
+- [Green Power India](https://greenpowerindia.com/) — Client contract; end-to-end corporate platform for bio-waste & biogas systems. Case study: https://www.rishiraj-sajeev.space/work/green-power-india
+- [Tagtics](https://github.com/tagtics/tagtics-frontend) — Multi-tenant UI feedback SaaS with PostgreSQL RLS. Case study: https://www.rishiraj-sajeev.space/work/tagtics
 - Fashion Studio: Production e-commerce backend on AWS EC2 (Node.js, Express, MongoDB, Razorpay)
 - [Ever-Gauzy](https://github.com/ever-co/ever-gauzy): Open-source NestJS/Angular ERP — authentication UI contribution
 

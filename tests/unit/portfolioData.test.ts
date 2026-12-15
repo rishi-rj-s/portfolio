@@ -14,6 +14,9 @@ describe('Portfolio Content & Case Study Integrity', () => {
     expect(projects.length).toBe(5);
     const kanjiQuest = projects.find((p) => p.title.includes('KanjiQuest'));
     expect(kanjiQuest?.links.source).toBe('https://github.com/rishi-rj-s/learnJapanese3d');
+    const liveProjects = projects.filter((p) => Boolean(p.links.live));
+    expect(liveProjects).toHaveLength(1);
+    expect(liveProjects[0].title).toBe('Green Power India');
     for (const proj of projects) {
       expect(proj.stack.length).toBeGreaterThan(0);
       if (proj.caseStudySlug) {

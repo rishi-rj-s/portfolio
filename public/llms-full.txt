@@ -49,16 +49,14 @@ Angular, React, Next.js, Tailwind CSS, TypeScript
 ## Projects (authoritative)
 
 ### Green Power India (Client Contract, 2026)
-Owned end-to-end delivery of a live corporate platform for a waste-to-energy brand — frontend, schema, API, and client handoff.
+Owned end-to-end delivery of a live corporate platform for a bio-waste management and biogas systems brand — frontend, schema, API, and client handoff.
 Stack: Next.js 15, React 19, Supabase, PostgreSQL, Tailwind CSS, Framer Motion
 Live: https://greenpowerindia.com/
 Case study: https://www.rishiraj-sajeev.space/work/green-power-india
 
 ### Tagtics (SaaS, 2025)
-Multi-tenant UI feedback SaaS — feedback pinned to exact DOM elements; PostgreSQL RLS so each tenant only sees its own data. React frontend live; Supabase-backed API work continues.
+Multi-tenant UI feedback SaaS — feedback pinned to exact DOM elements; PostgreSQL RLS so each tenant only sees its own data.
 Stack: React, Supabase, PostgreSQL, RLS, TypeScript, Zustand, Tailwind CSS, Vercel
-Live: https://www.tagtics.online
-Docs: https://tagtics.online/docs
 Source: https://github.com/tagtics/tagtics-frontend
 Case study: https://www.rishiraj-sajeev.space/work/tagtics
 
@@ -70,7 +68,6 @@ Source: https://github.com/rishi-rj-s/RSBackend
 ### Ever-Gauzy (Open Source, 2025)
 Improved authentication UI in a 100k+ line NestJS/Angular ERP used by real organisations.
 Stack: NestJS, Angular, TypeScript, Nx, CQRS
-Live: https://app.gauzy.co/#/auth/login
 Source: https://github.com/ever-co/ever-gauzy
 
 ## Site sections

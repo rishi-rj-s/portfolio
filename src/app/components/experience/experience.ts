@@ -59,14 +59,14 @@ import { profile } from '../../data/profile';
               <article class="space-y-1.5 pt-3 border-t border-[var(--color-border)]">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="text-base sm:text-lg font-bold text-[var(--color-text)]">Full Stack Engineer</h3>
-                  <span class="text-xs font-mono text-[var(--color-text-muted)]">2023 – Mar 2026</span>
+                  <span class="text-xs font-mono text-[var(--color-text-muted)]">Nov 2023 – Mar 2026</span>
                 </div>
                 <div class="text-xs sm:text-sm font-medium text-[var(--color-text-secondary)]">
                   Independent / Freelance
                 </div>
                 <ul class="text-xs sm:text-sm text-[var(--color-text-muted)] space-y-1 list-disc list-outside ml-4 leading-relaxed">
-                  <li>Delivered client &amp; SaaS products end-to-end (Green Power India, Tagtics).</li>
-                  <li>Operated production backends on AWS EC2 with payments, auth, &amp; Postgres/Mongo.</li>
+                  <li>1 client contract delivered end-to-end (Green Power India) &amp; 1 OSS contribution (Ever-Gauzy ERP).</li>
+                  <li>Self-directed builds across Postgres, AWS EC2 &amp; Three.js (Tagtics, Fashion Studio, KanjiQuest).</li>
                 </ul>
               </article>
             </div>

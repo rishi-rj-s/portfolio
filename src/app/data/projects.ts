@@ -21,9 +21,9 @@ export const projects: Project[] = [
     type: 'Client Contract',
     year: '2026',
     outcome:
-      'Owned end-to-end delivery of a live corporate platform — frontend, schema, API, and client handoff.',
+      'Owned end-to-end delivery of a live corporate platform for a bio-waste & biogas systems company — frontend, schema, API, and client handoff.',
     description:
-      'Client needed a production marketing and content platform with reliable media handling. Built and shipped a Next.js 15 App Router site on Vercel with a Supabase/PostgreSQL backend and structured bucket storage. Owned both the bento-style UI (Tailwind CSS, Framer Motion) and the backend schema/API layer through delivery.',
+      'Client needed a production marketing and content platform for their bio-waste management and biogas plant operations. Built and shipped a Next.js 15 App Router site on Vercel with a Supabase/PostgreSQL backend and structured bucket storage. Owned both the bento-style UI (Tailwind CSS, Framer Motion) and the backend schema/API layer through delivery.',
     stack: ['Next.js 15', 'React 19', 'Supabase', 'PostgreSQL', 'Tailwind CSS', 'Framer Motion'],
     links: {
       live: 'https://greenpowerindia.com/',
@@ -35,13 +35,12 @@ export const projects: Project[] = [
     type: 'SaaS',
     year: '2025',
     outcome:
-      'Designed multi-tenant UI feedback SaaS with PostgreSQL RLS — frontend live; feedback pinned to exact DOM elements.',
+      'Designed multi-tenant UI feedback SaaS with PostgreSQL RLS — feedback pinned to exact DOM elements.',
     description:
-      'Users click any element on a target web app and submit contextual feedback without changing that app’s code. Designed tenant isolation with PostgreSQL Row-Level Security (RLS) at the database layer. React frontend is live; Supabase-backed API work continues alongside the shipped UI.',
+      'Users click any element on a target web app and submit contextual feedback without changing that app’s code. Designed tenant isolation with PostgreSQL Row-Level Security (RLS) at the database layer alongside a React dashboard and embeddable script.',
     stack: ['React', 'Supabase', 'PostgreSQL', 'RLS', 'TypeScript'],
     links: {
       source: 'https://github.com/tagtics/tagtics-frontend',
-      live: 'https://www.tagtics.online',
     },
     caseStudySlug: 'tagtics',
   },
@@ -69,7 +68,6 @@ export const projects: Project[] = [
     stack: ['NestJS', 'Angular', 'TypeScript', 'Nx', 'CQRS'],
     links: {
       source: 'https://github.com/ever-co/ever-gauzy',
-      live: 'https://app.gauzy.co/#/auth/login',
     },
   },
   {
@@ -77,9 +75,9 @@ export const projects: Project[] = [
     type: '3D EdTech · PWA',
     year: '2026',
     outcome:
-      'Built a procedural Three.js 3D Japanese kanji dojo with SRS exam cramming, 8 game modes, and offline PWA support.',
+      'Built an AI-assisted procedural Three.js 3D kanji dojo with SRS exam cramming, 8 game modes, and offline PWA support.',
     description:
-      'Engineered an interactive 3D world covering 350 JLPT N4/N5 kanji across 19 missions with free-roam shrine navigation, sika deer & avatar rigs, 6 question kinds, genre soundtracks, IndexedDB backup via Zustand, and Vitest + Playwright suites.',
+      'Built with AI-assisted iteration outside my primary backend/Angular stack — an interactive 3D world covering 350 JLPT N4/N5 kanji across 19 missions with free-roam shrine navigation, sika deer & avatar rigs, 6 question kinds, genre soundtracks, IndexedDB backup via Zustand, and Vitest + Playwright suites.',
     stack: ['React 19', 'Three.js', 'TypeScript', 'Zustand', 'IndexedDB', 'Vite PWA'],
     links: {
       source: 'https://github.com/rishi-rj-s/learnJapanese3d',
