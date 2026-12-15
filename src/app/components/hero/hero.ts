@@ -66,10 +66,6 @@ import { ScrollService } from '../../services/scroll';
           <a href="mailto:rishirajsajeev@gmail.com" class="hover:text-[var(--color-primary)] transition-colors">Email</a>
           <a href="/assets/resumes/RISHIRAJ_SAJEEV_RESUME.pdf" download class="text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors font-semibold">Resume PDF ↓</a>
         </div>
-        <span class="hidden sm:inline-flex items-center gap-2.5">
-          <span class="w-6 h-[1px] bg-[var(--color-border)]"></span>
-          00 · Overview — Scroll
-        </span>
       </div>
     </section>
   `,

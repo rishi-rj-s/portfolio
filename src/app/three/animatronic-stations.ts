@@ -373,13 +373,17 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
     const rowCols = r === 3 ? 6 : 11;
     for (let c = 0; c < rowCols; c++) {
       const isSpace = r === 3 && c === 2;
-      const key = new THREE.Mesh(isSpace ? spaceKeyGeo : stdKeyGeo, keyMat);
+      const isAccentKey = (r === 0 && c === 0) || (r === 2 && c === rowCols - 1);
+      const key = new THREE.Mesh(isSpace ? spaceKeyGeo : stdKeyGeo, isAccentKey ? mats.accent : keyMat);
       const xSpan = r === 3 ? 1.38 : 1.48;
       const x = -xSpan / 2 + (c / Math.max(1, rowCols - 1)) * xSpan;
       key.position.set(x, 0.052, -0.39 + r * 0.135);
       laptop.add(key);
     }
   }
+  const thumbNotch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.024), mats.accent);
+  thumbNotch.position.set(0, 0.035, 0.685);
+  laptop.add(thumbNotch);
 
   // Hinged display lid with bezel trim, webcam dot, and live IDE texture
   const lidPivot = new THREE.Group();
@@ -409,7 +413,7 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   cursorBar.position.set(0.3, 0.53, 0.026);
   lidPivot.add(lidShell, screenBezel, webcamDot, lidBackTrim, screenMesh, cursorBar);
 
-  // Sculpted ergonomic wireless mouse beside laptop
+  // Sculpted ergonomic wireless mouse + center split seam + brushed stylus pen
   const mouse = new THREE.Group();
   mouse.position.set(1.0, -0.675, 0.34);
   mouse.rotation.y = -0.15;
@@ -418,8 +422,20 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   const scrollWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 12), mats.accent);
   scrollWheel.rotation.z = Math.PI / 2;
   scrollWheel.position.set(0, 0.048, -0.055);
-  mouse.add(mouseShell, scrollWheel);
-  deskRig.add(mouse);
+  const mouseSeam = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.01, 0.11), mats.secondaryMetal);
+  mouseSeam.position.set(0, 0.055, -0.04);
+  mouse.add(mouseShell, scrollWheel, mouseSeam);
+
+  const penGroup = new THREE.Group();
+  penGroup.position.set(1.03, -0.676, 0.06);
+  penGroup.rotation.set(0, 0.28, Math.PI / 2);
+  const penShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.34, 12), mats.secondaryMetal);
+  const penTip = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.045, 10), mats.accent);
+  penTip.position.y = 0.19;
+  const penClip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.08, 0.008), mats.accent);
+  penClip.position.set(0.014, -0.08, 0);
+  penGroup.add(penShaft, penTip, penClip);
+  deskRig.add(mouse, penGroup);
 
   // Sculpted hardcover book stack with page blocks & bookmark ribbon
   const bookStack = new THREE.Group();
@@ -524,7 +540,11 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       nightstand.add(leg);
     }
   }
-  nightstand.add(standTop, standShelf);
+  const standDrawerSeam = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.012, 0.02), mats.secondaryMetal);
+  standDrawerSeam.position.set(0, -0.08, 0.318);
+  const standKnob = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), mats.accent);
+  standKnob.position.set(0, -0.04, 0.335);
+  nightstand.add(standTop, standShelf, standDrawerSeam, standKnob);
   room.add(nightstand);
 
   const makeItemLed = () =>
@@ -567,17 +587,33 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     headboard.position.set(0, 0.36, -0.9);
     const headboardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.028, 0.072), led);
     headboardStrip.position.set(0, 0.5, -0.9);
+    const slatGeo = new THREE.BoxGeometry(0.032, 0.28, 0.018);
+    for (let s = -2; s <= 2; s++) {
+      const slat = new THREE.Mesh(slatGeo, mats.secondaryMetal);
+      slat.position.set(s * 0.19, 0.32, -0.858);
+      bed.add(slat);
+    }
+
+    const stitchGeo = new THREE.BoxGeometry(1.08, 0.012, 0.018);
+    for (const sz of [0.02, 0.34, 0.66]) {
+      const stitch = new THREE.Mesh(stitchGeo, mats.secondaryMetal);
+      stitch.position.set(0, 0.258, sz);
+      bed.add(stitch);
+    }
 
     const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 12), mats.glow);
     pillow.scale.set(1.38, 0.26, 0.58);
     pillow.position.set(0, 0.27, -0.64);
+    const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.68, 16), mats.secondaryMetal);
+    bolster.rotation.z = Math.PI / 2;
+    bolster.position.set(0, 0.29, -0.78);
 
     // Small closed paperback / manhwa volume scaled naturally on the bed corner
     const bedsideBook = createSculptedBook(mats, 0.19, 0.034, 0.25, mats.accent);
     bedsideBook.position.set(0.24, 0.285, 0.48);
     bedsideBook.rotation.y = -0.32;
 
-    bed.add(frame, mattress, blanket, blanketFold, headboard, headboardStrip, pillow, bedsideBook);
+    bed.add(frame, mattress, blanket, blanketFold, headboard, headboardStrip, pillow, bolster, bedsideBook);
     room.add(bed);
     itemLedMats.push(led);
     itemRoots.push({ root: bed, basePos });
@@ -736,7 +772,11 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       steamRings.push(wisp);
     }
 
-    coffee.add(saucer, cupBody, rim, handle, brew);
+    const spoonStem = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.095, 0.014), mats.accent);
+    spoonStem.position.set(0.04, 0.175, -0.02);
+    spoonStem.rotation.set(0.22, 0, -0.52);
+
+    coffee.add(saucer, cupBody, rim, handle, brew, spoonStem);
     room.add(coffee);
     itemLedMats.push(led);
     itemRoots.push({ root: coffee, basePos });
@@ -917,10 +957,14 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
 
   const bladeGroups: THREE.Group[] = [];
   const bracketGeo = new THREE.BoxGeometry(0.18, 0.055, 0.18);
+  const boltGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.195, 6);
   milestones.forEach((m) => {
     const bracket = new THREE.Mesh(bracketGeo, mats.metal);
     bracket.position.set(0, m.y, 0);
-    postPivot.add(bracket);
+    const bolt = new THREE.Mesh(boltGeo, mats.accent);
+    bolt.rotation.x = Math.PI / 2;
+    bolt.position.set(0, m.y, 0);
+    postPivot.add(bracket, bolt);
 
     const bladeWrap = new THREE.Group();
     bladeWrap.position.set(m.dir * 0.48, m.y, 0.12);
@@ -1004,6 +1048,14 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
   dividerH.position.set(0.38, 0.02, 0);
   const dividerV2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.24, 0.74), mats.timber);
   dividerV2.position.set(0.38, 0.02, 0.38);
+  const cornerPinGeo = new THREE.BoxGeometry(0.06, 0.32, 0.06);
+  for (const cx of [-1.05, 1.05]) {
+    for (const cz of [-0.8, 0.8]) {
+      const cPin = new THREE.Mesh(cornerPinGeo, mats.accent);
+      cPin.position.set(cx, -0.12, cz);
+      bentoRig.add(cPin);
+    }
+  }
   bentoRig.add(boxFoot, outerBox, goldTrimFrame, dividerV, dividerH, dividerV2);
 
   // Floating beveled lacquer lid with crest inlay
@@ -1059,7 +1111,7 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
     animPart.position.y = 0.09;
 
     if (idx === 0) {
-      // Backend: Layered server tiers with micro status LEDs
+      // Backend: Layered server tiers with micro status LEDs & rack handle loops
       for (let t = 0; t < 3; t++) {
         const brick = new THREE.Mesh(
           createBeveledPanelGeometry(0.46, 0.085, 0.24, 0.03),
@@ -1068,7 +1120,9 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
         brick.position.set(0, t * 0.098, (t - 1) * 0.055);
         const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), accentMat);
         led.position.set(0.18, t * 0.098, (t - 1) * 0.055 + 0.13);
-        animPart.add(brick, led);
+        const pull = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.024), mats.secondaryMetal);
+        pull.position.set(-0.12, t * 0.098, (t - 1) * 0.055 + 0.13);
+        animPart.add(brick, led, pull);
       }
     } else if (idx === 1) {
       // Database: 4 concentric locked Maki vault cylinders
@@ -1101,7 +1155,7 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
         animPart.add(cube);
       }
     } else if (idx === 3) {
-      // Realtime: Lathe-turned signal bowl + dual ripple rings
+      // Realtime: Lathe-turned signal bowl, ripple rings & brass-tipped chopsticks
       const bowl = new THREE.Mesh(
         new THREE.LatheGeometry(
           [
@@ -1122,9 +1176,16 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
       const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.011, 8, 24), mats.glow);
       ringB.rotation.x = Math.PI / 2;
       ringB.position.y = 0.17;
+      for (const zOff of [-0.024, 0.024]) {
+        const hashi = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.011, 0.42, 8), mats.accent);
+        hashi.rotation.set(0, 0.3, Math.PI / 2);
+        hashi.position.set(0, 0.145, 0.12 + zOff);
+        animPart.add(hashi);
+      }
       animPart.add(bowl, ringA, ringB);
     } else {
-      // Frontend: Folded UI prisms with nori wrap band
+      // Frontend: Folded UI prisms with nori wrap band & toasted sesame seeds
+      const seedGeo = new THREE.SphereGeometry(0.012, 8, 8);
       for (let p = -1; p <= 1; p += 2) {
         const wedge = new THREE.Mesh(
           new THREE.CylinderGeometry(0.16, 0.18, 0.12, 3),
@@ -1134,7 +1195,9 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
         wedge.rotation.y = p * 0.5;
         const nori = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.08), mats.secondaryMetal);
         nori.position.set(p * 0.12, 0.05, p * 0.06);
-        animPart.add(wedge, nori);
+        const seed = new THREE.Mesh(seedGeo, mats.warm);
+        seed.position.set(p * 0.12, 0.146, p * 0.06);
+        animPart.add(wedge, nori, seed);
       }
     }
 
@@ -1214,7 +1277,17 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   const stageRim = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.022, 12, 72), mats.accent);
   stageRim.rotation.x = Math.PI / 2;
   stageRim.position.y = -0.94;
-  stageTurntable.add(stageBase, stageRim);
+  const centerHub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.05, 24), mats.accent);
+  centerHub.position.y = -0.935;
+  const spokeTrackGeo = new THREE.BoxGeometry(0.028, 0.015, 1.38);
+  for (let s = 0; s < 5; s++) {
+    const a = (s / 5) * Math.PI * 2;
+    const inlay = new THREE.Mesh(spokeTrackGeo, mats.accent);
+    inlay.position.set(Math.sin(a) * 0.72, -0.94, Math.cos(a) * 0.72);
+    inlay.rotation.y = a;
+    stageTurntable.add(inlay);
+  }
+  stageTurntable.add(stageBase, stageRim, centerHub);
 
   const dioramaRadius = 1.48;
   const projectCount = 5;
@@ -1363,7 +1436,22 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
       }
     }
 
-    const corePrism = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.38, 8), mats.warm);
+    const corePrism = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0.0, -0.2),
+          new THREE.Vector2(0.13, -0.2),
+          new THREE.Vector2(0.04, -0.05),
+          new THREE.Vector2(0.14, 0.02),
+          new THREE.Vector2(0.1, 0.12),
+          new THREE.Vector2(0.15, 0.21),
+          new THREE.Vector2(0.055, 0.24),
+          new THREE.Vector2(0.0, 0.24),
+        ],
+        20
+      ),
+      mats.warm
+    );
     const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.024, 12, 48), mats.accent);
     sealRing.rotation.x = Math.PI * 0.36;
 
@@ -1430,13 +1518,20 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     shrine.position.y = -0.1;
 
     for (const px of [-0.34, 0.34]) {
-      const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.082, 0.14, 16), mats.secondaryMetal);
+      const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.14, 16), mats.secondaryMetal);
       shoe.position.set(px, -0.58, 0);
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.056, 1.12, 16), mats.accent);
-      pillar.position.set(px, 0.0, 0);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.056, 1.12, 16), mats.accent);
+      pillar.position.set(px * 0.96, 0.0, 0);
+      pillar.rotation.z = px < 0 ? -0.035 : 0.035;
       const wedge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.095), mats.secondaryMetal);
-      wedge.position.set(px, 0.34, 0);
+      wedge.position.set(px * 0.94, 0.34, 0);
       shrine.add(shoe, pillar, wedge);
+    }
+    const dropBellGeo = new THREE.CylinderGeometry(0.024, 0.036, 0.08, 12);
+    for (const bx of [-0.18, 0.18]) {
+      const charm = new THREE.Mesh(dropBellGeo, mats.warm);
+      charm.position.set(bx, 0.26, 0);
+      shrine.add(charm);
     }
 
     const tieBeam = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.06, 0.072), mats.secondaryMetal);
@@ -1597,7 +1692,16 @@ function createContactDispatchStation(mats: SharedStageMaterials, pal: ThemePale
     hole.position.set(Math.sin(angle) * 0.115, 0.016, Math.cos(angle) * 0.115);
     dialGroup.add(hole);
   }
+  // Brass rotary stop-hook & front brass nameplate strip
+  const stopHook = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 8, 12, Math.PI), mats.accent);
+  stopHook.position.set(0.115, 0.022, 0.115);
+  stopHook.rotation.set(Math.PI / 2, 0, -Math.PI * 0.25);
+  dialGroup.add(stopHook);
   phoneGroup.add(dialGroup);
+
+  const namePlaque = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.026, 0.018), mats.accent);
+  namePlaque.position.set(-0.08, 0.09, 0.365);
+  phoneGroup.add(namePlaque);
 
   // Live "Available" indicator pill on front edge
   const statusLed = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.018, 16), lampMatA);

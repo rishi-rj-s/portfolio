@@ -53,7 +53,7 @@ export function createMicroGrainBumpTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Natural charred-cedar (yakisugi) or warm walnut/hinoki timber grain texture.
+ * Natural multi-octave charred-cedar (yakisugi) or warm walnut/hinoki timber grain texture.
  */
 export function createTimberGrainTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(256, 256);
@@ -61,19 +61,35 @@ export function createTimberGrainTexture(isDark: boolean): THREE.CanvasTexture {
     ctx.fillStyle = isDark ? '#15161b' : '#4a433b';
     ctx.fillRect(0, 0, 256, 256);
 
-    for (let y = 0; y < 256; y += 3) {
-      const alpha = isDark ? 0.06 + ((y % 7) * 0.01) : 0.08 + ((y % 5) * 0.015);
+    // Rich undulating wood grain fibers
+    for (let y = 0; y < 256; y += 2) {
+      const alpha = isDark ? 0.045 + ((y % 7) * 0.011) : 0.065 + ((y % 5) * 0.016);
       ctx.strokeStyle = isDark
-        ? `rgba(255, 255, 255, ${alpha})`
-        : `rgba(24, 20, 16, ${alpha})`;
-      ctx.lineWidth = (y % 9 === 0) ? 1.8 : 0.9;
+        ? `rgba(255, 248, 232, ${alpha})`
+        : `rgba(20, 16, 12, ${alpha})`;
+      ctx.lineWidth = y % 8 === 0 ? 2.1 : 0.85;
       ctx.beginPath();
       ctx.moveTo(0, y);
-      for (let x = 32; x <= 256; x += 32) {
-        const dy = Math.sin(x * 0.04 + y * 0.15) * 2.2;
+      for (let x = 16; x <= 256; x += 16) {
+        const dy = Math.sin(x * 0.035 + y * 0.14) * 2.4 + Math.cos(x * 0.08 - y * 0.05) * 1.1;
         ctx.lineTo(x, y + dy);
       }
       ctx.stroke();
+    }
+
+    // Subtle organic wood knot swirl & fine open-pore streaks
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.055)' : 'rgba(20, 16, 12, 0.09)';
+    ctx.lineWidth = 1.1;
+    for (let r = 1; r <= 4; r++) {
+      ctx.beginPath();
+      ctx.ellipse(172, 92, r * 14, r * 5.5, 0.12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.25)' : 'rgba(20, 16, 12, 0.12)';
+    for (let p = 0; p < 120; p++) {
+      const px = (p * 47) % 248;
+      const py = (p * 73) % 254;
+      ctx.fillRect(px, py, 5 + (p % 6), 1);
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -86,46 +102,96 @@ export function createTimberGrainTexture(isDark: boolean): THREE.CanvasTexture {
 }
 
 /**
- * Subtle woven linen textile texture for bedding and cloth book covers.
+ * Diagonal herringbone/twill woven linen textile texture for bedding, mats & cloth covers.
  */
 export function createFabricWeaveTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(128, 128);
   if (ctx) {
-    ctx.fillStyle = isDark ? '#1a1c24' : '#3a3f4a';
+    ctx.fillStyle = isDark ? '#181a22' : '#3a404c';
     ctx.fillRect(0, 0, 128, 128);
-    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.07)';
-    for (let i = 0; i < 128; i += 4) {
+
+    // Base warp & weft threads
+    for (let i = 0; i < 128; i += 3) {
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.065)';
       ctx.fillRect(i, 0, 1, 128);
       ctx.fillRect(0, i, 128, 1);
+    }
+    // Twill diagonal slub highlights
+    ctx.strokeStyle = isDark ? 'rgba(229, 193, 88, 0.032)' : 'rgba(255, 255, 255, 0.05)';
+    ctx.lineWidth = 1;
+    for (let d = -128; d < 256; d += 8) {
+      ctx.beginPath();
+      ctx.moveTo(d, 0);
+      ctx.lineTo(d + 128, 128);
+      ctx.stroke();
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
+  tex.repeat.set(4, 4);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
 
 /**
- * Crisp miniature browser UI wireframe texture for the Tagtics project diorama.
+ * Crisp high-DPI browser UI wireframe texture for the Tagtics project diorama.
  */
 export function createTagticsPreviewTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(256, 176);
+  const [canvas, ctx] = makeCanvas(384, 256);
   if (ctx) {
     ctx.fillStyle = '#09090d';
-    ctx.fillRect(0, 0, 256, 176);
-    ctx.fillStyle = '#18181f';
-    ctx.fillRect(0, 0, 256, 24);
+    ctx.fillRect(0, 0, 384, 256);
+
+    // Subtle UI dot-grid canvas
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let gx = 16; gx < 384; gx += 18) {
+      for (let gy = 46; gy < 256; gy += 18) {
+        ctx.fillRect(gx, gy, 1.5, 1.5);
+      }
+    }
+
+    // Browser chrome header + URL pill
+    ctx.fillStyle = '#181820';
+    ctx.fillRect(0, 0, 384, 34);
+    ctx.fillStyle = '#272732';
+    ctx.fillRect(88, 7, 210, 20);
+    ctx.fillStyle = '#a1a1aa';
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillText('tagtics.online · DOM RLS', 100, 20);
+
+    // Two DOM layout cards — right card actively pinned
+    ctx.fillStyle = '#1f2029';
+    ctx.fillRect(20, 54, 162, 74);
     ctx.fillStyle = '#e5c158';
-    ctx.fillRect(14, 40, 108, 46);
-    ctx.fillStyle = '#27272f';
-    ctx.fillRect(134, 40, 108, 46);
-    ctx.fillRect(14, 98, 228, 56);
+    ctx.fillRect(32, 68, 78, 10);
+    ctx.fillStyle = '#52525b';
+    ctx.fillRect(32, 86, 120, 6);
+    ctx.fillRect(32, 100, 96, 6);
+
+    ctx.fillStyle = '#18181f';
+    ctx.fillRect(200, 54, 164, 74);
     ctx.strokeStyle = '#e5c158';
     ctx.lineWidth = 3;
-    ctx.strokeRect(134, 40, 108, 46);
+    ctx.strokeRect(200, 54, 164, 74);
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(212, 68, 86, 10);
+    ctx.fillStyle = '#e5c158';
+    ctx.fillRect(212, 88, 54, 16);
+
+    // Lower live thread table strip
+    ctx.fillStyle = '#14141a';
+    ctx.fillRect(20, 144, 344, 92);
+    ctx.strokeStyle = '#272732';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(20, 144, 344, 92);
+    ctx.fillStyle = '#e5c158';
+    ctx.font = '700 11px ui-monospace, monospace';
+    ctx.fillText('PIN #14 · ORG_RLS_VERIFIED', 34, 170);
+    ctx.fillStyle = '#71717a';
+    ctx.fillRect(34, 186, 280, 7);
+    ctx.fillRect(34, 204, 210, 7);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -134,18 +200,21 @@ export function createTagticsPreviewTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Subtle engraved Kanji plaque texture for KanjiQuest's shrine gate.
+ * Engraved cedar & gold Kanji plaque texture for KanjiQuest's shrine gate.
  */
 export function createKanjiPlaqueTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(128, 160);
   if (ctx) {
-    ctx.fillStyle = '#121318';
+    ctx.fillStyle = '#101116';
     ctx.fillRect(0, 0, 128, 160);
     ctx.strokeStyle = '#e5c158';
     ctx.lineWidth = 6;
     ctx.strokeRect(8, 8, 112, 144);
+    ctx.strokeStyle = 'rgba(229, 193, 88, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(15, 15, 98, 130);
     ctx.fillStyle = '#e5c158';
-    ctx.font = '700 64px serif';
+    ctx.font = '700 66px serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('漢', 64, 84);
@@ -157,8 +226,7 @@ export function createKanjiPlaqueTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Fine matte grain inspired by charred cedar / brushed obsidian slate in dark mode
- * and warm natural paper/timber in daylight mode.
+ * Anisotropic brushed obsidian alloy & architectural satin patina texture.
  */
 export function createMachinedSurfaceTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(128, 128);
@@ -166,13 +234,20 @@ export function createMachinedSurfaceTexture(isDark: boolean): THREE.CanvasTextu
     ctx.fillStyle = isDark ? '#14151a' : '#d6d2ca';
     ctx.fillRect(0, 0, 128, 128);
 
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.032)' : 'rgba(24, 24, 27, 0.065)';
-    ctx.lineWidth = 1;
-    for (let y = 2; y < 128; y += 5) {
+    // Fine directional CNC hairlines
+    for (let y = 1; y < 128; y += 3) {
+      const a = isDark ? 0.025 + ((y % 5) * 0.008) : 0.045 + ((y % 5) * 0.012);
+      ctx.strokeStyle = isDark ? `rgba(255, 255, 255, ${a})` : `rgba(24, 24, 27, ${a})`;
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.bezierCurveTo(42, y + ((y % 3) - 1), 86, y - ((y % 3) - 1), 128, y);
       ctx.stroke();
+    }
+    // Subtle perpendicular cross-lapping micro-sheen
+    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.018)' : 'rgba(24, 24, 27, 0.028)';
+    for (let x = 0; x < 128; x += 16) {
+      ctx.fillRect(x, 0, 1, 128);
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -350,6 +425,14 @@ export function createSignpostBladeTexture(
     ctx.strokeStyle = highlight ? '#e5c158' : 'rgba(229, 193, 88, 0.45)';
     ctx.lineWidth = 5;
     ctx.strokeRect(5, 5, 502, 118);
+
+    // Subtle brass corner rivet dots
+    ctx.fillStyle = '#e5c158';
+    for (const [rx, ry] of [[12, 12], [12, 116], [500, 12], [500, 116]]) {
+      ctx.beginPath();
+      ctx.arc(rx, ry, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Year pill
     ctx.fillStyle = highlight ? '#e5c158' : '#27272a';
