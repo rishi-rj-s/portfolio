@@ -505,9 +505,26 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   group.add(room);
 
   // Textured timber & slate platform base
-  const floorPlinth = createNotchedPlinth(mats, 2.12, 2.02, 0.12);
+  const floorPlinth = createNotchedPlinth(mats, 2.54, 2.34, 0.12);
   floorPlinth.position.y = -0.95;
   room.add(floorPlinth);
+
+  // Beside-bed timber nightstand supporting coffee & light snacks at natural tabletop height
+  const nightstand = new THREE.Group();
+  nightstand.position.set(0.65, -0.485, 0.42);
+  const standTop = new THREE.Mesh(createBeveledPanelGeometry(0.94, 0.05, 0.64, 0.03), mats.timber);
+  const standShelf = new THREE.Mesh(createBeveledPanelGeometry(0.84, 0.025, 0.54, 0.02), mats.secondaryMetal);
+  standShelf.position.y = -0.22;
+  const standLegGeo = new THREE.CylinderGeometry(0.022, 0.016, 0.36, 10);
+  for (const lx of [-0.41, 0.41]) {
+    for (const lz of [-0.26, 0.26]) {
+      const leg = new THREE.Mesh(standLegGeo, mats.secondaryMetal);
+      leg.position.set(lx, -0.205, lz);
+      nightstand.add(leg);
+    }
+  }
+  nightstand.add(standTop, standShelf);
+  room.add(nightstand);
 
   const makeItemLed = () =>
     new THREE.MeshStandardMaterial({
@@ -521,42 +538,42 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   const itemLedMats: THREE.MeshStandardMaterial[] = [];
   const itemRoots: { root: THREE.Group; basePos: THREE.Vector3 }[] = [];
 
-  // 0: Timber Platform Bed + Woven Linen Blanket + Curved Pillow + Paperback
+  // 0: Full-Proportion Timber Platform Bed + Woven Linen Blanket + Pillow + Paperback
   {
     const bed = new THREE.Group();
-    const basePos = new THREE.Vector3(-0.48, -0.78, -0.38);
+    const basePos = new THREE.Vector3(-0.52, -0.74, -0.06);
     bed.position.copy(basePos);
     bed.userData['whyIndex'] = 0;
 
-    const frame = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.12, 1.18, 0.04), mats.timber);
-    const legGeo = new THREE.CylinderGeometry(0.032, 0.025, 0.09, 10);
-    for (const lx of [-0.42, 0.42]) {
-      for (const lz of [-0.5, 0.5]) {
+    const frame = new THREE.Mesh(createBeveledPanelGeometry(1.22, 0.12, 1.84, 0.04), mats.timber);
+    const legGeo = new THREE.CylinderGeometry(0.034, 0.024, 0.08, 10);
+    for (const lx of [-0.52, 0.52]) {
+      for (const lz of [-0.82, 0.82]) {
         const leg = new THREE.Mesh(legGeo, mats.secondaryMetal);
-        leg.position.set(lx, -0.07, lz);
+        leg.position.set(lx, -0.09, lz);
         bed.add(leg);
       }
     }
-    const mattress = new THREE.Mesh(createBeveledPanelGeometry(0.88, 0.14, 1.06, 0.05), mats.metal);
-    mattress.position.y = 0.11;
-    const blanket = new THREE.Mesh(createBeveledPanelGeometry(0.9, 0.085, 0.72, 0.045), mats.fabric);
-    blanket.position.set(0, 0.18, 0.16);
-    const blanketFold = new THREE.Mesh(createBeveledPanelGeometry(0.9, 0.04, 0.12, 0.02), mats.secondaryMetal);
-    blanketFold.position.set(0, 0.22, -0.18);
+    const mattress = new THREE.Mesh(createBeveledPanelGeometry(1.1, 0.16, 1.7, 0.05), mats.metal);
+    mattress.position.y = 0.13;
+    const blanket = new THREE.Mesh(createBeveledPanelGeometry(1.12, 0.095, 1.18, 0.045), mats.fabric);
+    blanket.position.set(0, 0.21, 0.26);
+    const blanketFold = new THREE.Mesh(createBeveledPanelGeometry(1.12, 0.045, 0.14, 0.02), mats.secondaryMetal);
+    blanketFold.position.set(0, 0.25, -0.32);
 
     const led = makeItemLed();
-    const headboard = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.36, 0.06, 0.03), mats.timber);
-    headboard.position.set(0, 0.25, -0.55);
-    const headboardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.026, 0.07), led);
-    headboardStrip.position.set(0, 0.35, -0.55);
+    const headboard = new THREE.Mesh(createBeveledPanelGeometry(1.22, 0.58, 0.06, 0.03), mats.timber);
+    headboard.position.set(0, 0.36, -0.9);
+    const headboardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.028, 0.072), led);
+    headboardStrip.position.set(0, 0.5, -0.9);
 
-    const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 12), mats.glow);
-    pillow.scale.set(1.05, 0.24, 0.52);
-    pillow.position.set(0, 0.22, -0.37);
+    const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 12), mats.glow);
+    pillow.scale.set(1.38, 0.26, 0.58);
+    pillow.position.set(0, 0.27, -0.64);
 
-    // Small closed paperback / manhwa volume on blanket corner
-    const bedsideBook = createSculptedBook(mats, 0.18, 0.035, 0.24, mats.accent);
-    bedsideBook.position.set(0.2, 0.25, 0.3);
+    // Small closed paperback / manhwa volume scaled naturally on the bed corner
+    const bedsideBook = createSculptedBook(mats, 0.19, 0.034, 0.25, mats.accent);
+    bedsideBook.position.set(0.24, 0.285, 0.48);
     bedsideBook.rotation.y = -0.32;
 
     bed.add(frame, mattress, blanket, blanketFold, headboard, headboardStrip, pillow, bedsideBook);
@@ -565,12 +582,12 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     itemRoots.push({ root: bed, basePos });
   }
 
-  // 1: Multi-Ring Pedestal Fan with Speed Buttons & Radial Wire Guard
+  // 1: Multi-Ring Pedestal Fan standing beside bed headboard
   const fanHeadPivot = new THREE.Group();
   const fanRotor = new THREE.Group();
   {
     const fan = new THREE.Group();
-    const basePos = new THREE.Vector3(0.56, -0.84, -0.44);
+    const basePos = new THREE.Vector3(0.68, -0.87, -0.58);
     fan.position.copy(basePos);
     fan.userData['whyIndex'] = 1;
 
@@ -578,64 +595,64 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       new THREE.LatheGeometry(
         [
           new THREE.Vector2(0.0, 0.0),
-          new THREE.Vector2(0.32, 0.0),
-          new THREE.Vector2(0.3, 0.04),
-          new THREE.Vector2(0.16, 0.08),
-          new THREE.Vector2(0.07, 0.09),
+          new THREE.Vector2(0.26, 0.0),
+          new THREE.Vector2(0.24, 0.035),
+          new THREE.Vector2(0.13, 0.07),
+          new THREE.Vector2(0.06, 0.08),
         ],
         28
       ),
       mats.secondaryMetal
     );
     // 3 tactile speed buttons on fan foot
-    const btnGeo = new THREE.BoxGeometry(0.035, 0.024, 0.045);
+    const btnGeo = new THREE.BoxGeometry(0.03, 0.02, 0.04);
     for (let b = -1; b <= 1; b++) {
       const btn = new THREE.Mesh(btnGeo, b === 0 ? mats.accent : mats.metal);
-      btn.position.set(b * 0.055, 0.05, 0.2);
+      btn.position.set(b * 0.048, 0.045, 0.16);
       fan.add(btn);
     }
 
-    const lowerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.6, 16), mats.secondaryMetal);
-    lowerPole.position.y = 0.36;
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.06, 16), mats.accent);
-    collar.position.y = 0.66;
-    const upperPole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.52, 16), mats.metal);
-    upperPole.position.y = 0.92;
+    const lowerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.52, 16), mats.secondaryMetal);
+    lowerPole.position.y = 0.32;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.055, 16), mats.accent);
+    collar.position.y = 0.58;
+    const upperPole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.44, 16), mats.metal);
+    upperPole.position.y = 0.8;
 
-    fanHeadPivot.position.set(0, 1.2, 0);
-    const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.26, 18), mats.secondaryMetal);
+    fanHeadPivot.position.set(0, 1.04, 0);
+    const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.22, 18), mats.secondaryMetal);
     motorHousing.rotation.x = Math.PI / 2;
-    motorHousing.position.z = -0.07;
+    motorHousing.position.z = -0.06;
 
     const led = makeItemLed();
-    const cageFront = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.018, 10, 40), mats.metal);
-    cageFront.position.z = 0.1;
-    const cageBack = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.014, 8, 36), mats.secondaryMetal);
+    const cageFront = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.015, 10, 40), mats.metal);
+    cageFront.position.z = 0.09;
+    const cageBack = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 8, 36), mats.secondaryMetal);
     cageBack.position.z = 0.02;
-    const cageMid = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.011, 8, 32), led);
-    cageMid.position.z = 0.12;
-    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.018, 18), mats.secondaryMetal);
+    const cageMid = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.01, 8, 32), led);
+    cageMid.position.z = 0.105;
+    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.016, 18), mats.secondaryMetal);
     badge.rotation.x = Math.PI / 2;
-    badge.position.z = 0.13;
+    badge.position.z = 0.115;
 
     // 4 radial cage wire spokes
-    const spokeGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.78, 6);
+    const spokeGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.68, 6);
     for (let s = 0; s < 4; s++) {
       const sp = new THREE.Mesh(spokeGeo, mats.metal);
       sp.rotation.z = (s / 4) * Math.PI;
-      sp.position.z = 0.115;
+      sp.position.z = 0.1;
       fanHeadPivot.add(sp);
     }
 
-    fanRotor.position.z = 0.075;
-    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 14), mats.accent);
+    fanRotor.position.z = 0.065;
+    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 14), mats.accent);
     fanRotor.add(hub);
     const bladeShape = new THREE.Shape();
-    bladeShape.moveTo(0, 0.04);
-    bladeShape.quadraticCurveTo(0.1, 0.16, 0.055, 0.31);
-    bladeShape.quadraticCurveTo(0, 0.34, -0.05, 0.29);
-    bladeShape.quadraticCurveTo(-0.07, 0.14, 0, 0.04);
-    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.012, bevelEnabled: false });
+    bladeShape.moveTo(0, 0.035);
+    bladeShape.quadraticCurveTo(0.088, 0.14, 0.048, 0.27);
+    bladeShape.quadraticCurveTo(0, 0.295, -0.044, 0.25);
+    bladeShape.quadraticCurveTo(-0.062, 0.12, 0, 0.035);
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.01, bevelEnabled: false });
     for (let b = 0; b < 3; b++) {
       const wrap = new THREE.Group();
       wrap.rotation.z = (b / 3) * Math.PI * 2;
@@ -652,11 +669,11 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     itemRoots.push({ root: fan, basePos });
   }
 
-  // 2: Lathe-Turned Ceramic Coffee Mug with Glossy Espresso & Steam
+  // 2: Tabletop-Scaled Ceramic Coffee Mug with Glossy Espresso & Steam (resting on nightstand)
   const steamRings: THREE.Mesh[] = [];
   {
     const coffee = new THREE.Group();
-    const basePos = new THREE.Vector3(-0.46, -0.82, 0.52);
+    const basePos = new THREE.Vector3(0.42, -0.44, 0.42);
     coffee.position.copy(basePos);
     coffee.userData['whyIndex'] = 2;
 
@@ -664,13 +681,13 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       new THREE.LatheGeometry(
         [
           new THREE.Vector2(0.0, 0.0),
-          new THREE.Vector2(0.18, 0.0),
-          new THREE.Vector2(0.32, 0.045),
-          new THREE.Vector2(0.3, 0.052),
-          new THREE.Vector2(0.14, 0.025),
-          new THREE.Vector2(0.0, 0.025),
+          new THREE.Vector2(0.1, 0.0),
+          new THREE.Vector2(0.175, 0.026),
+          new THREE.Vector2(0.165, 0.03),
+          new THREE.Vector2(0.08, 0.014),
+          new THREE.Vector2(0.0, 0.014),
         ],
-        28
+        24
       ),
       mats.metal
     );
@@ -678,42 +695,42 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     const cupBody = new THREE.Mesh(
       new THREE.LatheGeometry(
         [
-          new THREE.Vector2(0.0, 0.025),
-          new THREE.Vector2(0.14, 0.025),
-          new THREE.Vector2(0.19, 0.16),
-          new THREE.Vector2(0.205, 0.3),
-          new THREE.Vector2(0.18, 0.3),
-          new THREE.Vector2(0.165, 0.14),
-          new THREE.Vector2(0.0, 0.05),
+          new THREE.Vector2(0.0, 0.014),
+          new THREE.Vector2(0.078, 0.014),
+          new THREE.Vector2(0.108, 0.095),
+          new THREE.Vector2(0.116, 0.175),
+          new THREE.Vector2(0.102, 0.175),
+          new THREE.Vector2(0.092, 0.085),
+          new THREE.Vector2(0.0, 0.028),
         ],
-        28
+        24
       ),
       mats.secondaryMetal
     );
     const led = makeItemLed();
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.193, 0.013, 10, 32), led);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.008, 10, 28), led);
     rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.302;
+    rim.position.y = 0.176;
 
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.02, 10, 20, Math.PI), mats.metal);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.012, 8, 18, Math.PI), mats.metal);
     handle.rotation.z = -Math.PI / 2;
-    handle.position.set(0.19, 0.17, 0);
+    handle.position.set(0.108, 0.098, 0);
 
     const espressoMat = new THREE.MeshPhysicalMaterial({
       color: 0x3b1f0e,
       roughness: 0.12,
       clearcoat: 1.0,
     });
-    const brew = new THREE.Mesh(new THREE.CylinderGeometry(0.174, 0.174, 0.02, 24), espressoMat);
-    brew.position.y = 0.265;
+    const brew = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.014, 20), espressoMat);
+    brew.position.y = 0.155;
 
     for (let s = 0; s < 3; s++) {
       const wisp = new THREE.Mesh(
-        new THREE.TorusGeometry(0.065 + s * 0.018, 0.008, 8, 20),
+        new THREE.TorusGeometry(0.038 + s * 0.011, 0.005, 8, 18),
         new THREE.MeshBasicMaterial({ color: pal.glowHex, transparent: true, opacity: 0.45 })
       );
       wisp.rotation.x = Math.PI / 2;
-      wisp.position.y = 0.38 + s * 0.14;
+      wisp.position.y = 0.21 + s * 0.08;
       coffee.add(wisp);
       steamRings.push(wisp);
     }
@@ -724,10 +741,10 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     itemRoots.push({ root: coffee, basePos });
   }
 
-  // 3: Lathe-Turned Snack Plate with Layered Wafer Biscuits & Savory Onigiri
+  // 3: Tabletop-Scaled Snack Plate with Layered Wafer Biscuits & Savory Onigiri (resting on nightstand)
   {
     const snack = new THREE.Group();
-    const basePos = new THREE.Vector3(0.54, -0.82, 0.48);
+    const basePos = new THREE.Vector3(0.84, -0.44, 0.42);
     snack.position.copy(basePos);
     snack.userData['whyIndex'] = 3;
 
@@ -735,32 +752,32 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       new THREE.LatheGeometry(
         [
           new THREE.Vector2(0.0, 0.0),
-          new THREE.Vector2(0.24, 0.0),
-          new THREE.Vector2(0.36, 0.048),
-          new THREE.Vector2(0.34, 0.056),
-          new THREE.Vector2(0.22, 0.024),
-          new THREE.Vector2(0.0, 0.024),
+          new THREE.Vector2(0.14, 0.0),
+          new THREE.Vector2(0.21, 0.028),
+          new THREE.Vector2(0.198, 0.033),
+          new THREE.Vector2(0.128, 0.014),
+          new THREE.Vector2(0.0, 0.014),
         ],
-        28
+        24
       ),
       mats.secondaryMetal
     );
     const led = makeItemLed();
-    const plateRim = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.012, 8, 32), led);
+    const plateRim = new THREE.Mesh(new THREE.TorusGeometry(0.202, 0.008, 8, 28), led);
     plateRim.rotation.x = Math.PI / 2;
-    plateRim.position.y = 0.05;
+    plateRim.position.y = 0.029;
 
-    const crispA = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.036, 18), mats.warm);
-    crispA.position.set(-0.1, 0.042, 0.05);
-    const crispB = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.036, 18), mats.accent);
-    crispB.position.set(0.11, 0.042, 0.07);
+    const crispA = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.022, 16), mats.warm);
+    crispA.position.set(-0.058, 0.025, 0.032);
+    const crispB = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.022, 16), mats.accent);
+    crispB.position.set(0.064, 0.025, 0.042);
 
     // Triangular rice snack + dark nori strip
-    const onigiri = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.085, 3), mats.glow);
-    onigiri.position.set(0.01, 0.068, -0.1);
+    const onigiri = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.072, 0.05, 3), mats.glow);
+    onigiri.position.set(0.006, 0.04, -0.058);
     onigiri.rotation.y = 0.4;
-    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.055), mats.secondaryMetal);
-    nori.position.set(0.01, 0.055, -0.08);
+    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.052, 0.032), mats.secondaryMetal);
+    nori.position.set(0.006, 0.032, -0.046);
     nori.rotation.y = 0.4;
 
     snack.add(plate, plateRim, crispA, crispB, onigiri, nori);
@@ -797,8 +814,8 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
 
       steamRings.forEach((ring, idx) => {
         const phase = (t * 0.55 + idx * 0.33) % 1;
-        ring.position.y = 0.36 + phase * 0.36;
-        ring.scale.setScalar(0.85 + phase * 0.65);
+        ring.position.y = 0.21 + phase * 0.22;
+        ring.scale.setScalar(0.85 + phase * 0.55);
         (ring.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * (state.hoveredWhyIndex === 2 ? 0.72 : 0.38);
       });
 
