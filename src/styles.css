@@ -110,6 +110,7 @@ html.theme-instant * {
   transition: none !important;
 }
 
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

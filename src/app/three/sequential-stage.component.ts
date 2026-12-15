@@ -161,6 +161,7 @@ export class SequentialStageComponent implements OnDestroy {
         canvas,
         antialias: true,
         alpha: false,
+        preserveDrawingBuffer: true,
         powerPreference: 'high-performance',
       });
     } catch {

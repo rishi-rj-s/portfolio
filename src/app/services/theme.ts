@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
+import { ApplicationRef, Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import {
   THEME_PALETTES,
@@ -16,6 +16,7 @@ export type { ThemeOption, ThemePalette };
 export class Theme {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly appRef = inject(ApplicationRef);
   private readonly syncPainters = new Set<(theme: ThemeOption) => void>();
 
   readonly currentTheme = signal<ThemeOption>('obsidian');
@@ -51,16 +52,13 @@ export class Theme {
   setTheme(theme: ThemeOption, event?: MouseEvent): void {
     if (theme === this.currentTheme()) return;
 
-    const prefersReduced =
-      this.isBrowser && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
     const docWithTransition = this.isBrowser
       ? (document as Document & {
           startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished?: Promise<void> };
         })
       : null;
 
-    if (!this.isBrowser || !docWithTransition?.startViewTransition || !event || prefersReduced) {
+    if (!this.isBrowser || !docWithTransition?.startViewTransition || !event) {
       this.currentTheme.set(theme);
       return;
     }
@@ -79,6 +77,7 @@ export class Theme {
     const transition = docWithTransition.startViewTransition(() => {
       this.currentTheme.set(theme);
       this.applyTheme();
+      this.appRef.tick();
       for (const paint of this.syncPainters) {
         paint(theme);
       }
@@ -92,8 +91,8 @@ export class Theme {
             { clipPath: `circle(${endRadius}px at ${x}px ${y}px)` },
           ],
           {
-            duration: 500,
-            easing: 'ease-in',
+            duration: 550,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             pseudoElement: '::view-transition-new(root)',
           }
         );
