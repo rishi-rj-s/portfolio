@@ -12,6 +12,7 @@ import {
   createLaptopCodeScreenTexture,
   createMachinedSurfaceTexture,
   createRunwayGridTexture,
+  createSignpostBladeTexture,
   createSkyDome,
 } from '../../src/app/three/stage-textures';
 import { getVisitAtmosphere } from '../../src/app/utils/inaka-easter-egg';
@@ -20,12 +21,14 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
   it('builds procedural textures and sky dome cleanly without 2D canvas dependency crashes', () => {
     const glow = createGlowSpriteTexture();
     const laptopScreen = createLaptopCodeScreenTexture();
+    const signpostBlade = createSignpostBladeTexture('2026', 'AXOLON ERP', true);
     const machined = createMachinedSurfaceTexture(true);
     const grid = createRunwayGridTexture(false);
     const sky = createSkyDome(THEME_PALETTES.obsidian);
 
     expect(glow).toBeInstanceOf(THREE.CanvasTexture);
     expect(laptopScreen).toBeInstanceOf(THREE.CanvasTexture);
+    expect(signpostBlade).toBeInstanceOf(THREE.CanvasTexture);
     expect(machined).toBeInstanceOf(THREE.CanvasTexture);
     expect(grid).toBeInstanceOf(THREE.CanvasTexture);
     expect(sky.mesh.geometry.attributes['color']).toBeDefined();
@@ -37,6 +40,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
 
     glow.dispose();
     laptopScreen.dispose();
+    signpostBlade.dispose();
     machined.dispose();
     grid.dispose();
     sky.mesh.geometry.dispose();

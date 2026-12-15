@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PORTFOLIO_CHAPTERS, type ThemePalette } from '../core/portfolio-stage.config';
-import { createLaptopCodeScreenTexture } from './stage-textures';
+import { createLaptopCodeScreenTexture, createSignpostBladeTexture } from './stage-textures';
 import { getVisitAtmosphere } from '../utils/inaka-easter-egg';
 
 export interface StationInteractionState {
@@ -550,7 +550,8 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
 }
 
 /**
- * Station 2: Winding Terraced Journey — Backwater Start, Book Stacks, Solo Two-Wheeler & ERP Summit
+ * Station 2: Book Foundation & 4-Blade Japanese Milestone Signpost (Michishirube)
+ * Matches the 4 Career & Credential milestones flanking the center column.
  */
 function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[2];
@@ -558,123 +559,121 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
   group.position.set(...chapter.stationPos);
 
   const monument = new THREE.Group();
-  monument.position.y = 0.12;
-  monument.scale.setScalar(0.92);
-  monument.rotation.x = 0.14;
+  monument.position.y = 0.04;
   group.add(monument);
 
-  // Three stepped terraces: Backwater College -> Long Self-Study/Freelance Plateau -> Axolon ERP Summit
-  const lowerTerrace = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.24, 0.14, 40), mats.secondaryMetal);
-  lowerTerrace.position.y = -1.35;
-  const waterRipple = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.014, 8, 56), mats.glow);
-  waterRipple.rotation.x = Math.PI / 2;
-  waterRipple.position.y = -1.27;
+  // Compact slate plinth + stacked hardcover books (Foundations & years of reading)
+  const basePlinth = createNotchedPlinth(mats, 1.56, 1.05, 0.12);
+  basePlinth.position.y = -1.14;
+  monument.add(basePlinth);
 
-  const midTerrace = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.94, 0.14, 36), mats.metal);
-  midTerrace.position.y = -0.58;
-  const midTrim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.014, 8, 48), mats.accent);
-  midTrim.rotation.x = Math.PI / 2;
-  midTrim.position.y = -0.5;
-
-  const topTerrace = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.14, 32), mats.secondaryMetal);
-  topTerrace.position.y = 0.24;
-
-  // Center structural mast
-  const spineMast = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.11, 1.85, 18), mats.secondaryMetal);
-  spineMast.position.y = -0.46;
-  monument.add(lowerTerrace, waterRipple, midTerrace, midTrim, topTerrace, spineMast);
-
-  // Stepping stone slabs spiraling gently from bottom to mid plateau
-  for (let s = 0; s < 5; s++) {
-    const a = -0.8 + s * 0.55;
-    const step = new THREE.Mesh(createBeveledPanelGeometry(0.32, 0.055, 0.2, 0.02), mats.metal);
-    step.position.set(Math.cos(a) * 0.78, -1.16 + s * 0.14, Math.sin(a) * 0.78);
-    step.rotation.y = -a;
-    monument.add(step);
-  }
-
-  // Stacked comics / Goosebumps / programming volumes on the middle plateau
-  const volumes = new THREE.Group();
-  volumes.position.set(-0.46, -0.44, 0.26);
-  for (let i = 0; i < 4; i++) {
-    const book = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34 - i * 0.02, 0.065, 0.44 - i * 0.02),
-      i === 2 ? mats.accent : mats.secondaryMetal
+  const books = new THREE.Group();
+  books.position.set(-0.34, -1.03, 0.12);
+  for (let i = 0; i < 3; i++) {
+    const cover = new THREE.Mesh(
+      createBeveledPanelGeometry(0.46 - i * 0.03, 0.075, 0.62 - i * 0.03, 0.02),
+      i === 1 ? mats.accent : mats.secondaryMetal
     );
-    book.position.y = i * 0.072;
-    book.rotation.y = i * 0.18;
-    volumes.add(book);
+    cover.position.y = i * 0.085;
+    cover.rotation.y = (i - 1) * 0.12;
+    const pages = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4 - i * 0.03, 0.056, 0.56 - i * 0.03),
+      mats.glow
+    );
+    pages.position.set(0.014, i * 0.085, 0);
+    pages.rotation.y = cover.rotation.y;
+    books.add(cover, pages);
   }
-  monument.add(volumes);
+  monument.add(books);
 
-  // Solo two-wheeler spoked wheel (childhood cycle -> solo motorbike) mounted along the mid road
-  const wheelPivot = new THREE.Group();
-  wheelPivot.position.set(0.52, -0.22, 0.28);
-  wheelPivot.rotation.y = 0.42;
-  const tire = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.036, 12, 36), mats.secondaryMetal);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 8, 32), mats.accent);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), mats.accent);
-  hub.rotation.x = Math.PI / 2;
-  wheelPivot.add(tire, rim, hub);
-  for (let sp = 0; sp < 6; sp++) {
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.46, 0.012), mats.glow);
-    spoke.rotation.z = (sp / 6) * Math.PI;
-    wheelPivot.add(spoke);
-  }
-  monument.add(wheelPivot);
+  // Central chamfered cedar/obsidian signpost mast
+  const postPivot = new THREE.Group();
+  postPivot.position.set(0.08, -1.08, -0.04);
+  monument.add(postPivot);
 
-  // Summit Axolon ERP architectural prism & warm milestone lantern
-  const summitTower = new THREE.Mesh(createBeveledPanelGeometry(0.34, 0.58, 0.34, 0.04), mats.metal);
-  summitTower.position.y = 0.6;
-  const summitCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), mats.accent);
-  summitCore.position.y = 1.05;
-  const summitRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.015, 10, 40), mats.glow);
-  summitRing.position.y = 0.72;
-  summitRing.rotation.x = Math.PI * 0.4;
+  const postFoot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.26), mats.metal);
+  postFoot.position.y = 0.07;
+  const postBeam = new THREE.Mesh(createBeveledPanelGeometry(0.14, 2.08, 0.14, 0.025), mats.secondaryMetal);
+  postBeam.position.y = 1.08;
+  postPivot.add(postFoot, postBeam);
 
-  // Hanging Japanese credential plaque (ema) beside the upper terrace
-  const emaBoard = new THREE.Group();
-  emaBoard.position.set(-0.56, 0.08, 0.26);
-  emaBoard.rotation.y = 0.35;
-  const emaBody = new THREE.Mesh(createBeveledPanelGeometry(0.28, 0.24, 0.04, 0.02), mats.metal);
-  const emaRoof = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.09, 4), mats.accent);
-  emaRoof.rotation.y = Math.PI / 4;
-  emaRoof.position.y = 0.16;
-  const emaSeal = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.05), mats.accent);
-  emaBoard.add(emaBody, emaRoof, emaSeal);
+  // Top warm Japanese Andon lantern finial
+  const lanternCoreMat = new THREE.MeshStandardMaterial({
+    color: pal.accentHex,
+    emissive: pal.accentHex,
+    emissiveIntensity: 0.95,
+    metalness: 0.2,
+    roughness: 0.25,
+  });
+  const lanternFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), mats.metal);
+  lanternFrame.position.y = 2.22;
+  const lanternGlow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.26), lanternCoreMat);
+  lanternGlow.position.y = 2.22;
+  const lanternRoof = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.13, 4), mats.accent);
+  lanternRoof.rotation.y = Math.PI / 4;
+  lanternRoof.position.y = 2.4;
+  postPivot.add(lanternFrame, lanternGlow, lanternRoof);
 
-  monument.add(summitTower, summitCore, summitRing, emaBoard);
+  // 4 readable milestone blades pointing toward Education (right) & Experience (left)
+  const milestones = [
+    { y: 0.54, dir: 1, year: '2020', label: 'B.Sc. CS · KERALA', highlight: false },
+    { y: 0.94, dir: -1, year: '2023', label: 'FREELANCE & OSS', highlight: false },
+    { y: 1.34, dir: 1, year: '2025', label: '日本語 · JLPT TRACK', highlight: false },
+    { y: 1.74, dir: -1, year: '2026', label: 'AXOLON ERP · NOW', highlight: true },
+  ] as const;
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.2, pal.isDark ? 0.16 : 0.09);
-  halo.position.y = -0.25;
+  const bladeGroups: THREE.Group[] = [];
+  milestones.forEach((m) => {
+    const bladeWrap = new THREE.Group();
+    bladeWrap.position.set(m.dir * 0.46, m.y, 0.12);
+    bladeWrap.rotation.y = -m.dir * 0.12;
+
+    const backing = new THREE.Mesh(
+      createBeveledPanelGeometry(0.96, 0.25, 0.045, 0.03),
+      m.highlight ? mats.accent : mats.metal
+    );
+    const faceTex = createSignpostBladeTexture(m.year, m.label, m.highlight);
+    const faceMat = new THREE.MeshBasicMaterial({ map: faceTex });
+    const facePlate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.21), faceMat);
+    facePlate.position.z = 0.046;
+
+    bladeWrap.add(backing, facePlate);
+    postPivot.add(bladeWrap);
+    bladeGroups.push(bladeWrap);
+  });
+
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.2, pal.isDark ? 0.18 : 0.1);
+  halo.position.y = 0.35;
   group.add(halo);
 
-  let rideImpulse = 0;
+  let lanternPulse = 0;
 
   return {
     index: 2,
     id: chapter.id,
-    label: 'Stepped Path, Books & Two-Wheeler · Click to ride',
+    label: 'Milestone Signpost & Foundations · Click to illuminate',
     group,
     interactiveRoots: [monument],
     triggerAction: () => {
-      rideImpulse = 1.0;
+      lanternPulse = 1.0;
     },
     update: (state, focusWeight) => {
       if (focusWeight <= 0.02) return;
       const motionScale = state.reducedMotion ? 0.15 : 1;
       const t = state.time * motionScale;
-      rideImpulse = THREE.MathUtils.lerp(rideImpulse, 0, 0.04);
+      lanternPulse = THREE.MathUtils.lerp(lanternPulse, 0, 0.05);
 
-      monument.rotation.y = THREE.MathUtils.lerp(monument.rotation.y, state.pointerX * 0.3, 0.06);
-      wheelPivot.rotation.z -= state.dt * (0.95 + rideImpulse * 6.5) * motionScale;
-      summitCore.rotation.y = t * (0.8 + rideImpulse * 2.5);
-      summitCore.position.y = 1.05 + Math.sin(t * 1.6) * 0.04;
-      summitRing.rotation.z = t * 0.45;
+      monument.rotation.y = THREE.MathUtils.lerp(monument.rotation.y, state.pointerX * 0.22, 0.07);
+      lanternCoreMat.emissiveIntensity = 0.85 + Math.sin(t * 2.1) * 0.15 + lanternPulse * 1.4;
+      bladeGroups.forEach((bg, idx) => {
+        bg.rotation.z = Math.sin(t * 1.2 + idx * 0.7) * 0.018 + lanternPulse * 0.04 * (idx % 2 === 0 ? 1 : -1);
+      });
     },
     applyPalette: (nextPal) => {
+      lanternCoreMat.color.setHex(nextPal.accentHex);
+      lanternCoreMat.emissive.setHex(nextPal.accentHex);
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.16 : 0.09;
+      halo.material.opacity = nextPal.isDark ? 0.18 : 0.1;
     },
   };
 }

@@ -203,6 +203,44 @@ export function createLaptopCodeScreenTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/**
+ * Crisp typography plate for the 4 directional milestone blades on Station 2 (Journey).
+ */
+export function createSignpostBladeTexture(
+  year: string,
+  label: string,
+  highlight = false
+): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(384, 96);
+  if (ctx) {
+    ctx.fillStyle = highlight ? '#16140c' : '#0b0c10';
+    ctx.fillRect(0, 0, 384, 96);
+
+    ctx.strokeStyle = highlight ? '#e5c158' : 'rgba(229, 193, 88, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 376, 88);
+
+    // Year pill
+    ctx.fillStyle = highlight ? '#e5c158' : '#27272a';
+    ctx.fillRect(16, 22, 92, 52);
+    ctx.fillStyle = highlight ? '#09090b' : '#e5c158';
+    ctx.font = '700 22px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(year, 62, 49);
+
+    // Milestone label
+    ctx.fillStyle = '#fafafa';
+    ctx.font = '700 24px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, 126, 49);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export interface SkyDomeHandle {
   mesh: THREE.Mesh;
   updatePalette: (palette: ThemePalette) => void;
