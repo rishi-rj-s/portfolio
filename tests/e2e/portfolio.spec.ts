@@ -196,6 +196,16 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.getByRole('link', { name: /Selected works/i }).click();
     await expect(page).toHaveURL(/\/#projects/);
 
+    // 8. Navigate to Case Study, scroll to footer, and click "Get in touch" -> must reach #contact
+    await page.getByRole('link', { name: /Read Case Study/i }).click();
+    await expect(page).toHaveURL(/\/work\/tagtics/);
+    const getInTouch = page.getByRole('link', { name: /Get in touch/i });
+    await getInTouch.scrollIntoViewIfNeeded();
+    await getInTouch.click();
+    await expect(page).toHaveURL(/\/#contact/);
+    await page.waitForTimeout(900);
+    await expect(page.getByRole('heading', { name: /LET'S TALK/i })).toBeInViewport();
+
     expect(errors).toEqual([]);
   });
 });

@@ -41,7 +41,9 @@ export class Home {
       if (!isPlatformBrowser(this.platformId)) return;
       const fragment = this.route.snapshot.fragment;
       if (fragment) {
-        setTimeout(() => this.scrollService.scrollTo(`#${fragment}`), 120);
+        setTimeout(() => {
+          this.scrollService.scrollTo(`#${fragment}`);
+        }, 180);
       }
     });
   }

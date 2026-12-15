@@ -1,5 +1,6 @@
 import { Injectable, NgZone, OnDestroy, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
 import type Lenis from 'lenis';
 import { clamp01 } from '../core/portfolio-stage.config';
 
@@ -18,8 +19,10 @@ export class ScrollService implements OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly ngZone = inject(NgZone);
+  private readonly router = inject(Router);
 
   private lenis: Lenis | null = null;
+  private unsubRouter: { unsubscribe: () => void } | null = null;
 
   private rafId = 0;
   private initStarted = false;
@@ -108,6 +111,15 @@ export class ScrollService implements OnDestroy {
         });
         this.lenis = lenis;
 
+        this.unsubRouter = this.router.events.subscribe((ev) => {
+          if (!(ev instanceof NavigationEnd) || this.destroyed) return;
+          requestAnimationFrame(() => {
+            if (!this.destroyed) {
+              this.lenis?.resize();
+            }
+          });
+        });
+
         lenis.on('scroll', (instance: { progress: number; velocity: number }) => {
           const progress = clamp01(instance.progress);
           const vel = instance.velocity ?? 0;
@@ -148,8 +160,18 @@ export class ScrollService implements OnDestroy {
   scrollTo(target: string | HTMLElement | number, options?: Record<string, unknown>): void {
     if (!this.isBrowser) return;
 
+    const runLenisScroll = () => {
+      if (!this.lenis) return;
+      this.lenis.resize();
+      const resolved =
+        typeof target === 'string'
+          ? (document.querySelector<HTMLElement>(target) ?? target)
+          : target;
+      this.lenis.scrollTo(resolved, { offset: 0, force: true, ...options });
+    };
+
     if (this.lenis) {
-      this.lenis.scrollTo(target, { offset: 0, ...options });
+      runLenisScroll();
       return;
     }
 
@@ -166,7 +188,7 @@ export class ScrollService implements OnDestroy {
 
     void this.whenReady().then(() => {
       if (this.lenis) {
-        this.lenis.scrollTo(target, { offset: 0, ...options });
+        runLenisScroll();
       } else {
         doNative();
       }
@@ -176,6 +198,7 @@ export class ScrollService implements OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.unsubRouter?.unsubscribe();
     if (this.isBrowser && this.nativeScrollHandler) {
       window.removeEventListener('scroll', this.nativeScrollHandler);
     }
