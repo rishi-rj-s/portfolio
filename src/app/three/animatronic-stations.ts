@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { PORTFOLIO_CHAPTERS, type ThemePalette } from '../core/portfolio-stage.config';
-import { createLaptopCodeScreenTexture, createSignpostBladeTexture } from './stage-textures';
+import {
+  createFabricWeaveTexture,
+  createKanjiPlaqueTexture,
+  createLaptopCodeScreenTexture,
+  createMicroGrainBumpTexture,
+  createSignpostBladeTexture,
+  createTagticsPreviewTexture,
+  createTimberGrainTexture,
+} from './stage-textures';
 import { getVisitAtmosphere } from '../utils/inaka-easter-egg';
 
 export interface StationInteractionState {
@@ -31,11 +39,18 @@ export interface AnimatronicStation {
 export interface SharedStageMaterials {
   metal: THREE.MeshStandardMaterial;
   secondaryMetal: THREE.MeshStandardMaterial;
+  timber: THREE.MeshStandardMaterial;
+  fabric: THREE.MeshStandardMaterial;
   accent: THREE.MeshStandardMaterial;
   glow: THREE.MeshStandardMaterial;
   warm: THREE.MeshStandardMaterial;
   glass: THREE.MeshPhysicalMaterial;
   glowSpriteTex: THREE.Texture;
+  grainBumpTex: THREE.Texture;
+  timberDarkTex: THREE.Texture;
+  timberLightTex: THREE.Texture;
+  fabricDarkTex: THREE.Texture;
+  fabricLightTex: THREE.Texture;
 }
 
 export function createSharedStageMaterials(
@@ -43,17 +58,43 @@ export function createSharedStageMaterials(
   machinedTex: THREE.Texture,
   glowSpriteTex: THREE.Texture
 ): SharedStageMaterials {
+  const grainBumpTex = createMicroGrainBumpTexture();
+  const timberDarkTex = createTimberGrainTexture(true);
+  const timberLightTex = createTimberGrainTexture(false);
+  const fabricDarkTex = createFabricWeaveTexture(true);
+  const fabricLightTex = createFabricWeaveTexture(false);
+
   return {
     metal: new THREE.MeshStandardMaterial({
       color: pal.metalHex,
       map: machinedTex,
+      bumpMap: grainBumpTex,
+      bumpScale: 0.012,
       metalness: pal.isDark ? 0.62 : 0.36,
-      roughness: pal.isDark ? 0.34 : 0.38,
+      roughness: pal.isDark ? 0.32 : 0.36,
     }),
     secondaryMetal: new THREE.MeshStandardMaterial({
       color: pal.secondaryMetalHex,
+      bumpMap: grainBumpTex,
+      bumpScale: 0.01,
       metalness: pal.isDark ? 0.45 : 0.28,
-      roughness: pal.isDark ? 0.52 : 0.44,
+      roughness: pal.isDark ? 0.48 : 0.42,
+    }),
+    timber: new THREE.MeshStandardMaterial({
+      color: pal.isDark ? 0x8f8a82 : 0xb89c7c,
+      map: pal.isDark ? timberDarkTex : timberLightTex,
+      bumpMap: pal.isDark ? timberDarkTex : timberLightTex,
+      bumpScale: 0.022,
+      metalness: 0.06,
+      roughness: 0.72,
+    }),
+    fabric: new THREE.MeshStandardMaterial({
+      color: pal.isDark ? 0xb4b8c4 : 0x6b7280,
+      map: pal.isDark ? fabricDarkTex : fabricLightTex,
+      bumpMap: pal.isDark ? fabricDarkTex : fabricLightTex,
+      bumpScale: 0.018,
+      metalness: 0.04,
+      roughness: 0.86,
     }),
     accent: new THREE.MeshStandardMaterial({
       color: pal.accentHex,
@@ -86,6 +127,11 @@ export function createSharedStageMaterials(
       clearcoatRoughness: 0.12,
     }),
     glowSpriteTex,
+    grainBumpTex,
+    timberDarkTex,
+    timberLightTex,
+    fabricDarkTex,
+    fabricLightTex,
   };
 }
 
@@ -97,12 +143,22 @@ export function syncSharedMaterialsPalette(
   mats.metal.color.setHex(pal.metalHex);
   mats.metal.map = machinedTex;
   mats.metal.metalness = pal.isDark ? 0.62 : 0.36;
-  mats.metal.roughness = pal.isDark ? 0.34 : 0.38;
+  mats.metal.roughness = pal.isDark ? 0.32 : 0.36;
   mats.metal.needsUpdate = true;
 
   mats.secondaryMetal.color.setHex(pal.secondaryMetalHex);
   mats.secondaryMetal.metalness = pal.isDark ? 0.45 : 0.28;
-  mats.secondaryMetal.roughness = pal.isDark ? 0.52 : 0.44;
+  mats.secondaryMetal.roughness = pal.isDark ? 0.48 : 0.42;
+
+  mats.timber.color.setHex(pal.isDark ? 0x8f8a82 : 0xb89c7c);
+  mats.timber.map = pal.isDark ? mats.timberDarkTex : mats.timberLightTex;
+  mats.timber.bumpMap = pal.isDark ? mats.timberDarkTex : mats.timberLightTex;
+  mats.timber.needsUpdate = true;
+
+  mats.fabric.color.setHex(pal.isDark ? 0xb4b8c4 : 0x6b7280);
+  mats.fabric.map = pal.isDark ? mats.fabricDarkTex : mats.fabricLightTex;
+  mats.fabric.bumpMap = pal.isDark ? mats.fabricDarkTex : mats.fabricLightTex;
+  mats.fabric.needsUpdate = true;
 
   mats.accent.color.setHex(pal.accentHex);
   mats.accent.emissive.setHex(pal.accentHex);
@@ -161,28 +217,99 @@ function createBeveledPanelGeometry(w: number, h: number, depth: number, r = 0.0
   return geo;
 }
 
+function createArrowPlankGeometry(w: number, h: number, depth: number, dir: 1 | -1): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  const tip = 0.11;
+  if (dir === 1) {
+    shape.moveTo(-hw, -hh);
+    shape.lineTo(hw - tip, -hh);
+    shape.lineTo(hw, 0);
+    shape.lineTo(hw - tip, hh);
+    shape.lineTo(-hw, hh);
+  } else {
+    shape.moveTo(-hw + tip, -hh);
+    shape.lineTo(hw, -hh);
+    shape.lineTo(hw, hh);
+    shape.lineTo(-hw + tip, hh);
+    shape.lineTo(-hw, 0);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.014,
+    bevelSize: 0.014,
+    bevelSegments: 2,
+  });
+  geo.center();
+  return geo;
+}
+
+function createSculptedBook(
+  mats: SharedStageMaterials,
+  w: number,
+  h: number,
+  d: number,
+  coverMat: THREE.Material,
+  withRibbon = false
+): THREE.Group {
+  const book = new THREE.Group();
+  const pageBlock = new THREE.Mesh(new THREE.BoxGeometry(w - 0.03, h - 0.022, d - 0.03), mats.glow);
+  pageBlock.position.x = 0.012;
+
+  const topCover = new THREE.Mesh(new THREE.BoxGeometry(w, 0.014, d), coverMat);
+  topCover.position.y = h * 0.5 - 0.006;
+  const botCover = new THREE.Mesh(new THREE.BoxGeometry(w, 0.014, d), coverMat);
+  botCover.position.y = -h * 0.5 + 0.006;
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.5, h * 0.5, d, 10, 1, false, 0, Math.PI), coverMat);
+  spine.rotation.x = Math.PI / 2;
+  spine.rotation.z = Math.PI;
+  spine.position.x = -w * 0.5 + 0.004;
+
+  const spineBand = new THREE.Mesh(new THREE.BoxGeometry(0.012, h * 0.55, d * 0.16), mats.accent);
+  spineBand.position.set(-w * 0.5 - 0.008, 0, 0);
+
+  book.add(pageBlock, topCover, botCover, spine, spineBand);
+
+  if (withRibbon) {
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.006, 0.14), mats.accent);
+    ribbon.position.set(0.06, -h * 0.1, d * 0.5 + 0.04);
+    ribbon.rotation.y = 0.25;
+    book.add(ribbon);
+  }
+  return book;
+}
+
 /**
- * Subtle kigumi-style notched slate & timber plinth shared across stations.
+ * Subtle kigumi-style notched timber & slate plinth shared across stations.
  */
 function createNotchedPlinth(
   mats: SharedStageMaterials,
   width: number,
   depth: number,
-  height = 0.14
+  height = 0.13
 ): THREE.Group {
   const plinth = new THREE.Group();
-  const body = new THREE.Mesh(createBeveledPanelGeometry(width, height, depth, 0.05), mats.secondaryMetal);
+  const body = new THREE.Mesh(createBeveledPanelGeometry(width, height, depth, 0.05), mats.timber);
+  const underBevel = new THREE.Mesh(
+    new THREE.BoxGeometry(width * 0.92, 0.035, depth * 0.92),
+    mats.secondaryMetal
+  );
+  underBevel.position.y = -height * 0.55;
   const trim = new THREE.Mesh(
-    new THREE.BoxGeometry(width * 0.94, 0.02, depth * 0.94),
+    new THREE.BoxGeometry(width * 0.95, 0.016, depth * 0.95),
     mats.accent
   );
-  trim.position.y = height * 0.52;
-  plinth.add(body, trim);
+  trim.position.y = height * 0.5;
+  plinth.add(body, underBevel, trim);
   return plinth;
 }
 
 /**
- * Station 0: Open Pitch-Black Coding Laptop & Personal Desk Relics (Arrival)
+ * Station 0: Detailed Pitch-Black Coding Desk — Laptop, Mouse, Books & Motorbike Key (Home)
  */
 function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[0];
@@ -194,100 +321,140 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   deskRig.rotation.set(0.11, -0.26, 0);
   group.add(deskRig);
 
-  // Dark slate & charred-timber desk slab (compact proportions so laptop is focal)
-  const deskPlinth = createNotchedPlinth(mats, 2.75, 1.85, 0.13);
+  // Textured charred-timber desk slab + brass cable grommet
+  const deskPlinth = createNotchedPlinth(mats, 2.78, 1.88, 0.13);
   deskPlinth.position.y = -0.78;
-  deskRig.add(deskPlinth);
+  const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.014, 10, 24), mats.accent);
+  grommet.rotation.x = Math.PI / 2;
+  grommet.position.set(-0.98, -0.705, -0.58);
+  deskRig.add(deskPlinth, grommet);
 
-  // Laptop assembly centered on desk
+  // Desk mat under laptop & mouse
+  const deskMat = new THREE.Mesh(createBeveledPanelGeometry(2.38, 0.012, 1.48, 0.04), mats.fabric);
+  deskMat.position.set(-0.04, -0.704, 0.06);
+  deskRig.add(deskMat);
+
+  // Laptop assembly centered slightly left to leave room for mouse & books
   const laptop = new THREE.Group();
-  laptop.position.set(-0.04, -0.65, 0.04);
+  laptop.position.set(-0.14, -0.65, 0.04);
   deskRig.add(laptop);
 
-  // Matte pitch-black unibody base deck
-  const baseBody = new THREE.Mesh(createBeveledPanelGeometry(2.05, 0.075, 1.42, 0.06), mats.secondaryMetal);
-  const trackpad = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.015, 0.42), mats.metal);
-  trackpad.position.set(0, 0.044, 0.42);
-  const deckGlowRim = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.014, 0.64), mats.accent);
-  deckGlowRim.position.set(0, 0.039, -0.18);
-  laptop.add(baseBody, trackpad, deckGlowRim);
+  // Anodized unibody deck + hinge barrel + side ports + recessed trackpad
+  const baseBody = new THREE.Mesh(createBeveledPanelGeometry(1.94, 0.072, 1.36, 0.06), mats.secondaryMetal);
+  const palmRest = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.01, 0.52), mats.metal);
+  palmRest.position.set(0, 0.04, 0.38);
+  const trackpad = new THREE.Mesh(createBeveledPanelGeometry(0.64, 0.012, 0.38, 0.025), mats.secondaryMetal);
+  trackpad.position.set(0, 0.044, 0.4);
+  const keyWell = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.012, 0.62), mats.accent);
+  keyWell.position.set(0, 0.036, -0.18);
+  const hingeBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.48, 16), mats.metal);
+  hingeBarrel.rotation.z = Math.PI / 2;
+  hingeBarrel.position.set(0, 0.045, -0.66);
 
-  // Minimalist key rows on deck
+  // Side USB-C port slots
+  const portGeo = new THREE.BoxGeometry(0.012, 0.018, 0.07);
+  for (const pz of [-0.32, -0.18]) {
+    const port = new THREE.Mesh(portGeo, mats.accent);
+    port.position.set(-0.985, 0, pz);
+    laptop.add(port);
+  }
+  laptop.add(baseBody, palmRest, trackpad, keyWell, hingeBarrel);
+
+  // Shared keycap geometries for minimal draw overhead
   const keyMat = new THREE.MeshStandardMaterial({
     color: 0x09090c,
-    metalness: 0.2,
-    roughness: 0.65,
+    metalness: 0.24,
+    roughness: 0.58,
   });
+  const stdKeyGeo = new THREE.BoxGeometry(0.11, 0.022, 0.1);
+  const spaceKeyGeo = new THREE.BoxGeometry(0.48, 0.022, 0.1);
   for (let r = 0; r < 4; r++) {
     const rowCols = r === 3 ? 6 : 11;
     for (let c = 0; c < rowCols; c++) {
-      const kw = r === 3 && c === 2 ? 0.52 : 0.12;
-      const key = new THREE.Mesh(new THREE.BoxGeometry(kw, 0.022, 0.11), keyMat);
-      const xSpan = r === 3 ? 1.45 : 1.56;
+      const isSpace = r === 3 && c === 2;
+      const key = new THREE.Mesh(isSpace ? spaceKeyGeo : stdKeyGeo, keyMat);
+      const xSpan = r === 3 ? 1.38 : 1.48;
       const x = -xSpan / 2 + (c / Math.max(1, rowCols - 1)) * xSpan;
-      key.position.set(x, 0.052, -0.4 + r * 0.14);
+      key.position.set(x, 0.052, -0.39 + r * 0.135);
       laptop.add(key);
     }
   }
 
-  // Hinged open display lid with pitch-black IDE screen texture
+  // Hinged display lid with bezel trim, webcam dot, and live IDE texture
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.04, -0.69);
-  lidPivot.rotation.x = -0.26;
+  lidPivot.position.set(0, 0.04, -0.66);
+  lidPivot.rotation.x = -0.25;
   laptop.add(lidPivot);
 
-  const lidShell = new THREE.Mesh(createBeveledPanelGeometry(2.05, 1.32, 0.05, 0.06), mats.secondaryMetal);
-  lidShell.position.set(0, 0.68, -0.025);
-  const lidBackTrim = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.012), mats.accent);
-  lidBackTrim.position.set(0, 0.72, -0.062);
+  const lidShell = new THREE.Mesh(createBeveledPanelGeometry(1.94, 1.26, 0.048, 0.06), mats.secondaryMetal);
+  lidShell.position.set(0, 0.65, -0.024);
+  const screenBezel = new THREE.Mesh(new THREE.BoxGeometry(1.84, 1.16, 0.01), keyMat);
+  screenBezel.position.set(0, 0.65, 0.015);
+  const webcamDot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 12), mats.accent);
+  webcamDot.rotation.x = Math.PI / 2;
+  webcamDot.position.set(0, 1.205, 0.021);
+  const lidBackTrim = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.012), mats.accent);
+  lidBackTrim.position.set(0, 0.68, -0.06);
 
   const screenTex = createLaptopCodeScreenTexture();
   const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
-  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.18), screenMat);
-  screenMesh.position.set(0, 0.68, 0.022);
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.1), screenMat);
+  screenMesh.position.set(0, 0.645, 0.022);
 
   const cursorBar = new THREE.Mesh(
     new THREE.PlaneGeometry(0.028, 0.06),
     new THREE.MeshBasicMaterial({ color: pal.accentHex, transparent: true, opacity: 0.9 })
   );
-  cursorBar.position.set(0.32, 0.56, 0.026);
-  lidPivot.add(lidShell, lidBackTrim, screenMesh, cursorBar);
+  cursorBar.position.set(0.3, 0.53, 0.026);
+  lidPivot.add(lidShell, screenBezel, webcamDot, lidBackTrim, screenMesh, cursorBar);
 
-  // Personal relic 1: Small stacked nostalgic books / comics beside the laptop
+  // Sculpted ergonomic wireless mouse beside laptop
+  const mouse = new THREE.Group();
+  mouse.position.set(1.0, -0.675, 0.34);
+  mouse.rotation.y = -0.15;
+  const mouseShell = new THREE.Mesh(new THREE.SphereGeometry(0.11, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.metal);
+  mouseShell.scale.set(0.82, 0.52, 1.35);
+  const scrollWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 12), mats.accent);
+  scrollWheel.rotation.z = Math.PI / 2;
+  scrollWheel.position.set(0, 0.048, -0.055);
+  mouse.add(mouseShell, scrollWheel);
+  deskRig.add(mouse);
+
+  // Sculpted hardcover book stack with page blocks & bookmark ribbon
   const bookStack = new THREE.Group();
-  bookStack.position.set(1.06, -0.68, 0.28);
-  bookStack.rotation.y = -0.18;
+  bookStack.position.set(1.04, -0.66, -0.34);
+  bookStack.rotation.y = -0.24;
   for (let b = 0; b < 3; b++) {
-    const cover = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42 - b * 0.02, 0.075, 0.58 - b * 0.03),
-      b === 1 ? mats.accent : mats.metal
+    const book = createSculptedBook(
+      mats,
+      0.4 - b * 0.02,
+      0.072,
+      0.54 - b * 0.02,
+      b === 1 ? mats.accent : mats.fabric,
+      b === 2
     );
-    cover.position.y = b * 0.082;
-    cover.rotation.y = b * 0.11;
-    const pages = new THREE.Mesh(
-      new THREE.BoxGeometry(0.38 - b * 0.02, 0.058, 0.54 - b * 0.03),
-      mats.glow
-    );
-    pages.position.set(0.012, b * 0.082, 0);
-    pages.rotation.y = cover.rotation.y;
-    bookStack.add(cover, pages);
+    book.position.y = b * 0.076;
+    book.rotation.y = (b - 1) * 0.11;
+    bookStack.add(book);
   }
   deskRig.add(bookStack);
 
-  // Personal relic 2: Sleek matte-black motorbike key & brass ring on left corner
+  // Sculpted motorbike key fob + notched steel key blade
   const keyFob = new THREE.Group();
-  keyFob.position.set(-1.1, -0.68, 0.5);
-  keyFob.rotation.y = 0.55;
-  const fobRing = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.013, 10, 24), mats.accent);
+  keyFob.position.set(-1.14, -0.68, 0.54);
+  keyFob.rotation.y = 0.52;
+  const fobRing = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 10, 24), mats.accent);
   fobRing.rotation.x = Math.PI / 2;
-  const fobTag = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.22), mats.metal);
-  fobTag.position.z = 0.16;
-  const keyBlade = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.012, 0.18), mats.glow);
+  const fobBody = new THREE.Mesh(createBeveledPanelGeometry(0.11, 0.024, 0.2, 0.03), mats.secondaryMetal);
+  fobBody.position.z = 0.16;
+  const keyBlade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.01, 0.18), mats.metal);
   keyBlade.position.set(0.04, 0, -0.14);
-  keyFob.add(fobRing, fobTag, keyBlade);
+  const keyTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.01, 0.09), mats.accent);
+  keyTeeth.position.set(0.055, 0, -0.18);
+  keyFob.add(fobRing, fobBody, keyBlade, keyTeeth);
   deskRig.add(keyFob);
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.2, pal.isDark ? 0.18 : 0.1);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.16 : 0.08);
   halo.position.set(0, 0.15, 0);
   deskRig.add(halo);
 
@@ -296,9 +463,9 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   return {
     index: 0,
     id: chapter.id,
-    label: 'Pitch-Black Coding Desk · Click to pulse',
+    label: 'Coding Desk · Click to pulse',
     group,
-    interactiveRoots: [laptop, lidPivot, bookStack],
+    interactiveRoots: [laptop, lidPivot, bookStack, mouse],
     triggerAction: () => {
       codePulse = 1.0;
     },
@@ -312,21 +479,20 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
       deskRig.rotation.y = THREE.MathUtils.lerp(deskRig.rotation.y, -0.26 + state.pointerX * 0.22, 0.07);
       deskRig.rotation.x = THREE.MathUtils.lerp(deskRig.rotation.x, 0.11 - state.pointerY * 0.12, 0.07);
 
-      lidPivot.rotation.x = -0.26 - codePulse * 0.12 + Math.sin(t * 0.9) * 0.015;
+      lidPivot.rotation.x = -0.25 - codePulse * 0.12 + Math.sin(t * 0.9) * 0.015;
       const blink = Math.sin(state.time * (5.5 + codePulse * 8)) > 0 ? 0.92 : 0.18;
       (cursorBar.material as THREE.MeshBasicMaterial).opacity = blink;
     },
     applyPalette: (nextPal) => {
       (cursorBar.material as THREE.MeshBasicMaterial).color.setHex(nextPal.accentHex);
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.18 : 0.1;
+      halo.material.opacity = nextPal.isDark ? 0.16 : 0.08;
     },
   };
 }
 
 /**
- * Station 1: Off-Duty Recharge Setup — Bed, Oscillating Pedestal Fan, Coffee Cup & Light Snack (Why Me)
- * Compact 2x2 room layout (< 2.1m wide) mapped directly to whyIndex 0..3.
+ * Station 1: Quiet Room Setup — Textured Platform Bed, Multi-Ring Fan, Lathe Ceramic Mug & Snack Plate
  */
 function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[1];
@@ -338,8 +504,8 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   room.rotation.set(0.26, 0.34, 0);
   group.add(room);
 
-  // Compact tatami/timber platform base
-  const floorPlinth = createNotchedPlinth(mats, 2.1, 2.0, 0.12);
+  // Textured timber & slate platform base
+  const floorPlinth = createNotchedPlinth(mats, 2.12, 2.02, 0.12);
   floorPlinth.position.y = -0.95;
   room.add(floorPlinth);
 
@@ -355,33 +521,51 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   const itemLedMats: THREE.MeshStandardMaterial[] = [];
   const itemRoots: { root: THREE.Group; basePos: THREE.Vector3 }[] = [];
 
-  // 0: Minimalist Platform Bed + Manhwa/Book on blanket
+  // 0: Timber Platform Bed + Woven Linen Blanket + Curved Pillow + Paperback
   {
     const bed = new THREE.Group();
     const basePos = new THREE.Vector3(-0.48, -0.78, -0.38);
     bed.position.copy(basePos);
     bed.userData['whyIndex'] = 0;
 
-    const frame = new THREE.Mesh(createBeveledPanelGeometry(0.96, 0.14, 1.18, 0.04), mats.secondaryMetal);
-    const mattress = new THREE.Mesh(createBeveledPanelGeometry(0.86, 0.15, 1.06, 0.05), mats.metal);
-    mattress.position.y = 0.12;
-    const blanket = new THREE.Mesh(createBeveledPanelGeometry(0.88, 0.08, 0.72, 0.04), mats.secondaryMetal);
-    blanket.position.set(0, 0.19, 0.15);
-    const led = makeItemLed();
-    const headboard = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.34, 0.06), mats.metal);
-    headboard.position.set(0, 0.24, -0.54);
-    const headboardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.028, 0.07), led);
-    headboardStrip.position.set(0, 0.34, -0.54);
-    const pillow = new THREE.Mesh(createBeveledPanelGeometry(0.46, 0.1, 0.24, 0.04), mats.glow);
-    pillow.position.set(0, 0.23, -0.36);
+    const frame = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.12, 1.18, 0.04), mats.timber);
+    const legGeo = new THREE.CylinderGeometry(0.032, 0.025, 0.09, 10);
+    for (const lx of [-0.42, 0.42]) {
+      for (const lz of [-0.5, 0.5]) {
+        const leg = new THREE.Mesh(legGeo, mats.secondaryMetal);
+        leg.position.set(lx, -0.07, lz);
+        bed.add(leg);
+      }
+    }
+    const mattress = new THREE.Mesh(createBeveledPanelGeometry(0.88, 0.14, 1.06, 0.05), mats.metal);
+    mattress.position.y = 0.11;
+    const blanket = new THREE.Mesh(createBeveledPanelGeometry(0.9, 0.085, 0.72, 0.045), mats.fabric);
+    blanket.position.set(0, 0.18, 0.16);
+    const blanketFold = new THREE.Mesh(createBeveledPanelGeometry(0.9, 0.04, 0.12, 0.02), mats.secondaryMetal);
+    blanketFold.position.set(0, 0.22, -0.18);
 
-    bed.add(frame, mattress, blanket, headboard, headboardStrip, pillow);
+    const led = makeItemLed();
+    const headboard = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.36, 0.06, 0.03), mats.timber);
+    headboard.position.set(0, 0.25, -0.55);
+    const headboardStrip = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.026, 0.07), led);
+    headboardStrip.position.set(0, 0.35, -0.55);
+
+    const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 12), mats.glow);
+    pillow.scale.set(1.05, 0.24, 0.52);
+    pillow.position.set(0, 0.22, -0.37);
+
+    // Small closed paperback / manhwa volume on blanket corner
+    const bedsideBook = createSculptedBook(mats, 0.18, 0.035, 0.24, mats.accent);
+    bedsideBook.position.set(0.2, 0.25, 0.3);
+    bedsideBook.rotation.y = -0.32;
+
+    bed.add(frame, mattress, blanket, blanketFold, headboard, headboardStrip, pillow, bedsideBook);
     room.add(bed);
     itemLedMats.push(led);
     itemRoots.push({ root: bed, basePos });
   }
 
-  // 1: Oscillating Pedestal Fan
+  // 1: Multi-Ring Pedestal Fan with Speed Buttons & Radial Wire Guard
   const fanHeadPivot = new THREE.Group();
   const fanRotor = new THREE.Group();
   {
@@ -390,42 +574,85 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     fan.position.copy(basePos);
     fan.userData['whyIndex'] = 1;
 
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.06, 24), mats.secondaryMetal);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 1.15, 14), mats.metal);
-    pole.position.y = 0.58;
+    const foot = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(0.32, 0.0),
+          new THREE.Vector2(0.3, 0.04),
+          new THREE.Vector2(0.16, 0.08),
+          new THREE.Vector2(0.07, 0.09),
+        ],
+        28
+      ),
+      mats.secondaryMetal
+    );
+    // 3 tactile speed buttons on fan foot
+    const btnGeo = new THREE.BoxGeometry(0.035, 0.024, 0.045);
+    for (let b = -1; b <= 1; b++) {
+      const btn = new THREE.Mesh(btnGeo, b === 0 ? mats.accent : mats.metal);
+      btn.position.set(b * 0.055, 0.05, 0.2);
+      fan.add(btn);
+    }
 
-    fanHeadPivot.position.set(0, 1.18, 0);
-    const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.24, 16), mats.secondaryMetal);
+    const lowerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.6, 16), mats.secondaryMetal);
+    lowerPole.position.y = 0.36;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.06, 16), mats.accent);
+    collar.position.y = 0.66;
+    const upperPole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.52, 16), mats.metal);
+    upperPole.position.y = 0.92;
+
+    fanHeadPivot.position.set(0, 1.2, 0);
+    const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.26, 18), mats.secondaryMetal);
     motorHousing.rotation.x = Math.PI / 2;
-    motorHousing.position.z = -0.06;
+    motorHousing.position.z = -0.07;
 
     const led = makeItemLed();
-    const cageOuter = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.02, 10, 36), mats.metal);
-    cageOuter.position.z = 0.08;
-    const cageInner = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.012, 8, 28), led);
-    cageInner.position.z = 0.11;
+    const cageFront = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.018, 10, 40), mats.metal);
+    cageFront.position.z = 0.1;
+    const cageBack = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.014, 8, 36), mats.secondaryMetal);
+    cageBack.position.z = 0.02;
+    const cageMid = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.011, 8, 32), led);
+    cageMid.position.z = 0.12;
+    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.018, 18), mats.secondaryMetal);
+    badge.rotation.x = Math.PI / 2;
+    badge.position.z = 0.13;
 
-    fanRotor.position.z = 0.09;
-    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 14), mats.accent);
+    // 4 radial cage wire spokes
+    const spokeGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.78, 6);
+    for (let s = 0; s < 4; s++) {
+      const sp = new THREE.Mesh(spokeGeo, mats.metal);
+      sp.rotation.z = (s / 4) * Math.PI;
+      sp.position.z = 0.115;
+      fanHeadPivot.add(sp);
+    }
+
+    fanRotor.position.z = 0.075;
+    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 14), mats.accent);
     fanRotor.add(hub);
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(0, 0.04);
+    bladeShape.quadraticCurveTo(0.1, 0.16, 0.055, 0.31);
+    bladeShape.quadraticCurveTo(0, 0.34, -0.05, 0.29);
+    bladeShape.quadraticCurveTo(-0.07, 0.14, 0, 0.04);
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.012, bevelEnabled: false });
     for (let b = 0; b < 3; b++) {
       const wrap = new THREE.Group();
       wrap.rotation.z = (b / 3) * Math.PI * 2;
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.016), mats.glow);
-      blade.position.y = 0.17;
-      blade.rotation.y = 0.28;
+      const blade = new THREE.Mesh(bladeGeo, mats.glow);
+      blade.rotation.y = 0.32;
       wrap.add(blade);
       fanRotor.add(wrap);
     }
 
-    fanHeadPivot.add(motorHousing, cageOuter, cageInner, fanRotor);
-    fan.add(foot, pole, fanHeadPivot);
+    fanHeadPivot.add(motorHousing, cageFront, cageBack, cageMid, badge, fanRotor);
+    fan.add(foot, lowerPole, collar, upperPole, fanHeadPivot);
     room.add(fan);
     itemLedMats.push(led);
     itemRoots.push({ root: fan, basePos });
   }
 
-  // 2: Coffee in a Ceramic Cup + Rising Steam Rings
+  // 2: Lathe-Turned Ceramic Coffee Mug with Glossy Espresso & Steam
   const steamRings: THREE.Mesh[] = [];
   {
     const coffee = new THREE.Group();
@@ -433,24 +660,56 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     coffee.position.copy(basePos);
     coffee.userData['whyIndex'] = 2;
 
-    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.04, 28), mats.metal);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.28, 28), mats.secondaryMetal);
-    cup.position.y = 0.16;
+    const saucer = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(0.18, 0.0),
+          new THREE.Vector2(0.32, 0.045),
+          new THREE.Vector2(0.3, 0.052),
+          new THREE.Vector2(0.14, 0.025),
+          new THREE.Vector2(0.0, 0.025),
+        ],
+        28
+      ),
+      mats.metal
+    );
+
+    const cupBody = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0.0, 0.025),
+          new THREE.Vector2(0.14, 0.025),
+          new THREE.Vector2(0.19, 0.16),
+          new THREE.Vector2(0.205, 0.3),
+          new THREE.Vector2(0.18, 0.3),
+          new THREE.Vector2(0.165, 0.14),
+          new THREE.Vector2(0.0, 0.05),
+        ],
+        28
+      ),
+      mats.secondaryMetal
+    );
     const led = makeItemLed();
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.015, 10, 32), led);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.193, 0.013, 10, 32), led);
     rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.3;
+    rim.position.y = 0.302;
 
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 10, 20, Math.PI), mats.metal);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.02, 10, 20, Math.PI), mats.metal);
     handle.rotation.z = -Math.PI / 2;
-    handle.position.set(0.2, 0.16, 0);
+    handle.position.set(0.19, 0.17, 0);
 
-    const brew = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 24), mats.warm);
-    brew.position.y = 0.27;
+    const espressoMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3b1f0e,
+      roughness: 0.12,
+      clearcoat: 1.0,
+    });
+    const brew = new THREE.Mesh(new THREE.CylinderGeometry(0.174, 0.174, 0.02, 24), espressoMat);
+    brew.position.y = 0.265;
 
     for (let s = 0; s < 3; s++) {
       const wisp = new THREE.Mesh(
-        new THREE.TorusGeometry(0.07 + s * 0.02, 0.008, 8, 20),
+        new THREE.TorusGeometry(0.065 + s * 0.018, 0.008, 8, 20),
         new THREE.MeshBasicMaterial({ color: pal.glowHex, transparent: true, opacity: 0.45 })
       );
       wisp.rotation.x = Math.PI / 2;
@@ -459,41 +718,58 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
       steamRings.push(wisp);
     }
 
-    coffee.add(saucer, cup, rim, handle, brew);
+    coffee.add(saucer, cupBody, rim, handle, brew);
     room.add(coffee);
     itemLedMats.push(led);
     itemRoots.push({ root: coffee, basePos });
   }
 
-  // 3: Light Snack on Slate Plate
+  // 3: Lathe-Turned Snack Plate with Layered Wafer Biscuits & Savory Onigiri
   {
     const snack = new THREE.Group();
     const basePos = new THREE.Vector3(0.54, -0.82, 0.48);
     snack.position.copy(basePos);
     snack.userData['whyIndex'] = 3;
 
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.045, 28), mats.secondaryMetal);
+    const plate = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(0.24, 0.0),
+          new THREE.Vector2(0.36, 0.048),
+          new THREE.Vector2(0.34, 0.056),
+          new THREE.Vector2(0.22, 0.024),
+          new THREE.Vector2(0.0, 0.024),
+        ],
+        28
+      ),
+      mats.secondaryMetal
+    );
     const led = makeItemLed();
-    const plateRim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.012, 8, 32), led);
+    const plateRim = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.012, 8, 32), led);
     plateRim.rotation.x = Math.PI / 2;
-    plateRim.position.y = 0.024;
+    plateRim.position.y = 0.05;
 
-    // 3 geometric savory snacks (layered biscuits / onigiri-like triangles)
-    const crispA = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 18), mats.warm);
-    crispA.position.set(-0.1, 0.055, 0.05);
-    const crispB = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 18), mats.accent);
-    crispB.position.set(0.11, 0.055, 0.07);
-    const crispC = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.09, 3), mats.glow);
-    crispC.position.set(0.01, 0.08, -0.1);
-    crispC.rotation.y = 0.4;
+    const crispA = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.036, 18), mats.warm);
+    crispA.position.set(-0.1, 0.042, 0.05);
+    const crispB = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.036, 18), mats.accent);
+    crispB.position.set(0.11, 0.042, 0.07);
 
-    snack.add(plate, plateRim, crispA, crispB, crispC);
+    // Triangular rice snack + dark nori strip
+    const onigiri = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.085, 3), mats.glow);
+    onigiri.position.set(0.01, 0.068, -0.1);
+    onigiri.rotation.y = 0.4;
+    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.055), mats.secondaryMetal);
+    nori.position.set(0.01, 0.055, -0.08);
+    nori.rotation.y = 0.4;
+
+    snack.add(plate, plateRim, crispA, crispB, onigiri, nori);
     room.add(snack);
     itemLedMats.push(led);
     itemRoots.push({ root: snack, basePos });
   }
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.16 : 0.09);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.14 : 0.08);
   room.add(halo);
 
   let fanBoost = 0;
@@ -501,7 +777,7 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   return {
     index: 1,
     id: chapter.id,
-    label: 'Recharge Corner · Bed, Fan, Coffee & Snack',
+    label: 'Quiet Room Setup · Bed, Fan, Coffee & Snack',
     group,
     interactiveRoots: itemRoots.map((i) => i.root),
     triggerAction: () => {
@@ -544,14 +820,13 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
         (r.material as THREE.MeshBasicMaterial).color.setHex(nextPal.glowHex);
       });
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.16 : 0.09;
+      halo.material.opacity = nextPal.isDark ? 0.14 : 0.08;
     },
   };
 }
 
 /**
- * Station 2: Book Foundation & 4-Blade Japanese Milestone Signpost (Michishirube)
- * Matches the 4 Career & Credential milestones flanking the center column.
+ * Station 2: Sculpted Book Foundation & Arrow-Tip Japanese Milestone Signpost (Michishirube)
  */
 function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[2];
@@ -562,42 +837,40 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
   monument.position.y = 0.04;
   group.add(monument);
 
-  // Compact slate plinth + stacked hardcover books (Foundations & years of reading)
-  const basePlinth = createNotchedPlinth(mats, 1.56, 1.05, 0.12);
+  const basePlinth = createNotchedPlinth(mats, 1.58, 1.06, 0.12);
   basePlinth.position.y = -1.14;
   monument.add(basePlinth);
 
+  // Foundation: 4 detailed hardcover volumes with spine bands & ribbon
   const books = new THREE.Group();
   books.position.set(-0.34, -1.03, 0.12);
-  for (let i = 0; i < 3; i++) {
-    const cover = new THREE.Mesh(
-      createBeveledPanelGeometry(0.46 - i * 0.03, 0.075, 0.62 - i * 0.03, 0.02),
-      i === 1 ? mats.accent : mats.secondaryMetal
+  for (let i = 0; i < 4; i++) {
+    const book = createSculptedBook(
+      mats,
+      0.46 - i * 0.025,
+      0.068,
+      0.62 - i * 0.025,
+      i === 2 ? mats.accent : mats.fabric,
+      i === 3
     );
-    cover.position.y = i * 0.085;
-    cover.rotation.y = (i - 1) * 0.12;
-    const pages = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4 - i * 0.03, 0.056, 0.56 - i * 0.03),
-      mats.glow
-    );
-    pages.position.set(0.014, i * 0.085, 0);
-    pages.rotation.y = cover.rotation.y;
-    books.add(cover, pages);
+    book.position.y = i * 0.072;
+    book.rotation.y = (i - 1.5) * 0.1;
+    books.add(book);
   }
   monument.add(books);
 
-  // Central chamfered cedar/obsidian signpost mast
+  // Chamfered timber signpost mast + cast-metal foot collar
   const postPivot = new THREE.Group();
   postPivot.position.set(0.08, -1.08, -0.04);
   monument.add(postPivot);
 
-  const postFoot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.26), mats.metal);
-  postFoot.position.y = 0.07;
-  const postBeam = new THREE.Mesh(createBeveledPanelGeometry(0.14, 2.08, 0.14, 0.025), mats.secondaryMetal);
+  const postFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.15, 16), mats.secondaryMetal);
+  postFoot.position.y = 0.075;
+  const postBeam = new THREE.Mesh(createBeveledPanelGeometry(0.14, 2.08, 0.14, 0.025), mats.timber);
   postBeam.position.y = 1.08;
   postPivot.add(postFoot, postBeam);
 
-  // Top warm Japanese Andon lantern finial
+  // Top Japanese Andon lantern finial with shoji lattice bars & overhanging roof
   const lanternCoreMat = new THREE.MeshStandardMaterial({
     color: pal.accentHex,
     emissive: pal.accentHex,
@@ -605,44 +878,51 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
     metalness: 0.2,
     roughness: 0.25,
   });
-  const lanternFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), mats.metal);
+  const lanternFrame = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.25), mats.timber);
   lanternFrame.position.y = 2.22;
-  const lanternGlow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.26), lanternCoreMat);
+  const lanternGlow = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.19, 0.26), lanternCoreMat);
   lanternGlow.position.y = 2.22;
-  const lanternRoof = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.13, 4), mats.accent);
+  const lanternBar = new THREE.Mesh(new THREE.BoxGeometry(0.265, 0.018, 0.265), mats.secondaryMetal);
+  lanternBar.position.y = 2.22;
+  const lanternRoof = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.13, 4), mats.accent);
   lanternRoof.rotation.y = Math.PI / 4;
-  lanternRoof.position.y = 2.4;
-  postPivot.add(lanternFrame, lanternGlow, lanternRoof);
+  lanternRoof.position.y = 2.41;
+  postPivot.add(lanternFrame, lanternGlow, lanternBar, lanternRoof);
 
-  // 4 readable milestone blades pointing toward Education (right) & Experience (left)
+  // 4 arrow-tipped directional milestone blades clamped cleanly with brackets
   const milestones = [
-    { y: 0.54, dir: 1, year: '2020', label: 'B.Sc. CS · KERALA', highlight: false },
-    { y: 0.94, dir: -1, year: '2023', label: 'FREELANCE & OSS', highlight: false },
-    { y: 1.34, dir: 1, year: '2025', label: '日本語 · JLPT TRACK', highlight: false },
-    { y: 1.74, dir: -1, year: '2026', label: 'AXOLON ERP · NOW', highlight: true },
-  ] as const;
+    { y: 0.56, dir: 1 as const, year: '2020', label: 'B.Sc. CS · KERALA', highlight: false },
+    { y: 0.96, dir: -1 as const, year: '2023', label: 'FREELANCE & OSS', highlight: false },
+    { y: 1.36, dir: 1 as const, year: '2025', label: '日本語 · JLPT TRACK', highlight: false },
+    { y: 1.76, dir: -1 as const, year: '2026', label: 'AXOLON ERP · NOW', highlight: true },
+  ];
 
   const bladeGroups: THREE.Group[] = [];
+  const bracketGeo = new THREE.BoxGeometry(0.18, 0.055, 0.18);
   milestones.forEach((m) => {
+    const bracket = new THREE.Mesh(bracketGeo, mats.metal);
+    bracket.position.set(0, m.y, 0);
+    postPivot.add(bracket);
+
     const bladeWrap = new THREE.Group();
-    bladeWrap.position.set(m.dir * 0.46, m.y, 0.12);
-    bladeWrap.rotation.y = -m.dir * 0.12;
+    bladeWrap.position.set(m.dir * 0.48, m.y, 0.12);
+    bladeWrap.rotation.y = -m.dir * 0.1;
 
     const backing = new THREE.Mesh(
-      createBeveledPanelGeometry(0.96, 0.25, 0.045, 0.03),
-      m.highlight ? mats.accent : mats.metal
+      createArrowPlankGeometry(1.02, 0.26, 0.042, m.dir),
+      m.highlight ? mats.accent : mats.secondaryMetal
     );
     const faceTex = createSignpostBladeTexture(m.year, m.label, m.highlight);
     const faceMat = new THREE.MeshBasicMaterial({ map: faceTex });
-    const facePlate = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.21), faceMat);
-    facePlate.position.z = 0.046;
+    const facePlate = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.21), faceMat);
+    facePlate.position.set(-m.dir * 0.03, 0, 0.039);
 
     bladeWrap.add(backing, facePlate);
     postPivot.add(bladeWrap);
     bladeGroups.push(bladeWrap);
   });
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.2, pal.isDark ? 0.18 : 0.1);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.2, pal.isDark ? 0.16 : 0.08);
   halo.position.y = 0.35;
   group.add(halo);
 
@@ -666,21 +946,21 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
       monument.rotation.y = THREE.MathUtils.lerp(monument.rotation.y, state.pointerX * 0.22, 0.07);
       lanternCoreMat.emissiveIntensity = 0.85 + Math.sin(t * 2.1) * 0.15 + lanternPulse * 1.4;
       bladeGroups.forEach((bg, idx) => {
-        bg.rotation.z = Math.sin(t * 1.2 + idx * 0.7) * 0.018 + lanternPulse * 0.04 * (idx % 2 === 0 ? 1 : -1);
+        bg.rotation.z =
+          Math.sin(t * 1.2 + idx * 0.7) * 0.016 + lanternPulse * 0.04 * (idx % 2 === 0 ? 1 : -1);
       });
     },
     applyPalette: (nextPal) => {
       lanternCoreMat.color.setHex(nextPal.accentHex);
       lanternCoreMat.emissive.setHex(nextPal.accentHex);
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.18 : 0.1;
+      halo.material.opacity = nextPal.isDark ? 0.16 : 0.08;
     },
   };
 }
 
 /**
- * Station 3: Interactive Animated 5-Compartment Lacquer Bento Box (Shipped Stack)
- * Mapped cleanly to activeSkillCategoryIndex 0..4.
+ * Station 3: Detailed Interactive 5-Compartment Shokado Lacquer Bento Box (Skills)
  */
 function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[3];
@@ -692,28 +972,32 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
   bentoRig.rotation.set(0.52, 0.38, -0.06);
   group.add(bentoRig);
 
-  // Outer sleek pitch-black lacquer box shell
-  const outerBox = new THREE.Mesh(createBeveledPanelGeometry(2.12, 0.32, 1.62, 0.08), mats.secondaryMetal);
-  outerBox.position.y = -0.14;
-  const goldTrimFrame = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.03, 1.66), mats.accent);
+  // Outer sleek lacquer box with carved foot (koudai) & gold rim inlay
+  const boxFoot = new THREE.Mesh(createBeveledPanelGeometry(1.88, 0.07, 1.4, 0.06), mats.metal);
+  boxFoot.position.y = -0.31;
+  const outerBox = new THREE.Mesh(createBeveledPanelGeometry(2.14, 0.3, 1.64, 0.08), mats.secondaryMetal);
+  outerBox.position.y = -0.13;
+  const goldTrimFrame = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.028, 1.68), mats.accent);
   goldTrimFrame.position.y = 0.03;
-  // Inner Shokado cross dividers
-  const dividerV = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 1.48), mats.metal);
-  dividerV.position.set(-0.22, 0.02, 0);
-  const dividerH = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.24, 0.04), mats.metal);
-  dividerH.position.set(0.38, 0.02, 0);
-  const dividerV2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.74), mats.metal);
-  dividerV2.position.set(0.38, 0.02, 0.38);
-  bentoRig.add(outerBox, goldTrimFrame, dividerV, dividerH, dividerV2);
 
-  // Floating/hinged lacquer lid hovering above & behind the box
+  const dividerV = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.24, 1.48), mats.timber);
+  dividerV.position.set(-0.22, 0.02, 0);
+  const dividerH = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.24, 0.045), mats.timber);
+  dividerH.position.set(0.38, 0.02, 0);
+  const dividerV2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.24, 0.74), mats.timber);
+  dividerV2.position.set(0.38, 0.02, 0.38);
+  bentoRig.add(boxFoot, outerBox, goldTrimFrame, dividerV, dividerH, dividerV2);
+
+  // Floating beveled lacquer lid with crest inlay
   const lidGroup = new THREE.Group();
   lidGroup.position.set(0, 0.72, -0.82);
   lidGroup.rotation.x = -0.58;
-  const lidPanel = new THREE.Mesh(createBeveledPanelGeometry(2.14, 0.08, 1.64, 0.08), mats.secondaryMetal);
-  const lidInlay = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.02, 1.26), mats.accent);
+  const lidPanel = new THREE.Mesh(createBeveledPanelGeometry(2.16, 0.08, 1.66, 0.08), mats.secondaryMetal);
+  const lidInlay = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.02, 1.28), mats.accent);
   lidInlay.position.y = 0.045;
-  lidGroup.add(lidPanel, lidInlay);
+  const lidCrest = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.025, 24), mats.metal);
+  lidCrest.position.y = 0.052;
+  lidGroup.add(lidPanel, lidInlay, lidCrest);
   bentoRig.add(lidGroup);
 
   const SKILL_DOMAIN_COLORS = [0x10b981, 0x8b5cf6, 0xf59e0b, 0xef4444, 0x3b82f6] as const;
@@ -757,17 +1041,20 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
     animPart.position.y = 0.09;
 
     if (idx === 0) {
-      // Backend: 3 stacked Tamagoyaki-like architectural tiers
+      // Backend: Layered server tiers with micro status LEDs
       for (let t = 0; t < 3; t++) {
         const brick = new THREE.Mesh(
-          createBeveledPanelGeometry(0.46, 0.09, 0.24, 0.03),
+          createBeveledPanelGeometry(0.46, 0.085, 0.24, 0.03),
           t === 1 ? accentMat : mats.glow
         );
-        brick.position.set(0, t * 0.1, (t - 1) * 0.06);
-        animPart.add(brick);
+        brick.position.set(0, t * 0.098, (t - 1) * 0.055);
+        const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), accentMat);
+        led.position.set(0.18, t * 0.098, (t - 1) * 0.055 + 0.13);
+        animPart.add(brick, led);
       }
     } else if (idx === 1) {
-      // Database: 4 precision Maki-style locked vault rolls
+      // Database: 4 concentric locked Maki vault cylinders
+      const ringGeo = new THREE.TorusGeometry(0.082, 0.008, 8, 20);
       for (let m = 0; m < 4; m++) {
         const mx = m % 2 === 0 ? -0.14 : 0.14;
         const mz = m < 2 ? -0.14 : 0.14;
@@ -775,11 +1062,14 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
         roll.position.set(mx, 0.06, mz);
         const core = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 14), accentMat);
         core.position.set(mx, 0.06, mz);
-        animPart.add(roll, core);
+        const platterRing = new THREE.Mesh(ringGeo, mats.glow);
+        platterRing.rotation.x = Math.PI / 2;
+        platterRing.position.set(mx, 0.145, mz);
+        animPart.add(roll, core, platterRing);
       }
     } else if (idx === 2) {
-      // DevOps: Skewered container cubes hovering neatly
-      const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.86, 8), mats.glow);
+      // DevOps: Container skewer + chamfered node cubes
+      const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.88, 8), mats.glow);
       skewer.rotation.z = Math.PI / 2;
       skewer.position.y = 0.12;
       animPart.add(skewer);
@@ -793,18 +1083,30 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
         animPart.add(cube);
       }
     } else if (idx === 3) {
-      // Realtime: Rippling broth/signal bowl with concentric pulse rings
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.16, 24), mats.secondaryMetal);
-      bowl.position.y = 0.06;
-      const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.014, 8, 28), accentMat);
+      // Realtime: Lathe-turned signal bowl + dual ripple rings
+      const bowl = new THREE.Mesh(
+        new THREE.LatheGeometry(
+          [
+            new THREE.Vector2(0.0, 0.0),
+            new THREE.Vector2(0.11, 0.0),
+            new THREE.Vector2(0.19, 0.13),
+            new THREE.Vector2(0.17, 0.14),
+            new THREE.Vector2(0.09, 0.04),
+            new THREE.Vector2(0.0, 0.04),
+          ],
+          24
+        ),
+        mats.secondaryMetal
+      );
+      const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.013, 8, 28), accentMat);
       ringA.rotation.x = Math.PI / 2;
-      ringA.position.y = 0.16;
-      const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 24), mats.glow);
+      ringA.position.y = 0.15;
+      const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.011, 8, 24), mats.glow);
       ringB.rotation.x = Math.PI / 2;
-      ringB.position.y = 0.18;
+      ringB.position.y = 0.17;
       animPart.add(bowl, ringA, ringB);
     } else {
-      // Frontend: Precision triangular UI prisms (onigiri wedges)
+      // Frontend: Folded UI prisms with nori wrap band
       for (let p = -1; p <= 1; p += 2) {
         const wedge = new THREE.Mesh(
           new THREE.CylinderGeometry(0.16, 0.18, 0.12, 3),
@@ -823,7 +1125,7 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
     compartments.push({ group: comp, animPart, accentMat, baseY: spec.pos[1] });
   });
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.16 : 0.09);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.15 : 0.08);
   group.add(halo);
 
   let lidTucked = false;
@@ -872,18 +1174,13 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.16 : 0.09;
+      halo.material.opacity = nextPal.isDark ? 0.15 : 0.08;
     },
   };
 }
 
 /**
- * Station 4: 5 Project Dioramas on Matte Obsidian & Gold Turntable (Works)
- * 0: Green Power India (Bio-waste & Biogas Digester Plant)
- * 1: Tagtics (DOM Reticle Pin & RLS Seal)
- * 2: Fashion Studio (Commerce Vitrine & Webhook Seal)
- * 3: Ever-Gauzy (3x3x3 Nx ERP Cube Lattice)
- * 4: KanjiQuest N4 & N5 (AI-Era Niwa Gate & Kanji Crystal)
+ * Station 4: 5 Sculpted Project Dioramas on Turntable (Projects)
  */
 function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[4];
@@ -894,7 +1191,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   stageTurntable.position.y = 0.24;
   group.add(stageTurntable);
 
-  const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.2, 0.15, 64), mats.secondaryMetal);
+  const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.22, 0.15, 64), mats.secondaryMetal);
   stageBase.position.y = -1.02;
   const stageRim = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.022, 12, 72), mats.accent);
   stageRim.rotation.x = Math.PI / 2;
@@ -906,18 +1203,20 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   const angleStep = (Math.PI * 2) / projectCount;
   const totems: { root: THREE.Group; animatePart: THREE.Object3D }[] = [];
 
+  const pedGeoA = new THREE.CylinderGeometry(0.5, 0.56, 0.16, 28);
+  const pedGeoB = new THREE.TorusGeometry(0.52, 0.015, 8, 36);
   const makePedestal = () => {
     const p = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.16, 28), mats.metal);
+    const disc = new THREE.Mesh(pedGeoA, mats.metal);
     disc.position.y = -0.85;
-    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.015, 8, 36), mats.accent);
+    const trim = new THREE.Mesh(pedGeoB, mats.accent);
     trim.rotation.x = Math.PI / 2;
     trim.position.y = -0.77;
     p.add(disc, trim);
     return p;
   };
 
-  // 0: Green Power India — Biogas Digester Dome & Bio-Waste Processing Manifold
+  // 0: Green Power India — Ribbed Anaerobic Biogas Digester & Flanged Piping
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 0;
@@ -926,7 +1225,6 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     const plant = new THREE.Group();
     plant.position.y = -0.22;
 
-    // Cylindrical anaerobic digester tank + ribbed gasometer dome
     const tankWall = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.44, 28), mats.secondaryMetal);
     tankWall.position.y = -0.28;
     const domeCap = new THREE.Mesh(
@@ -938,33 +1236,45 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     domeRing.rotation.x = Math.PI / 2;
     domeRing.position.y = -0.06;
 
-    // Twin waste intake hoppers & manifold pipe
+    // Vertical structural ribs across dome
+    const ribGeo = new THREE.TorusGeometry(0.364, 0.008, 6, 24, Math.PI);
+    for (let r = 0; r < 3; r++) {
+      const rib = new THREE.Mesh(ribGeo, mats.secondaryMetal);
+      rib.position.y = -0.06;
+      rib.rotation.y = (r / 3) * Math.PI;
+      plant.add(rib);
+    }
+
+    // Twin intake hoppers + flanged elbow pipes + pressure gauge
     for (const hx of [-0.36, 0.36]) {
-      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.34, 16), mats.metal);
+      const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.06, 0.34, 16), mats.metal);
       hopper.position.set(hx, -0.32, 0.24);
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.025, 16), mats.accent);
+      flange.position.set(hx, -0.15, 0.24);
       const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.26, 10), mats.accent);
       pipe.rotation.z = Math.PI / 2;
       pipe.position.set(hx * 0.65, -0.36, 0.12);
-      plant.add(hopper, pipe);
+      plant.add(hopper, flange, pipe);
     }
 
-    // Energy recovery flare stack + glowing biogas pulse ring
     const flareStack = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.78, 14), mats.metal);
     flareStack.position.set(0.24, 0.05, -0.26);
+    const flareCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.04, 14), mats.accent);
+    flareCollar.position.set(0.24, 0.34, -0.26);
     const flareTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), mats.warm);
     flareTip.position.set(0.24, 0.5, -0.26);
     const gasRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.014, 10, 32), mats.accent);
     gasRing.rotation.x = Math.PI / 2;
     gasRing.position.y = 0.4;
 
-    plant.add(tankWall, domeCap, domeRing, flareStack, flareTip, gasRing);
+    plant.add(tankWall, domeCap, domeRing, flareStack, flareCollar, flareTip, gasRing);
     root.add(plant);
     root.position.set(0, 0, dioramaRadius);
     stageTurntable.add(root);
     totems.push({ root, animatePart: plant });
   }
 
-  // 1: Tagtics — Frosted Browser Window + DOM Reticle Pin + RLS Ring
+  // 1: Tagtics — Procedural UI Browser Texture + Sculpted DOM Reticle Pin + RLS Ring
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 1;
@@ -973,42 +1283,44 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     const uiAssembly = new THREE.Group();
     uiAssembly.position.y = 0.06;
 
-    const frame = new THREE.Mesh(createBeveledPanelGeometry(0.96, 0.7, 0.04, 0.05), mats.metal);
-    const glass = new THREE.Mesh(createBeveledPanelGeometry(0.88, 0.62, 0.03, 0.04), mats.glass);
-    glass.position.z = 0.03;
+    const frame = new THREE.Mesh(createBeveledPanelGeometry(0.98, 0.72, 0.04, 0.05), mats.metal);
+    const uiTex = createTagticsPreviewTexture();
+    const uiMat = new THREE.MeshBasicMaterial({ map: uiTex });
+    const uiScreenFront = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.6), uiMat);
+    uiScreenFront.position.z = 0.044;
+    const uiScreenBack = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.6), uiMat);
+    uiScreenBack.position.z = -0.044;
+    uiScreenBack.rotation.y = Math.PI;
 
-    const headerBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.045), mats.secondaryMetal);
-    headerBar.position.set(0, 0.24, 0.05);
-    uiAssembly.add(frame, glass, headerBar);
+    uiAssembly.add(frame, uiScreenFront, uiScreenBack);
 
     for (let d = 0; d < 3; d++) {
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), d === 0 ? mats.accent : mats.glow);
-      dot.position.set(-0.34 + d * 0.055, 0.24, 0.078);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), d === 0 ? mats.accent : mats.glow);
+      dot.position.set(-0.34 + d * 0.05, 0.25, 0.066);
       uiAssembly.add(dot);
     }
 
-    const targetCard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.25, 0.045), mats.secondaryMetal);
-    targetCard.position.set(0.14, -0.05, 0.06);
-    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 16), mats.accent);
+    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.22, 16), mats.accent);
     pin.rotation.x = Math.PI;
-    pin.position.set(0.16, 0.13, 0.17);
-    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), mats.accent);
-    pinHead.position.set(0.16, 0.26, 0.17);
+    pin.position.set(0.18, 0.11, 0.16);
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), mats.accent);
+    pinHead.position.set(0.18, 0.23, 0.16);
 
     const rlsRing = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.02, 12, 48), mats.accent);
     rlsRing.position.z = -0.02;
     rlsRing.rotation.x = 0.28;
 
-    uiAssembly.add(targetCard, pin, pinHead, rlsRing);
+    uiAssembly.add(pin, pinHead, rlsRing);
     root.add(uiAssembly);
 
     const ang = angleStep * 1;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
+    root.rotation.y = ang;
     stageTurntable.add(root);
     totems.push({ root, animatePart: uiAssembly });
   }
 
-  // 2: Fashion Studio — Commerce Vitrine & Payment Seal
+  // 2: Fashion Studio — Faceted Display Vitrine & Verified Payment Seal
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 2;
@@ -1018,13 +1330,23 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     vault.position.y = 0.04;
 
     const glassVitrine = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.66, 0.62), mats.glass);
-    const capTop = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.065, 0.7), mats.secondaryMetal);
+    const capTop = new THREE.Mesh(createBeveledPanelGeometry(0.7, 0.06, 0.7, 0.04), mats.secondaryMetal);
     capTop.position.y = 0.35;
-    const capBot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.065, 0.7), mats.secondaryMetal);
+    const capBot = new THREE.Mesh(createBeveledPanelGeometry(0.7, 0.06, 0.7, 0.04), mats.secondaryMetal);
     capBot.position.y = -0.35;
 
+    // Corner brass struts on glass vitrine
+    const strutGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.66, 8);
+    for (const sx of [-0.3, 0.3]) {
+      for (const sz of [-0.3, 0.3]) {
+        const st = new THREE.Mesh(strutGeo, mats.accent);
+        st.position.set(sx, 0, sz);
+        vault.add(st);
+      }
+    }
+
     const corePrism = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.38, 8), mats.warm);
-    const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.025, 12, 48), mats.accent);
+    const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.024, 12, 48), mats.accent);
     sealRing.rotation.x = Math.PI * 0.36;
 
     vault.add(glassVitrine, capTop, capBot, corePrism, sealRing);
@@ -1036,7 +1358,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     totems.push({ root, animatePart: vault });
   }
 
-  // 3: Ever-Gauzy — 3x3x3 Modular Nx ERP Cube Lattice
+  // 3: Ever-Gauzy — 3x3x3 Modular Nx ERP Cube Lattice with Struts
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 3;
@@ -1044,7 +1366,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
 
     const matrix = new THREE.Group();
     matrix.position.y = 0.06;
-    const subGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+    const subGeo = new THREE.BoxGeometry(0.135, 0.135, 0.135);
     for (let x = -1; x <= 1; x++) {
       for (let y = -1; y <= 1; y++) {
         for (let z = -1; z <= 1; z++) {
@@ -1060,11 +1382,18 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
       }
     }
 
+    const axisGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.62, 6);
+    const axY = new THREE.Mesh(axisGeo, mats.accent);
+    const axX = new THREE.Mesh(axisGeo, mats.accent);
+    axX.rotation.z = Math.PI / 2;
+    const axZ = new THREE.Mesh(axisGeo, mats.accent);
+    axZ.rotation.x = Math.PI / 2;
+
     const outerCage = new THREE.Mesh(
       new THREE.BoxGeometry(0.76, 0.76, 0.76),
       new THREE.MeshBasicMaterial({ color: pal.accentHex, wireframe: true, transparent: true, opacity: 0.32 })
     );
-    matrix.add(outerCage);
+    matrix.add(axY, axX, axZ, outerCage);
 
     root.add(matrix);
     const ang = angleStep * 3;
@@ -1073,7 +1402,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     totems.push({ root, animatePart: matrix });
   }
 
-  // 4: KanjiQuest N4 & N5 — Niwa Shrine Gate & AI-Era Neural Kanji Crystal
+  // 4: KanjiQuest N4 & N5 — Curved Kasagi Torii Gate, Kanji Plaque & Neural Crystal
   {
     const root = new THREE.Group();
     root.userData['projectIndex'] = 4;
@@ -1083,20 +1412,41 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     shrine.position.y = -0.1;
 
     for (const px of [-0.34, 0.34]) {
-      const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.14, 16), mats.secondaryMetal);
+      const shoe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.082, 0.14, 16), mats.secondaryMetal);
       shoe.position.set(px, -0.58, 0);
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.056, 1.12, 16), mats.accent);
       pillar.position.set(px, 0.0, 0);
-      shrine.add(shoe, pillar);
+      const wedge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.095), mats.secondaryMetal);
+      wedge.position.set(px, 0.34, 0);
+      shrine.add(shoe, pillar, wedge);
     }
 
-    const tieBeam = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.065, 0.075), mats.secondaryMetal);
+    const tieBeam = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.06, 0.072), mats.secondaryMetal);
     tieBeam.position.set(0, 0.34, 0);
-    const topLintel = new THREE.Mesh(createBeveledPanelGeometry(1.18, 0.1, 0.13, 0.03), mats.metal);
-    topLintel.position.set(0, 0.56, 0);
-    const crestCap = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.045, 0.15), mats.accent);
-    crestCap.position.set(0, 0.62, 0);
-    const centerPlaque = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.085), mats.warm);
+
+    // Swept curved Torii lintel (Kasagi)
+    const kasagiShape = new THREE.Shape();
+    kasagiShape.moveTo(-0.64, 0.04);
+    kasagiShape.quadraticCurveTo(0, -0.025, 0.64, 0.04);
+    kasagiShape.lineTo(0.68, 0.13);
+    kasagiShape.quadraticCurveTo(0, 0.055, -0.68, 0.13);
+    kasagiShape.closePath();
+    const kasagiGeo = new THREE.ExtrudeGeometry(kasagiShape, {
+      depth: 0.12,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.014,
+      bevelSegments: 2,
+    });
+    kasagiGeo.center();
+    const topLintel = new THREE.Mesh(kasagiGeo, mats.metal);
+    topLintel.position.set(0, 0.57, 0);
+
+    const kanjiTex = createKanjiPlaqueTexture();
+    const centerPlaque = new THREE.Mesh(
+      new THREE.BoxGeometry(0.17, 0.21, 0.085),
+      new THREE.MeshBasicMaterial({ map: kanjiTex })
+    );
     centerPlaque.position.set(0, 0.45, 0);
 
     const kanjiCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), mats.glow);
@@ -1108,16 +1458,17 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     haloRingB.position.set(0, -0.02, 0);
     haloRingB.rotation.y = Math.PI * 0.35;
 
-    shrine.add(tieBeam, topLintel, crestCap, centerPlaque, kanjiCore, haloRingA, haloRingB);
+    shrine.add(tieBeam, topLintel, centerPlaque, kanjiCore, haloRingA, haloRingB);
     root.add(shrine);
 
     const ang = angleStep * 4;
     root.position.set(Math.sin(ang) * dioramaRadius, 0, Math.cos(ang) * dioramaRadius);
+    root.rotation.y = ang;
     stageTurntable.add(root);
     totems.push({ root, animatePart: shrine });
   }
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.18 : 0.1);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 4.0, pal.isDark ? 0.16 : 0.08);
   group.add(halo);
 
   let currentTurnYaw = 0;
@@ -1125,7 +1476,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   return {
     index: 4,
     id: chapter.id,
-    label: 'Selected Works Diorama · Click model to switch',
+    label: 'Projects Diorama · Click model to switch',
     group,
     interactiveRoots: totems.map((t) => t.root),
     update: (state, focusWeight) => {
@@ -1150,18 +1501,21 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
           0.1
         );
 
-        totem.animatePart.rotation.y = t * (isActive ? 0.72 : 0.28) + idx * 0.6;
+        totem.animatePart.rotation.y =
+          idx === 1 || idx === 4
+            ? Math.sin(t * (isActive ? 0.9 : 0.45) + idx * 0.5) * 0.28
+            : t * (isActive ? 0.72 : 0.28) + idx * 0.6;
       });
     },
     applyPalette: (nextPal) => {
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.18 : 0.1;
+      halo.material.opacity = nextPal.isDark ? 0.16 : 0.08;
     },
   };
 }
 
 /**
- * Station 5: Miniature Rural Japanese Train Signal & Crossing Post (Fumikiri / Udegishiki)
+ * Station 5: Detailed Miniature Rural Japanese Train Crossing Signal & Postbox (Contact)
  */
 function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[5];
@@ -1173,51 +1527,77 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
   sceneRig.rotation.y = 0.28;
   group.add(sceneRig);
 
-  // Slate ballast embankment plinth
-  const ballast = createNotchedPlinth(mats, 2.2, 1.55, 0.14);
+  const ballast = createNotchedPlinth(mats, 2.24, 1.58, 0.14);
   ballast.position.y = -1.25;
   sceneRig.add(ballast);
 
-  // Wooden railway sleepers (makuragi) & twin miniature steel rails
+  // Weathered timber sleepers (makuragi) + rail tie plates + I-beam steel rails
+  const sleeperGeo = new THREE.BoxGeometry(0.115, 0.048, 0.8);
+  const tiePlateGeo = new THREE.BoxGeometry(0.125, 0.015, 0.085);
   for (let i = -3; i <= 3; i++) {
-    const sleeper = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.045, 0.78), mats.secondaryMetal);
-    sleeper.position.set(i * 0.28, -1.14, 0.2);
+    const sx = i * 0.28;
+    const sleeper = new THREE.Mesh(sleeperGeo, mats.timber);
+    sleeper.position.set(sx, -1.14, 0.2);
     sceneRig.add(sleeper);
+    for (const rz of [-0.04, 0.44]) {
+      const plate = new THREE.Mesh(tiePlateGeo, mats.secondaryMetal);
+      plate.position.set(sx, -1.11, rz);
+      sceneRig.add(plate);
+    }
   }
   for (const rz of [-0.04, 0.44]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.045, 0.045), mats.glow);
-    rail.position.set(0, -1.1, rz);
-    sceneRig.add(rail);
+    const railFoot = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.016, 0.06), mats.secondaryMetal);
+    railFoot.position.set(0, -1.1, rz);
+    const railCrown = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.036, 0.032), mats.glow);
+    railCrown.position.set(0, -1.08, rz);
+    sceneRig.add(railFoot, railCrown);
   }
 
-  // Signal post mast behind the track
+  // Signal post mast with riveted collar & maintenance ladder rungs
   const mast = new THREE.Group();
   mast.position.set(-0.36, -1.16, -0.32);
   sceneRig.add(mast);
 
-  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.2, 20), mats.secondaryMetal);
-  mastBase.position.y = 0.1;
+  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.22, 20), mats.secondaryMetal);
+  mastBase.position.y = 0.11;
   const mastPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 2.35, 16), mats.metal);
   mastPole.position.y = 1.25;
-  const mastFinial = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.16, 14), mats.accent);
+  const mastFinial = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.16, 14), mats.accent);
   mastFinial.position.y = 2.48;
   mast.add(mastBase, mastPole, mastFinial);
 
-  // Mechanical semaphore blade (Udegishiki arm)
+  // Side maintenance ladder rails & rungs
+  for (const lz of [-0.08, -0.14]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.85, 6), mats.secondaryMetal);
+    rail.position.set(-0.085, 1.18, lz);
+    mast.add(rail);
+  }
+  const rungGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.08, 6);
+  for (let r = 0; r < 7; r++) {
+    const rung = new THREE.Mesh(rungGeo, mats.accent);
+    rung.rotation.x = Math.PI / 2;
+    rung.position.set(-0.085, 0.42 + r * 0.25, -0.11);
+    mast.add(rung);
+  }
+
+  // Articulated semaphore blade with spectacle lens housing
   const semaphorePivot = new THREE.Group();
   semaphorePivot.position.set(0, 2.18, 0.06);
-  const armBlade = new THREE.Mesh(createBeveledPanelGeometry(0.88, 0.14, 0.035, 0.025), mats.accent);
+  const armBlade = new THREE.Mesh(createArrowPlankGeometry(0.88, 0.145, 0.036, 1), mats.accent);
   armBlade.position.x = 0.34;
-  const armBand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 0.044), mats.glow);
-  armBand.position.x = 0.58;
-  const counterweight = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 16), mats.secondaryMetal);
-  counterweight.rotation.x = Math.PI / 2;
-  counterweight.position.x = -0.14;
-  semaphorePivot.add(armBlade, armBand, counterweight);
+  const armBand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.155, 0.044), mats.glow);
+  armBand.position.x = 0.55;
+  const spectacle = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 18), mats.secondaryMetal);
+  spectacle.rotation.x = Math.PI / 2;
+  spectacle.position.x = -0.14;
+  const lensGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.048, 16), mats.warm);
+  lensGlass.rotation.x = Math.PI / 2;
+  lensGlass.position.x = -0.14;
+  semaphorePivot.add(armBlade, armBand, spectacle, lensGlass);
   mast.add(semaphorePivot);
 
-  // Twin alternating crossing lights (Fumikiri bar)
-  const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.065, 0.065), mats.secondaryMetal);
+  // Twin alternating crossing lights with protective hoods
+  const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.065, 0.065), mats.secondaryMetal);
   crossBar.position.set(0, 1.48, 0.07);
   mast.add(crossBar);
 
@@ -1236,28 +1616,34 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
     roughness: 0.2,
   });
 
-  const lampA = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), lampMatA);
-  lampA.position.set(-0.28, 1.48, 0.12);
-  const lampB = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), lampMatB);
-  lampB.position.set(0.28, 1.48, 0.12);
-  mast.add(lampA, lampB);
+  const hoodGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.14, 16, 1, true, -Math.PI * 0.5, Math.PI);
+  for (const [lx, mat] of [[-0.28, lampMatA], [0.28, lampMatB]] as const) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 16), mat);
+    lamp.position.set(lx, 1.48, 0.12);
+    const visor = new THREE.Mesh(hoodGeo, mats.secondaryMetal);
+    visor.rotation.x = Math.PI / 2;
+    visor.rotation.z = Math.PI / 2;
+    visor.position.set(lx, 1.49, 0.14);
+    mast.add(lamp, visor);
+  }
 
-  // Miniature rural station wooden postbox / lantern beside the mast
+  // Timber rural station postbox with gable roof & brass latch
   const postbox = new THREE.Group();
   postbox.position.set(0.56, -1.16, -0.28);
-  const postLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.62, 12), mats.secondaryMetal);
+  const postLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.62, 12), mats.timber);
   postLeg.position.y = 0.31;
-  const boxBody = new THREE.Mesh(createBeveledPanelGeometry(0.32, 0.42, 0.26, 0.03), mats.metal);
+  const boxBody = new THREE.Mesh(createBeveledPanelGeometry(0.32, 0.42, 0.26, 0.03), mats.timber);
   boxBody.position.y = 0.78;
-  const boxRoof = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.14, 4), mats.accent);
+  const boxRoof = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.15, 4), mats.accent);
   boxRoof.rotation.y = Math.PI / 4;
-  boxRoof.position.y = 1.05;
-  const mailSlot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.03), mats.glow);
+  boxRoof.position.y = 1.06;
+  const mailSlot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.032, 0.032), mats.glow);
   mailSlot.position.set(0, 0.86, 0.14);
-  postbox.add(postLeg, boxBody, boxRoof, mailSlot);
+  const brassLatch = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.025), mats.accent);
+  brassLatch.position.set(0, 0.69, 0.14);
+  postbox.add(postLeg, boxBody, boxRoof, mailSlot, brassLatch);
   sceneRig.add(postbox);
 
-  // Subtle acoustic bell/lantern rings emitted on signal trigger
   const waveRings: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const r = new THREE.Mesh(
@@ -1269,7 +1655,7 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
     waveRings.push(r);
   }
 
-  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.18 : 0.1);
+  const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.16 : 0.08);
   halo.position.y = 0.35;
   group.add(halo);
 
@@ -1297,11 +1683,9 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
 
       sceneRig.rotation.y = THREE.MathUtils.lerp(sceneRig.rotation.y, 0.28 + state.pointerX * 0.36, 0.06);
 
-      // Semaphore raises smoothly when triggered or hovered, otherwise rests slightly angled
       const targetArmAngle = burst > 0.08 ? 0.62 : -0.22 + Math.sin(t * 0.8) * 0.04;
       semaphorePivot.rotation.z = THREE.MathUtils.lerp(semaphorePivot.rotation.z, targetArmAngle, 0.1);
 
-      // Alternating twin crossing lamps
       const pulsePhase = Math.sin(state.time * (burst > 0.1 ? 8.5 : 2.6));
       lampMatA.emissiveIntensity = pulsePhase >= 0 ? 1.5 + burst : 0.18;
       lampMatB.emissiveIntensity = pulsePhase < 0 ? 1.5 + burst : 0.18;
@@ -1323,7 +1707,7 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
         (r.material as THREE.MeshBasicMaterial).color.setHex(nextPal.accentHex);
       });
       halo.material.color.setHex(nextPal.accentHex);
-      halo.material.opacity = nextPal.isDark ? 0.18 : 0.1;
+      halo.material.opacity = nextPal.isDark ? 0.16 : 0.08;
     },
   };
 }

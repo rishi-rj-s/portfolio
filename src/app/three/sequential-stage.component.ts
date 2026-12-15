@@ -722,13 +722,19 @@ export class SequentialStageComponent implements OnDestroy {
       if (mesh.material) {
         const arr = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const m of arr) {
-          const withMap = m as THREE.MeshBasicMaterial;
+          const withMap = m as THREE.MeshStandardMaterial;
           if (withMap.map) withMap.map.dispose();
+          if (withMap.bumpMap) withMap.bumpMap.dispose();
           m.dispose();
         }
       }
     });
 
+    this.mats?.grainBumpTex.dispose();
+    this.mats?.timberDarkTex.dispose();
+    this.mats?.timberLightTex.dispose();
+    this.mats?.fabricDarkTex.dispose();
+    this.mats?.fabricLightTex.dispose();
     this.glowTex?.dispose();
     this.machinedTexDark?.dispose();
     this.machinedTexLight?.dispose();

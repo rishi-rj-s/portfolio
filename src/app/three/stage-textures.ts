@@ -26,6 +26,137 @@ export function createGlowSpriteTexture(): THREE.CanvasTexture {
 }
 
 /**
+ * Fine micro-grain bump texture so flat metallic/lacquer surfaces catch crisp studio speculars.
+ */
+export function createMicroGrainBumpTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y++) {
+      const shade = 118 + ((y * 37) % 20);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(0, y, 128, 1);
+      for (let x = (y * 13) % 7; x < 128; x += 9) {
+        const dot = 110 + ((x * 19 + y * 23) % 36);
+        ctx.fillStyle = `rgb(${dot},${dot},${dot})`;
+        ctx.fillRect(x, y, 2, 1);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 4);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Natural charred-cedar (yakisugi) or warm walnut/hinoki timber grain texture.
+ */
+export function createTimberGrainTexture(isDark: boolean): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 256);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#15161b' : '#4a433b';
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let y = 0; y < 256; y += 3) {
+      const alpha = isDark ? 0.06 + ((y % 7) * 0.01) : 0.08 + ((y % 5) * 0.015);
+      ctx.strokeStyle = isDark
+        ? `rgba(255, 255, 255, ${alpha})`
+        : `rgba(24, 20, 16, ${alpha})`;
+      ctx.lineWidth = (y % 9 === 0) ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 32; x <= 256; x += 32) {
+        const dy = Math.sin(x * 0.04 + y * 0.15) * 2.2;
+        ctx.lineTo(x, y + dy);
+      }
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Subtle woven linen textile texture for bedding and cloth book covers.
+ */
+export function createFabricWeaveTexture(isDark: boolean): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#1a1c24' : '#3a3f4a';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.07)';
+    for (let i = 0; i < 128; i += 4) {
+      ctx.fillRect(i, 0, 1, 128);
+      ctx.fillRect(0, i, 128, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Crisp miniature browser UI wireframe texture for the Tagtics project diorama.
+ */
+export function createTagticsPreviewTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 176);
+  if (ctx) {
+    ctx.fillStyle = '#09090d';
+    ctx.fillRect(0, 0, 256, 176);
+    ctx.fillStyle = '#18181f';
+    ctx.fillRect(0, 0, 256, 24);
+    ctx.fillStyle = '#e5c158';
+    ctx.fillRect(14, 40, 108, 46);
+    ctx.fillStyle = '#27272f';
+    ctx.fillRect(134, 40, 108, 46);
+    ctx.fillRect(14, 98, 228, 56);
+    ctx.strokeStyle = '#e5c158';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(134, 40, 108, 46);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Subtle engraved Kanji plaque texture for KanjiQuest's shrine gate.
+ */
+export function createKanjiPlaqueTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 160);
+  if (ctx) {
+    ctx.fillStyle = '#121318';
+    ctx.fillRect(0, 0, 128, 160);
+    ctx.strokeStyle = '#e5c158';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 112, 144);
+    ctx.fillStyle = '#e5c158';
+    ctx.font = '700 64px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('漢', 64, 84);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Fine matte grain inspired by charred cedar / brushed obsidian slate in dark mode
  * and warm natural paper/timber in daylight mode.
  */
@@ -211,29 +342,29 @@ export function createSignpostBladeTexture(
   label: string,
   highlight = false
 ): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(384, 96);
+  const [canvas, ctx] = makeCanvas(512, 128);
   if (ctx) {
     ctx.fillStyle = highlight ? '#16140c' : '#0b0c10';
-    ctx.fillRect(0, 0, 384, 96);
+    ctx.fillRect(0, 0, 512, 128);
 
     ctx.strokeStyle = highlight ? '#e5c158' : 'rgba(229, 193, 88, 0.45)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(4, 4, 376, 88);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(5, 5, 502, 118);
 
     // Year pill
     ctx.fillStyle = highlight ? '#e5c158' : '#27272a';
-    ctx.fillRect(16, 22, 92, 52);
+    ctx.fillRect(20, 28, 118, 72);
     ctx.fillStyle = highlight ? '#09090b' : '#e5c158';
-    ctx.font = '700 22px monospace';
+    ctx.font = '700 28px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(year, 62, 49);
+    ctx.fillText(year, 79, 65);
 
     // Milestone label
     ctx.fillStyle = '#fafafa';
-    ctx.font = '700 24px system-ui, sans-serif';
+    ctx.font = '700 30px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(label, 126, 49);
+    ctx.fillText(label, 158, 65);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

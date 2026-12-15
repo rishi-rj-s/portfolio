@@ -8,12 +8,17 @@ import {
   syncSharedMaterialsPalette,
 } from '../../src/app/three/animatronic-stations';
 import {
+  createFabricWeaveTexture,
   createGlowSpriteTexture,
+  createKanjiPlaqueTexture,
   createLaptopCodeScreenTexture,
   createMachinedSurfaceTexture,
+  createMicroGrainBumpTexture,
   createRunwayGridTexture,
   createSignpostBladeTexture,
   createSkyDome,
+  createTagticsPreviewTexture,
+  createTimberGrainTexture,
 } from '../../src/app/three/stage-textures';
 import { getVisitAtmosphere } from '../../src/app/utils/inaka-easter-egg';
 
@@ -23,6 +28,11 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     const laptopScreen = createLaptopCodeScreenTexture();
     const signpostBlade = createSignpostBladeTexture('2026', 'AXOLON ERP', true);
     const machined = createMachinedSurfaceTexture(true);
+    const microBump = createMicroGrainBumpTexture();
+    const timberDark = createTimberGrainTexture(true);
+    const fabricLight = createFabricWeaveTexture(false);
+    const tagticsPreview = createTagticsPreviewTexture();
+    const kanjiPlaque = createKanjiPlaqueTexture();
     const grid = createRunwayGridTexture(false);
     const sky = createSkyDome(THEME_PALETTES.obsidian);
 
@@ -30,6 +40,11 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     expect(laptopScreen).toBeInstanceOf(THREE.CanvasTexture);
     expect(signpostBlade).toBeInstanceOf(THREE.CanvasTexture);
     expect(machined).toBeInstanceOf(THREE.CanvasTexture);
+    expect(microBump).toBeInstanceOf(THREE.CanvasTexture);
+    expect(timberDark).toBeInstanceOf(THREE.CanvasTexture);
+    expect(fabricLight).toBeInstanceOf(THREE.CanvasTexture);
+    expect(tagticsPreview).toBeInstanceOf(THREE.CanvasTexture);
+    expect(kanjiPlaque).toBeInstanceOf(THREE.CanvasTexture);
     expect(grid).toBeInstanceOf(THREE.CanvasTexture);
     expect(sky.mesh.geometry.attributes['color']).toBeDefined();
 
@@ -42,6 +57,11 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     laptopScreen.dispose();
     signpostBlade.dispose();
     machined.dispose();
+    microBump.dispose();
+    timberDark.dispose();
+    fabricLight.dispose();
+    tagticsPreview.dispose();
+    kanjiPlaque.dispose();
     grid.dispose();
     sky.mesh.geometry.dispose();
   });
@@ -99,7 +119,14 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     }
     expect(() => runway.applyPalette(THEME_PALETTES.daylight, grid)).not.toThrow();
     expect(mats.accent.color.getHex()).toBe(THEME_PALETTES.daylight.accentHex);
+    expect(mats.timber.map).toBe(mats.timberLightTex);
+    expect(mats.fabric.map).toBe(mats.fabricLightTex);
 
+    mats.grainBumpTex.dispose();
+    mats.timberDarkTex.dispose();
+    mats.timberLightTex.dispose();
+    mats.fabricDarkTex.dispose();
+    mats.fabricLightTex.dispose();
     glow.dispose();
     machinedDark.dispose();
     machinedLight.dispose();
