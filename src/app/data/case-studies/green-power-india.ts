@@ -4,7 +4,7 @@ export const greenPowerIndiaCaseStudy: CaseStudy = {
   slug: 'green-power-india',
   title: 'Green Power India',
   subtitle:
-    'End-to-end corporate platform for a waste-to-energy brand — owned frontend, schema, API, and handoff.',
+    'End-to-end corporate platform for a bio-waste management & biogas brand — owned frontend, schema, API, and handoff.',
   year: '2026',
   type: 'Client Contract',
   stack: [
@@ -20,7 +20,7 @@ export const greenPowerIndiaCaseStudy: CaseStudy = {
   problem: {
     title: 'Why it exists',
     paragraphs: [
-      'Green Power India needed a production marketing and content presence that matched a technical sustainability brand — not a template brochure site with broken media handling.',
+      'Green Power India needed a production marketing and content presence that matched a technical bio-waste management and biogas systems brand — not a template brochure site with broken media handling.',
       'The brief: ship a credible corporate platform (story, capabilities, contact/partner flows) with a reliable content and media backbone the client could operate after handoff.',
     ],
   },

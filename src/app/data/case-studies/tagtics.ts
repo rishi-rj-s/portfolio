@@ -17,8 +17,6 @@ export const tagticsCaseStudy: CaseStudy = {
     'Vercel',
   ],
   links: [
-    { label: 'Live demo', href: 'https://www.tagtics.online' },
-    { label: 'Documentation', href: 'https://tagtics.online/docs' },
     { label: 'GitHub', href: 'https://github.com/tagtics/tagtics-frontend' },
   ],
   problem: {
@@ -44,7 +42,7 @@ export const tagticsCaseStudy: CaseStudy = {
       'PostgreSQL Row-Level Security so each tenant only sees its own data',
       'Supabase Auth for secure access',
       'Lightweight, non-blocking embeddable widget for client review builds',
-      'React frontend shipped to production on Vercel; Supabase-backed API work continues alongside the live UI',
+      'React frontend shipped as an open-source codebase; Supabase-backed API design documented alongside it',
     ],
   },
   architecture: {
@@ -95,7 +93,7 @@ export const tagticsCaseStudy: CaseStudy = {
   shipped: {
     title: 'What shipped',
     paragraphs: [
-      'The React frontend is live in production. Agencies can run the click → select → submit loop and manage feedback from the admin dashboard.',
+      'The React frontend and embed flow are built and open-sourced. Agencies can run the click → select → submit loop and manage feedback from the admin dashboard.',
     ],
     bullets: [
       'Interactive element selection',

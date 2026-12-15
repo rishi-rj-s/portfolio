@@ -11,11 +11,11 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
   imports: [RouterLink, ArchitectureDiagram],
   template: `
     @if (study(); as s) {
-      <main class="min-h-screen pt-28 md:pt-36 pb-20 px-6 md:px-28">
-        <div class="max-w-3xl mx-auto">
-          <a routerLink="/" fragment="projects"
+      <main class="min-h-screen pt-24 md:pt-32 pb-20 px-4 sm:px-6 md:px-16">
+        <div class="max-w-3xl mx-auto glass-panel p-6 sm:p-10">
+          <a routerLink="/" [state]="{ scrollTo: 'projects' }"
              class="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-10">
-            <span aria-hidden="true">←</span> Selected works
+            <span aria-hidden="true">←</span> Back to projects
           </a>
 
           <header class="mb-14 md:mb-16">
@@ -147,11 +147,11 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
           </div>
 
           <footer class="mt-20 pt-8 border-t border-[var(--color-border)] flex flex-wrap gap-4 justify-between items-center">
-            <a routerLink="/" fragment="projects"
+            <a routerLink="/" [state]="{ scrollTo: 'projects' }"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors">
-              ← Back to work
+              ← Back to projects
             </a>
-            <a routerLink="/" fragment="contact"
+            <a routerLink="/" [state]="{ scrollTo: 'contact' }"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-primary)] hover:underline underline-offset-4">
               Get in touch
             </a>
