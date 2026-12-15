@@ -190,6 +190,7 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   group.position.set(...chapter.stationPos);
 
   const deskRig = new THREE.Group();
+  deskRig.position.y = 0.16;
   deskRig.rotation.set(0.14, -0.34, 0);
   group.add(deskRig);
 
@@ -307,7 +308,7 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
       const t = state.time * motionScale;
       codePulse = Math.max(0, codePulse - state.dt * 1.4);
 
-      deskRig.position.y = Math.sin(t * 1.15) * 0.04;
+      deskRig.position.y = 0.16 + Math.sin(t * 1.15) * 0.04;
       deskRig.rotation.y = THREE.MathUtils.lerp(deskRig.rotation.y, -0.34 + state.pointerX * 0.26, 0.07);
       deskRig.rotation.x = THREE.MathUtils.lerp(deskRig.rotation.x, 0.14 - state.pointerY * 0.14, 0.07);
 
@@ -333,7 +334,8 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
   group.position.set(...chapter.stationPos);
 
   const room = new THREE.Group();
-  room.rotation.set(0.24, 0.34, 0);
+  room.position.y = 0.34;
+  room.rotation.set(0.26, 0.34, 0);
   group.add(room);
 
   // Compact tatami/timber platform base
@@ -556,6 +558,8 @@ function createJourneyPathStation(mats: SharedStageMaterials, pal: ThemePalette)
   group.position.set(...chapter.stationPos);
 
   const monument = new THREE.Group();
+  monument.position.y = 0.12;
+  monument.scale.setScalar(0.92);
   monument.rotation.x = 0.14;
   group.add(monument);
 
@@ -685,6 +689,7 @@ function createBentoBoxStation(mats: SharedStageMaterials, pal: ThemePalette): A
   group.position.set(...chapter.stationPos);
 
   const bentoRig = new THREE.Group();
+  bentoRig.position.y = -0.1;
   bentoRig.rotation.set(0.52, 0.38, -0.06);
   group.add(bentoRig);
 
@@ -887,6 +892,7 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
   group.position.set(...chapter.stationPos);
 
   const stageTurntable = new THREE.Group();
+  stageTurntable.position.y = 0.24;
   group.add(stageTurntable);
 
   const stageBase = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.2, 0.15, 64), mats.secondaryMetal);
@@ -1164,6 +1170,7 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
   group.position.set(...chapter.stationPos);
 
   const sceneRig = new THREE.Group();
+  sceneRig.position.y = 0.04;
   sceneRig.rotation.y = 0.28;
   group.add(sceneRig);
 

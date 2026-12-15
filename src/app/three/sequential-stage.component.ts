@@ -107,7 +107,9 @@ export class SequentialStageComponent implements OnDestroy {
   private lastViewportH = 0;
   private reducedMotion = false;
   private lastReportedChapter = -1;
+  private lastMeasuredScrollHeight = 0;
   private chapterAnchors: number[] = [];
+  private bodyResizeObserver: ResizeObserver | null = null;
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -232,6 +234,20 @@ export class SequentialStageComponent implements OnDestroy {
     this.measureChapterAnchors();
     this.syncScrollTargetFromDom(0);
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this.bodyResizeObserver = new ResizeObserver(() => {
+        this.measureChapterAnchors();
+        this.syncScrollTargetFromDom(this.targetScrollProgress);
+      });
+      this.bodyResizeObserver.observe(document.body);
+    }
+    void document.fonts?.ready?.then(() => {
+      if (!this.destroyed) {
+        this.measureChapterAnchors();
+        this.syncScrollTargetFromDom(this.targetScrollProgress);
+      }
+    });
+
     this.unsubScroll = this.scrollService.onScroll(({ progress, velocity }) => {
       this.syncScrollTargetFromDom(progress);
       this.scrollVelocity = velocity;
@@ -348,21 +364,32 @@ export class SequentialStageComponent implements OnDestroy {
 
   private measureChapterAnchors(): void {
     const anchors: number[] = [];
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+    const scrollH = document.documentElement.scrollHeight;
+    const maxScroll = Math.max(1, scrollH - document.documentElement.clientHeight);
     for (const ch of PORTFOLIO_CHAPTERS) {
       const el = document.getElementById(ch.id);
       if (el) {
         const rectTop = el.getBoundingClientRect().top + window.scrollY;
         const clampedTop = Math.max(0, Math.min(maxScroll, rectTop));
-        anchors.push(ch.id === 'hero' ? 0 : ch.id === 'contact' ? maxScroll : clampedTop);
+        anchors.push(ch.id === 'hero' ? 0 : clampedTop);
       }
     }
     if (anchors.length === PORTFOLIO_CHAPTERS.length) {
       this.chapterAnchors = anchors;
+      this.lastMeasuredScrollHeight = scrollH;
+    } else {
+      this.chapterAnchors = [];
     }
   }
 
   private syncScrollTargetFromDom(fallbackProgress: number): void {
+    const curScrollH = document.documentElement.scrollHeight;
+    if (
+      this.chapterAnchors.length !== PORTFOLIO_CHAPTERS.length ||
+      curScrollH !== this.lastMeasuredScrollHeight
+    ) {
+      this.measureChapterAnchors();
+    }
     if (this.chapterAnchors.length === PORTFOLIO_CHAPTERS.length) {
       this.targetScrollProgress = computeCalibratedStationProgress(window.scrollY, this.chapterAnchors);
     } else {
@@ -499,17 +526,18 @@ export class SequentialStageComponent implements OnDestroy {
       const delta = this.smoothScrollProgress - PORTFOLIO_CHAPTERS[i].stationT;
       const dist = Math.abs(delta);
       // Hard visibility boundary prevents upcoming/past shapes from ever casting silhouettes
-      const rawFocus = Math.max(0, 1 - dist / 0.13);
+      // Slight 0.02 plateau keeps the active sculpture rock-steady while reading its chapter
+      const rawFocus = Math.max(0, Math.min(1, 1 - Math.max(0, dist - 0.02) / 0.12));
       const focusWeight = rawFocus * rawFocus * (3 - 2 * rawFocus);
 
       station.group.visible = focusWeight > 0.01;
       if (!station.group.visible) continue;
 
       // Smooth scale & subtle elevation settle as each station enters/exits
-      const scale = 0.66 + 0.34 * focusWeight;
+      const scale = 0.68 + 0.32 * focusWeight;
       station.group.scale.setScalar(scale);
       station.group.position.y =
-        PORTFOLIO_CHAPTERS[i].stationPos[1] + (1 - focusWeight) * (delta > 0 ? 0.45 : -0.45);
+        PORTFOLIO_CHAPTERS[i].stationPos[1] + (1 - focusWeight) * (delta > 0 ? 0.28 : -0.28);
 
       station.update(interactionState, focusWeight);
     }
@@ -522,6 +550,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.destroyed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
+    this.bodyResizeObserver?.disconnect();
     this.unsubScroll?.();
 
     if (this.isBrowser) {
