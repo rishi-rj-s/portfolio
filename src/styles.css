@@ -104,6 +104,26 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.theme-instant,
+html.theme-instant body,
+html.theme-instant * {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
 body {
   margin: 0;
   background-color: transparent;

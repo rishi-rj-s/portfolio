@@ -77,6 +77,7 @@ export class SequentialStageComponent implements OnDestroy {
   private paused = false;
   private unsubScroll: (() => void) | null = null;
   private unsubRouter: { unsubscribe: () => void } | null = null;
+  private unsubThemePainter: (() => void) | null = null;
   private resizeTimer: ReturnType<typeof setTimeout> | null = null;
   private onHomeRoute = true;
 
@@ -367,6 +368,11 @@ export class SequentialStageComponent implements OnDestroy {
     document.addEventListener('visibilitychange', this.onVisBound);
 
     this.animate();
+    this.unsubThemePainter = this.theme.registerSyncPainter((themeOption) => {
+      if (!this.scene || !this.renderer || !this.camera || this.destroyed) return;
+      this.applyThemePalette(themeOption);
+      this.renderer.render(this.scene, this.camera);
+    });
     this.ngZone.run(() => this.visible.set(true));
   }
 
@@ -686,6 +692,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.bodyResizeObserver?.disconnect();
     this.unsubScroll?.();
     this.unsubRouter?.unsubscribe();
+    this.unsubThemePainter?.();
 
     if (this.isBrowser) {
       if (this.onPointerMoveBound) window.removeEventListener('pointermove', this.onPointerMoveBound);

@@ -16,6 +16,7 @@ export type { ThemeOption, ThemePalette };
 export class Theme {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly syncPainters = new Set<(theme: ThemeOption) => void>();
 
   readonly currentTheme = signal<ThemeOption>('obsidian');
   readonly isDark = computed(() => this.currentTheme() === 'obsidian');
@@ -37,6 +38,11 @@ export class Theme {
     });
   }
 
+  registerSyncPainter(painter: (theme: ThemeOption) => void): () => void {
+    this.syncPainters.add(painter);
+    return () => this.syncPainters.delete(painter);
+  }
+
   toggleTheme(event?: MouseEvent): void {
     const next: ThemeOption = this.currentTheme() === 'obsidian' ? 'daylight' : 'obsidian';
     this.setTheme(next, event);
@@ -50,7 +56,7 @@ export class Theme {
 
     const docWithTransition = this.isBrowser
       ? (document as Document & {
-          startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+          startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished?: Promise<void> };
         })
       : null;
 
@@ -59,16 +65,23 @@ export class Theme {
       return;
     }
 
-    const x = event.clientX;
-    const y = event.clientY;
+    const targetEl = event.currentTarget as HTMLElement | null;
+    const rect = targetEl?.getBoundingClientRect();
+    const x = event.clientX > 0 ? event.clientX : rect ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
+    const y = event.clientY > 0 ? event.clientY : rect ? rect.top + rect.height * 0.5 : 32;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
 
+    document.documentElement.classList.add('theme-instant');
+
     const transition = docWithTransition.startViewTransition(() => {
       this.currentTheme.set(theme);
       this.applyTheme();
+      for (const paint of this.syncPainters) {
+        paint(theme);
+      }
     });
 
     void transition.ready
@@ -79,8 +92,8 @@ export class Theme {
             { clipPath: `circle(${endRadius}px at ${x}px ${y}px)` },
           ],
           {
-            duration: 450,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 500,
+            easing: 'ease-in',
             pseudoElement: '::view-transition-new(root)',
           }
         );
@@ -88,6 +101,10 @@ export class Theme {
       .catch(() => {
         // Ignore aborted view transitions on rapid toggles
       });
+
+    void (transition.finished ?? transition.ready).finally(() => {
+      document.documentElement.classList.remove('theme-instant');
+    });
   }
 
   private applyTheme(): void {
