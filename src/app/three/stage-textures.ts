@@ -504,25 +504,75 @@ export function createDispatchEnvelopeTexture(): THREE.CanvasTexture {
     ctx.arc(386, 84, 22, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Subtle return corner tag
+    // Recipient eyebrow
     ctx.textAlign = 'left';
     ctx.fillStyle = '#71717a';
     ctx.font = '600 12px ui-monospace, monospace';
-    ctx.fillText('FROM: HIRING / COLLAB', 44, 58);
+    ctx.fillText('DIRECT DISPATCH · TO:', 44, 62);
 
-    // Bold recipient header
-    ctx.fillStyle = '#09090b';
-    ctx.font = '800 26px system-ui, sans-serif';
-    ctx.fillText('TO: RISHIRAJ SAJEEV', 44, 148);
+    // Matching cursive fountain-pen "Rishiraj" signature across the center of the envelope
+    ctx.save();
+    ctx.translate(38, 72);
+    ctx.scale(1.15, 1.15);
+    ctx.strokeStyle = '#09090b';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    // Crisp handwritten-style ruled address lines
-    ctx.fillStyle = '#52525b';
-    ctx.font = '600 14px ui-monospace, monospace';
-    ctx.fillText('FULL-STACK · ANGULAR & NESTJS', 44, 180);
+    ctx.beginPath();
+    ctx.moveTo(14, 44);
+    ctx.bezierCurveTo(17, 30, 22, 14, 27, 8);
+    ctx.bezierCurveTo(39, 5, 48, 11, 45, 19);
+    ctx.bezierCurveTo(42, 26, 28, 27, 21, 26);
+    ctx.bezierCurveTo(30, 28, 38, 35, 45, 41);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(48, 39);
+    ctx.bezierCurveTo(52, 34, 55, 27, 57, 25);
+    ctx.bezierCurveTo(57, 31, 58, 37, 63, 38);
+    ctx.bezierCurveTo(67, 37, 74, 30, 74, 26);
+    ctx.bezierCurveTo(72, 24, 68, 27, 72, 32);
+    ctx.bezierCurveTo(76, 36, 70, 40, 66, 38);
+    ctx.bezierCurveTo(72, 39, 78, 36, 82, 32);
+    ctx.bezierCurveTo(86, 24, 91, 12, 94, 8);
+    ctx.bezierCurveTo(91, 18, 87, 30, 86, 39);
+    ctx.bezierCurveTo(89, 31, 95, 25, 100, 28);
+    ctx.bezierCurveTo(102, 31, 100, 37, 105, 38);
+    ctx.bezierCurveTo(109, 35, 112, 27, 114, 25);
+    ctx.bezierCurveTo(114, 31, 115, 37, 121, 38);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(121, 38);
+    ctx.bezierCurveTo(125, 32, 128, 25, 131, 25);
+    ctx.bezierCurveTo(134, 25, 135, 28, 137, 36);
+    ctx.bezierCurveTo(141, 28, 149, 24, 152, 27);
+    ctx.bezierCurveTo(149, 34, 141, 39, 140, 33);
+    ctx.bezierCurveTo(141, 26, 149, 24, 153, 27);
+    ctx.bezierCurveTo(153, 32, 154, 37, 159, 37);
+    ctx.bezierCurveTo(164, 32, 168, 25, 171, 25);
+    ctx.bezierCurveTo(171, 35, 168, 48, 158, 53);
+    ctx.bezierCurveTo(151, 56, 144, 52, 152, 47);
+    ctx.bezierCurveTo(166, 41, 192, 38, 220, 36);
+    ctx.stroke();
+
+    ctx.fillStyle = '#c9a643';
+    for (const [dx, dy, r] of [[58.5, 17, 2.1], [115.5, 17, 2.1], [172.5, 16.5, 2.2]] as const) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Subtitle & crisp ruled lines
+    ctx.fillStyle = '#3f3f46';
+    ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillText('SAJEEV · FULL-STACK ENGINEER', 44, 176);
 
     ctx.strokeStyle = 'rgba(24, 24, 27, 0.18)';
     ctx.lineWidth = 1.5;
-    for (const ly of [194, 222]) {
+    for (const ly of [194, 220]) {
       ctx.beginPath();
       ctx.moveTo(44, ly);
       ctx.lineTo(356, ly);
