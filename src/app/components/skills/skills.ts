@@ -11,7 +11,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols completely open for Station 3: 5-Layer Stack Architecture -->
+        <!-- Left 6 cols completely open for Station 3: Interactive Shokado Bento Box -->
         <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
 
         <!-- Right 6 cols flush right with clean architectural underlined domain tabs -->
@@ -24,7 +24,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
               Shipped Stack
             </h2>
             <p class="text-sm sm:text-base text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
-              Every tool below is tied directly to production architecture, multi-tenant data isolation, or live client handoffs.
+              Five production domains packed into an interactive Shokado bento — select any layer to inspect the tools shipped.
             </p>
           </div>
 

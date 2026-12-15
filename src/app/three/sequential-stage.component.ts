@@ -36,6 +36,7 @@ import {
   syncSharedMaterialsPalette,
   type AnimatronicStation,
 } from './animatronic-stations';
+import { getVisitAtmosphere } from '../utils/inaka-easter-egg';
 
 @Component({
   selector: 'app-sequential-stage',
@@ -267,6 +268,10 @@ export class SequentialStageComponent implements OnDestroy {
       if (!hit) return;
 
       hit.station.triggerAction?.(hit.object);
+      if (hit.station.index === 5) {
+        const visit = getVisitAtmosphere();
+        this.ngZone.run(() => this.bridge.revealSecretWhisper(`${visit.code} — ${visit.note}`));
+      }
 
       // Map 3D totem/pod clicks back to UI state
       let cur: THREE.Object3D | null = hit.object;
@@ -532,7 +537,11 @@ export class SequentialStageComponent implements OnDestroy {
       if (mesh.geometry) mesh.geometry.dispose();
       if (mesh.material) {
         const arr = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        for (const m of arr) m.dispose();
+        for (const m of arr) {
+          const withMap = m as THREE.MeshBasicMaterial;
+          if (withMap.map) withMap.map.dispose();
+          m.dispose();
+        }
       }
     });
 

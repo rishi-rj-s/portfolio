@@ -9,19 +9,23 @@ import {
 } from '../../src/app/three/animatronic-stations';
 import {
   createGlowSpriteTexture,
+  createLaptopCodeScreenTexture,
   createMachinedSurfaceTexture,
   createRunwayGridTexture,
   createSkyDome,
 } from '../../src/app/three/stage-textures';
+import { getVisitAtmosphere } from '../../src/app/utils/inaka-easter-egg';
 
 describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
   it('builds procedural textures and sky dome cleanly without 2D canvas dependency crashes', () => {
     const glow = createGlowSpriteTexture();
+    const laptopScreen = createLaptopCodeScreenTexture();
     const machined = createMachinedSurfaceTexture(true);
     const grid = createRunwayGridTexture(false);
     const sky = createSkyDome(THEME_PALETTES.obsidian);
 
     expect(glow).toBeInstanceOf(THREE.CanvasTexture);
+    expect(laptopScreen).toBeInstanceOf(THREE.CanvasTexture);
     expect(machined).toBeInstanceOf(THREE.CanvasTexture);
     expect(grid).toBeInstanceOf(THREE.CanvasTexture);
     expect(sky.mesh.geometry.attributes['color']).toBeDefined();
@@ -32,6 +36,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     expect(colAttr.count).toBeGreaterThan(0);
 
     glow.dispose();
+    laptopScreen.dispose();
     machined.dispose();
     grid.dispose();
     sky.mesh.geometry.dispose();
@@ -54,7 +59,13 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
       expect(station.group.position.z).toBe(PORTFOLIO_CHAPTERS[idx].stationPos[2]);
       expect(station.interactiveRoots.length).toBeGreaterThan(0);
     });
+    expect(stations[1].interactiveRoots).toHaveLength(4);
+    expect(stations[3].interactiveRoots).toHaveLength(6);
     expect(stations[4].interactiveRoots).toHaveLength(5);
+
+    const visit = getVisitAtmosphere();
+    expect(visit.code.length).toBeGreaterThan(3);
+    expect(visit.note.length).toBeGreaterThan(10);
 
     // Simulate interactive frame updates across all stations
     const baseState = {

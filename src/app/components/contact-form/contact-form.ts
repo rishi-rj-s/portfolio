@@ -17,7 +17,7 @@ import { profile } from '../../data/profile';
       class="chapter-section relative w-full pt-20 pb-8 lg:pt-24 lg:pb-8 px-5 sm:px-8 md:px-12 xl:px-16 flex items-center"
     >
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left 6 cols completely open for Station 5: Aerospace Signal Array -->
+        <!-- Left 6 cols completely open for Station 5: Rural Train Crossing Signal -->
         <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
 
         <!-- Right 6 cols flush right: Editorial Architectural Form -->

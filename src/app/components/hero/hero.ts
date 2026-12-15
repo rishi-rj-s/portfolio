@@ -10,7 +10,7 @@ import { ScrollService } from '../../services/scroll';
       id="hero"
       class="chapter-hero chapter-section relative w-full flex flex-col justify-between px-5 sm:px-8 md:px-12 xl:px-16 pt-24 md:pt-28 pb-6"
     >
-      <!-- Full-bleed asymmetric grid: Editorial Left (5 cols) | Pure 3D Chronometer Right (7 cols) -->
+      <!-- Full-bleed asymmetric grid: Editorial Left (5 cols) | Pitch-Black Coding Desk Right (7 cols) -->
       <div class="my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-5 space-y-6">
           <div class="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
