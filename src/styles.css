@@ -54,10 +54,10 @@
 :root[data-theme='obsidian'] {
   color-scheme: dark;
   --color-background: #09090b;
-  --color-card: rgba(17, 18, 24, 0.72);
-  --color-card-solid: #13151c;
-  --color-card-hover: rgba(29, 32, 42, 0.88);
-  --color-border: rgba(255, 255, 255, 0.11);
+  --color-card: rgba(12, 12, 15, 0.78);
+  --color-card-solid: #0d0d10;
+  --color-card-hover: rgba(24, 24, 29, 0.9);
+  --color-border: rgba(255, 255, 255, 0.1);
   --color-border-strong: rgba(229, 193, 88, 0.45);
   --color-text: #fafafa;
   --color-text-secondary: #e4e4e7;
@@ -69,6 +69,7 @@
   --color-cta-ink: #09090b;
   --color-radius-card: 1.25rem;
   --shadow-card: 0 24px 64px -20px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-nav: 0 12px 32px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --navbar-height: 70px;
   --font-display: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
   --font-sans: 'Clash Display', 'Clash Display Fallback', system-ui, sans-serif;
@@ -93,6 +94,7 @@
   --color-cta-ink: #faf6ee;
   --color-radius-card: 1.5rem;
   --shadow-card: 0 22px 50px -16px rgba(105, 82, 54, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --shadow-nav: 0 10px 28px -10px rgba(85, 68, 46, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --navbar-height: 70px;
 }
 

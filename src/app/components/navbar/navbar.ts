@@ -17,47 +17,61 @@ import { RESUME_DOCS } from '../../data/profile';
       <div class="relative mx-auto max-w-[1440px] pointer-events-auto">
         <nav
           aria-label="Primary navigation"
-          class="relative px-3.5 sm:px-5 h-14 md:h-[60px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/80 backdrop-blur-2xl shadow-[0_12px_36px_-10px_rgba(0,0,0,0.42)] flex items-center justify-between gap-3 transition-colors"
+          style="box-shadow: var(--shadow-nav);"
+          class="relative px-3.5 sm:px-5 h-14 md:h-[60px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)]/82 backdrop-blur-2xl flex items-center justify-between gap-3 transition-colors"
         >
-          <!-- Brand Mark: Custom Handwritten Signature SVG -->
+          <!-- Brand Mark: Delicate Calligraphy Signature (subdued on Hero to avoid competing with H1) -->
           <a
             href="/"
             (click)="handleLogoClick($event)"
             aria-label="Rishiraj Sajeev — Home"
-            class="group relative flex items-center gap-2.5 pl-1 pr-2 py-1 text-[var(--color-text)] hover:text-[var(--color-primary)] transition-colors shrink-0"
+            [class.opacity-60]="bridge.activeChapterIndex() === 0"
+            class="group relative flex items-center pl-1 pr-2 py-1 text-[var(--color-text)] hover:opacity-100 hover:text-[var(--color-primary)] transition-all duration-300 shrink-0"
           >
             <svg
-              viewBox="0 0 184 52"
-              class="h-8 sm:h-9 w-auto overflow-visible"
+              viewBox="0 0 232 60"
+              class="h-7 sm:h-8 w-auto overflow-visible"
               fill="none"
               aria-hidden="true"
             >
-              <!-- Flowing cursive "Rishiraj" calligraphy signature -->
+              <!-- Flowing fountain-pen "Rishiraj" signature strokes -->
               <path
-                d="M 15 39 C 17 28 21 15 24 9 C 34 6 43 10 41 18 C 39 24 27 25 22 25 C 29 27 36 33 42 37 C 46 34 49 26 51 24 C 51 29 51 35 55 36 C 59 35 65 27 63 23 C 60 22 62 32 66 36 C 70 30 76 14 78 9 C 75 18 72 30 72 37 C 75 29 80 25 84 28 C 86 31 84 36 89 36 C 92 33 94 26 96 24 C 96 29 96 35 100 36 C 103 31 105 24 107 24 C 109 24 111 26 112 35 C 116 25 123 23 123 28 C 122 33 115 37 115 32 C 115 26 122 24 124 27 C 124 31 124 35 128 36 C 132 31 136 24 138 24 C 138 33 136 44 128 48 C 122 50 116 47 122 43 C 132 39 152 36 172 34"
+                d="M 14 44 C 17 30 22 14 27 8 C 39 5 48 11 45 19 C 42 26 28 27 21 26 C 30 28 38 35 45 41"
                 stroke="currentColor"
-                stroke-width="2.45"
+                stroke-width="2.1"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="transition-all duration-300 group-hover:drop-shadow-[0_0_8px_var(--color-primary)]"
+              />
+              <path
+                d="M 48 39 C 52 34 55 27 57 25 C 57 31 58 37 63 38 C 67 37 74 30 74 26 C 72 24 68 27 72 32 C 76 36 70 40 66 38 C 72 39 78 36 82 32 C 86 24 91 12 94 8 C 91 18 87 30 86 39 C 89 31 95 25 100 28 C 102 31 100 37 105 38 C 109 35 112 27 114 25 C 114 31 115 37 121 38"
+                stroke="currentColor"
+                stroke-width="1.95"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 121 38 C 125 32 128 25 131 25 C 134 25 135 28 137 36 C 141 28 149 24 152 27 C 149 34 141 39 140 33 C 141 26 149 24 153 27 C 153 32 154 37 159 37 C 164 32 168 25 171 25 C 171 35 168 48 158 53 C 151 56 144 52 152 47 C 166 41 192 38 220 36"
+                stroke="currentColor"
+                stroke-width="1.95"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
               <!-- Signature ink dots & final studio flick in accent color -->
-              <circle cx="52.5" cy="16.5" r="1.85" fill="var(--color-primary)" />
-              <circle cx="97.5" cy="16.5" r="1.85" fill="var(--color-primary)" />
-              <circle cx="140.5" cy="15.5" r="1.95" fill="var(--color-primary)" />
-              <circle cx="176" cy="33.5" r="2.1" fill="var(--color-primary)" />
+              <circle cx="58.5" cy="17" r="1.75" fill="var(--color-primary)" />
+              <circle cx="115.5" cy="17" r="1.75" fill="var(--color-primary)" />
+              <circle cx="172.5" cy="16.5" r="1.85" fill="var(--color-primary)" />
             </svg>
           </a>
 
           <!-- Center Floating Segmented Chapter Track (Desktop) -->
-          <div class="hidden md:flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-background)]/55 p-1 gap-0.5">
+          <div class="hidden md:flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-background)]/75 p-1 gap-0.5">
             @for (item of navLinks; track item.id) {
               @let isActive = bridge.activeChapterIndex() === item.chapterIdx;
               <a
                 [href]="item.href"
                 (click)="handleNavClick($event, item.href)"
                 [style.color]="isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)'"
-                [style.backgroundColor]="isActive ? 'var(--color-card-solid)' : 'transparent'"
+                [style.backgroundColor]="isActive ? 'var(--color-card-hover)' : 'transparent'"
                 [style.borderColor]="isActive ? 'var(--color-primary)' : 'transparent'"
                 class="relative px-3 lg:px-3.5 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-[0.14em] hover:text-[var(--color-text)] transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap"
               >
@@ -75,7 +89,7 @@ import { RESUME_DOCS } from '../../data/profile';
               (click)="toggleResumeMenu()"
               [attr.aria-expanded]="resumeOpen()"
               aria-label="Resume options"
-              class="px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-background)]/45 hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+              class="px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-transparent hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
             >
               CV ↓
             </button>
@@ -85,7 +99,7 @@ import { RESUME_DOCS } from '../../data/profile';
               type="button"
               (click)="theme.toggleTheme($event)"
               [attr.aria-label]="theme.isDark() ? 'Switch to Daylight light theme' : 'Switch to Obsidian dark theme'"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-background)]/45 hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-transparent hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-mono font-semibold tracking-wider uppercase transition-colors cursor-pointer"
             >
               @if (theme.isDark()) {
                 <svg class="w-3.5 h-3.5 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
