@@ -135,7 +135,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
         </div>
 
         <!-- Right 6 cols completely open for Station 4: 5 Architectural Showcase Dioramas -->
-        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
+        <div data-stage-slot="projects" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
       </div>
     </section>
   `,

@@ -72,8 +72,8 @@ import { profile } from '../../data/profile';
             </div>
           </div>
 
-          <!-- Center Avenue completely open for Station 2: Ascending Career Chronometer -->
-          <div class="hidden lg:block lg:col-span-4 pointer-events-none"></div>
+          <!-- Center Avenue completely open for Station 2: Milestone Signpost -->
+          <div data-stage-slot="experience" class="hidden lg:block lg:col-span-4 self-stretch pointer-events-none"></div>
 
           <!-- Right Wing: Education & Credentials -->
           <div class="lg:col-span-4 border-t border-[var(--color-border)] pt-4 space-y-4 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 lg:pt-4 rounded-md lg:rounded-none">

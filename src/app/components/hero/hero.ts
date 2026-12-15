@@ -55,7 +55,7 @@ import { ScrollService } from '../../services/scroll';
         </div>
 
         <!-- Open 3D Stage Zone (right 7 columns completely unobstructed) -->
-        <div class="hidden lg:block lg:col-span-7 pointer-events-none"></div>
+        <div data-stage-slot="hero" class="hidden lg:block lg:col-span-7 self-stretch pointer-events-none"></div>
       </div>
 
       <!-- Edge-to-Edge Architectural Bottom Bar -->

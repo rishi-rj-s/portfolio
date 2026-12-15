@@ -12,7 +12,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
     >
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left 6 cols completely open for Station 3: Interactive Shokado Bento Box -->
-        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
+        <div data-stage-slot="skills" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
 
         <!-- Right 6 cols flush right with clean architectural underlined domain tabs -->
         <div class="lg:col-span-6 space-y-5">

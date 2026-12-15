@@ -12,7 +12,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
     >
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left 6 cols left completely open for Station 1: Bed, Fan, Coffee & Snack -->
-        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
+        <div data-stage-slot="why-me" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
 
         <!-- Right 6 cols flush right with clean Swiss hairline rows -->
         <div class="lg:col-span-6 space-y-5 xl:space-y-6">

@@ -18,7 +18,7 @@ import { profile } from '../../data/profile';
     >
       <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left 6 cols completely open for Station 5: Rural Train Crossing Signal -->
-        <div class="hidden lg:block lg:col-span-6 pointer-events-none"></div>
+        <div data-stage-slot="contact" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
 
         <!-- Right 6 cols flush right: Editorial Architectural Form -->
         <div class="lg:col-span-6 bg-[var(--color-background)]/55 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-5 lg:p-0 rounded-md lg:rounded-none">

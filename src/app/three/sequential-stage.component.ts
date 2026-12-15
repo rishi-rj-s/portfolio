@@ -109,7 +109,17 @@ export class SequentialStageComponent implements OnDestroy {
   private lastReportedChapter = -1;
   private lastMeasuredScrollHeight = 0;
   private chapterAnchors: number[] = [];
+  private stationSlotTargets: ({ x: number; y: number; scale: number } | null)[] = [];
   private bodyResizeObserver: ResizeObserver | null = null;
+
+  private readonly stationBounds: readonly { w: number; h: number; centerY: number }[] = [
+    { w: 3.2, h: 1.85, centerY: 0.09 }, // 0: hero laptop desk
+    { w: 2.35, h: 1.95, centerY: 0.21 }, // 1: why-me room setup
+    { w: 1.85, h: 2.6, centerY: 0.13 }, // 2: experience milestone signpost
+    { w: 2.35, h: 1.65, centerY: 0.18 }, // 3: skills bento box
+    { w: 4.35, h: 1.95, centerY: 0.02 }, // 4: projects turntable
+    { w: 2.35, h: 2.7, centerY: 0.06 }, // 5: contact train signal
+  ];
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -364,21 +374,78 @@ export class SequentialStageComponent implements OnDestroy {
 
   private measureChapterAnchors(): void {
     const anchors: number[] = [];
+    const slotTargets: ({ x: number; y: number; scale: number } | null)[] = [];
     const scrollH = document.documentElement.scrollHeight;
     const maxScroll = Math.max(1, scrollH - document.documentElement.clientHeight);
-    for (const ch of PORTFOLIO_CHAPTERS) {
+
+    const shell = this.renderer?.domElement.parentElement;
+    const vpW = shell?.clientWidth || window.innerWidth || 1280;
+    const vpH = shell?.clientHeight || window.innerHeight || 800;
+    const isDesktop = vpW >= 1024 && Boolean(this.camera);
+
+    const tmpCam = isDesktop && this.camera
+      ? new THREE.PerspectiveCamera(this.camera.fov, vpW / vpH, this.camera.near, this.camera.far)
+      : null;
+    const tmpPos = new THREE.Vector3();
+    const tmpLook = new THREE.Vector3();
+    const tmpRay = new THREE.Vector3();
+
+    for (let i = 0; i < PORTFOLIO_CHAPTERS.length; i++) {
+      const ch = PORTFOLIO_CHAPTERS[i];
       const el = document.getElementById(ch.id);
       if (el) {
-        const rectTop = el.getBoundingClientRect().top + window.scrollY;
+        const sectionRect = el.getBoundingClientRect();
+        const rectTop = sectionRect.top + window.scrollY;
         const clampedTop = Math.max(0, Math.min(maxScroll, rectTop));
         anchors.push(ch.id === 'hero' ? 0 : clampedTop);
+
+        const slotEl = el.querySelector<HTMLElement>('[data-stage-slot]');
+        const slotRect = slotEl?.getBoundingClientRect();
+        if (isDesktop && tmpCam && slotRect && slotRect.width > 40 && slotRect.height > 40) {
+          const slotLocalTop = slotRect.top - sectionRect.top;
+          const slotCenterX = slotRect.left + slotRect.width * 0.5;
+          const slotCenterY = slotLocalTop + slotRect.height * 0.5;
+          const ndcX = (slotCenterX / vpW) * 2 - 1;
+          const ndcY = 1 - (slotCenterY / vpH) * 2;
+
+          const pose = computeSequentialCameraPose(ch.stationT, false, tmpPos, tmpLook);
+          tmpCam.position.copy(pose.position);
+          tmpCam.lookAt(pose.lookAt);
+          tmpCam.updateMatrixWorld();
+
+          tmpRay.set(ndcX, ndcY, 0.5).unproject(tmpCam).sub(pose.position).normalize();
+          const tPlane = (ch.stationPos[2] - pose.position.z) / tmpRay.z;
+          const worldX = pose.position.x + tmpRay.x * tPlane;
+          const worldY = pose.position.y + tmpRay.y * tPlane;
+
+          const distZ = Math.abs(pose.position.z - ch.stationPos[2]);
+          const visH = 2 * distZ * Math.tan(THREE.MathUtils.degToRad(tmpCam.fov) * 0.5);
+          const visW = visH * tmpCam.aspect;
+          const slotWorldW = visW * (slotRect.width / vpW);
+          const slotWorldH = visH * (slotRect.height / vpH);
+
+          const bounds = this.stationBounds[i];
+          const fillW = (slotWorldW * 0.78) / bounds.w;
+          const fillH = (slotWorldH * 0.84) / bounds.h;
+          const scale = THREE.MathUtils.clamp(Math.min(fillW, fillH), 0.9, 1.48);
+
+          slotTargets.push({
+            x: worldX,
+            y: worldY - bounds.centerY * scale,
+            scale,
+          });
+        } else {
+          slotTargets.push(null);
+        }
       }
     }
     if (anchors.length === PORTFOLIO_CHAPTERS.length) {
       this.chapterAnchors = anchors;
+      this.stationSlotTargets = slotTargets;
       this.lastMeasuredScrollHeight = scrollH;
     } else {
       this.chapterAnchors = [];
+      this.stationSlotTargets = [];
     }
   }
 
@@ -534,10 +601,15 @@ export class SequentialStageComponent implements OnDestroy {
       if (!station.group.visible) continue;
 
       // Smooth scale & subtle elevation settle as each station enters/exits
-      const scale = 0.68 + 0.32 * focusWeight;
+      const slotTarget = this.stationSlotTargets[i];
+      const baseX = slotTarget ? slotTarget.x : PORTFOLIO_CHAPTERS[i].stationPos[0];
+      const baseY = slotTarget ? slotTarget.y : PORTFOLIO_CHAPTERS[i].stationPos[1];
+      const baseScale = slotTarget ? slotTarget.scale : 1.0;
+
+      const scale = baseScale * (0.68 + 0.32 * focusWeight);
       station.group.scale.setScalar(scale);
-      station.group.position.y =
-        PORTFOLIO_CHAPTERS[i].stationPos[1] + (1 - focusWeight) * (delta > 0 ? 0.28 : -0.28);
+      station.group.position.x = baseX;
+      station.group.position.y = baseY + (1 - focusWeight) * (delta > 0 ? 0.28 : -0.28);
 
       station.update(interactionState, focusWeight);
     }
