@@ -18,10 +18,10 @@ import { StageBridgeService } from '../../services/stage-bridge';
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="space-y-1.5">
               <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
-                04 · Selected Works
+                04 · Projects
               </span>
               <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
-                Production <span class="font-serif italic font-normal">Systems</span>
+                Featured <span class="font-serif italic font-normal">Projects</span>
               </h2>
             </div>
 
@@ -78,7 +78,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
             <article class="space-y-4 pt-1">
               <div class="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em]">
                 <span class="text-[var(--color-primary)] font-semibold">{{ proj.type }} · {{ proj.year }}</span>
-                <span class="text-[var(--color-text-muted)]">3D Totem 0{{ activeIndex() + 1 }} active</span>
+                <span class="text-[var(--color-text-muted)]">Project 0{{ activeIndex() + 1 }} active</span>
               </div>
 
               <div class="space-y-2">

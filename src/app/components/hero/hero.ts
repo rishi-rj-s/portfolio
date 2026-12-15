@@ -42,7 +42,7 @@ import { ScrollService } from '../../services/scroll';
               style="background-color: var(--color-cta); color: var(--color-cta-ink);"
               class="px-7 py-3.5 rounded-md text-xs font-bold tracking-[0.18em] uppercase hover:opacity-90 transition-opacity"
             >
-              Explore Works →
+              View Projects →
             </a>
             <a
               href="#why-me"
@@ -68,7 +68,7 @@ import { ScrollService } from '../../services/scroll';
         </div>
         <span class="hidden sm:inline-flex items-center gap-2.5">
           <span class="w-6 h-[1px] bg-[var(--color-border)]"></span>
-          00 · Arrival — Scroll
+          00 · Overview — Scroll
         </span>
       </div>
     </section>

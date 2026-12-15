@@ -12,10 +12,10 @@ import { profile } from '../../data/profile';
       <div class="w-full space-y-6 xl:space-y-8">
         <div class="max-w-2xl space-y-2">
           <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
-            02 · Career &amp; Credentials
+            02 · Background
           </span>
           <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
-            Journey &amp; Foundations
+            Experience &amp; Education
           </h2>
           <p class="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed">
             {{ profile.currentTitle }}. Production delivery across Angular, NestJS, React, and Next.js.

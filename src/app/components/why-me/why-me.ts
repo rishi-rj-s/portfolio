@@ -18,7 +18,7 @@ import { StageBridgeService } from '../../services/stage-bridge';
         <div class="lg:col-span-6 space-y-5 xl:space-y-6">
           <div class="space-y-2">
             <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
-              01 · Engineering Ethos
+              01 · How I Work
             </span>
             <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
               {{ copy.headline }}

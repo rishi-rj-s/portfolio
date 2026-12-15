@@ -15,7 +15,7 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
         <div class="max-w-3xl mx-auto glass-panel p-6 sm:p-10">
           <a routerLink="/" fragment="projects"
              class="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-10">
-            <span aria-hidden="true">←</span> Selected works
+            <span aria-hidden="true">←</span> Back to projects
           </a>
 
           <header class="mb-14 md:mb-16">
@@ -149,7 +149,7 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
           <footer class="mt-20 pt-8 border-t border-[var(--color-border)] flex flex-wrap gap-4 justify-between items-center">
             <a routerLink="/" fragment="projects"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors">
-              ← Back to work
+              ← Back to projects
             </a>
             <a routerLink="/" fragment="contact"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-primary)] hover:underline underline-offset-4">

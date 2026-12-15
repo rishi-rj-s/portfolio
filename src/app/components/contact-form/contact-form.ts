@@ -26,10 +26,10 @@ import { profile } from '../../data/profile';
             <div class="space-y-4">
               <div class="space-y-2">
                 <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
-                  05 · Direct Channel
+                  05 · Contact
                 </span>
                 <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
-                  LET'S TALK
+                  GET IN TOUCH
                 </h2>
                 <p class="text-sm sm:text-base text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
                   {{ profile.currentTitle }} — {{ profile.availability }} {{ profile.replySla }}
@@ -123,7 +123,7 @@ import { profile } from '../../data/profile';
                     style="background-color: var(--color-cta); color: var(--color-cta-ink);"
                     class="px-7 py-3.5 rounded-md text-xs font-bold tracking-[0.18em] uppercase hover:opacity-90 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    {{ isSubmitting() ? 'Transmitting...' : 'Send Transmission →' }}
+                    {{ isSubmitting() ? 'Sending...' : 'Send Message →' }}
                   </button>
                   @if (errorMessage()) {
                     <p class="text-rose-400 text-xs font-mono">{{ errorMessage() }}</p>
@@ -139,9 +139,9 @@ import { profile } from '../../data/profile';
               >
                 ✓
               </div>
-              <h3 class="text-3xl font-bold text-[var(--color-text)]">TRANSMISSION RECEIVED</h3>
+              <h3 class="text-3xl font-bold text-[var(--color-text)]">MESSAGE RECEIVED</h3>
               <p class="text-base text-[var(--color-text-muted)]">
-                Signal array pulsed — I'll get back to you within 48 hours.
+                Thanks for reaching out — I'll get back to you within 48 hours.
               </p>
               <button
                 type="button"

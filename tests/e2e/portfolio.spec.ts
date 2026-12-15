@@ -124,13 +124,13 @@ test.describe('Sequential 3D Portfolio E2E', () => {
 
     await scrollToSection(page, '#experience');
     await assertFitsDesktopViewport(page, '#experience', isDesktop);
-    await expect(page.getByRole('heading', { name: /Journey & Foundations/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Experience & Education/i })).toBeVisible();
     await expect(page.getByText('Japanese Language Certificate')).toBeVisible();
     await maybeShot(page, testInfo.project.name, '04-experience');
 
     await scrollToSection(page, '#skills');
     await assertFitsDesktopViewport(page, '#skills', isDesktop);
-    await expect(page.getByRole('heading', { name: /Shipped Stack/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Technical Skills/i })).toBeVisible();
     await page.getByRole('tab', { name: /Database & Security/i }).click();
     await expect(page.getByText('RLS multi-tenant isolation designed for Tagtics.')).toBeVisible();
     await page.getByRole('tab', { name: /Frontend Engineering/i }).click();
@@ -139,15 +139,15 @@ test.describe('Sequential 3D Portfolio E2E', () => {
 
     await scrollToSection(page, '#projects');
     await assertFitsDesktopViewport(page, '#projects', isDesktop);
-    await expect(page.getByRole('heading', { name: /Production\s+Systems/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Featured\s+Projects/i })).toBeVisible();
     await page.getByRole('tab', { name: /KanjiQuest N4 & N5/i }).click();
-    await expect(page.getByText(/3D Totem 05 active/i)).toBeVisible();
+    await expect(page.getByText(/Project 05 active/i)).toBeVisible();
     await expect(page.locator('a[href="https://github.com/rishi-rj-s/learnJapanese3d"]')).toBeVisible();
     await page.waitForTimeout(550);
     await maybeShot(page, testInfo.project.name, '07b-projects-kanjiquest');
 
     await page.getByRole('tab', { name: /Tagtics/i }).click();
-    await expect(page.getByText(/3D Totem 02 active/i)).toBeVisible();
+    await expect(page.getByText(/Project 02 active/i)).toBeVisible();
     await page.waitForTimeout(550);
     await maybeShot(page, testInfo.project.name, '06-projects-obsidian');
 
@@ -164,13 +164,13 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     // 5. Chapter 05: Contact Form (Localhost submission + Signal Beacon pulse)
     await scrollToSection(page, '#contact');
     await assertFitsDesktopViewport(page, '#contact', isDesktop);
-    await expect(page.getByRole('heading', { name: /LET'S TALK/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /GET IN TOUCH/i })).toBeVisible();
     await page.locator('#contact-name').fill('Akira Test');
     await page.locator('#contact-email').fill('akira@example.com');
     await page.locator('#contact-message').fill('Testing the sequential 3D signal transmitter.');
     await maybeShot(page, testInfo.project.name, '08-contact');
     await page.locator('#submit-button').click();
-    await expect(page.getByText('TRANSMISSION RECEIVED')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('MESSAGE RECEIVED')).toBeVisible({ timeout: 10_000 });
 
     // 6. Mobile dynamic browser toolbar height change simulation
     if (testInfo.project.name === 'mobile') {
@@ -193,7 +193,7 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await expect(page.getByRole('heading', { name: 'Tagtics' })).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' as ScrollBehavior }));
     await maybeShot(page, testInfo.project.name, '09-case-study-scrolled');
-    await page.getByRole('link', { name: /Selected works/i }).click();
+    await page.getByRole('link', { name: /Back to projects/i }).first().click();
     await expect(page).toHaveURL(/\/#projects/);
 
     // 8. Navigate to Case Study, scroll to footer, and click "Get in touch" -> must reach #contact
@@ -204,7 +204,7 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await getInTouch.click();
     await expect(page).toHaveURL(/\/#contact/);
     await page.waitForTimeout(900);
-    await expect(page.getByRole('heading', { name: /LET'S TALK/i })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: /GET IN TOUCH/i })).toBeInViewport();
 
     expect(errors).toEqual([]);
   });

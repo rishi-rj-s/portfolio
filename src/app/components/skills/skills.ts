@@ -18,10 +18,10 @@ import { StageBridgeService } from '../../services/stage-bridge';
         <div class="lg:col-span-6 space-y-5">
           <div class="space-y-2">
             <span class="text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-primary)] font-semibold">
-              03 · Technical Arsenal
+              03 · Skills
             </span>
             <h2 class="font-display text-3xl sm:text-4xl xl:text-5xl font-bold tracking-tight text-[var(--color-text)] leading-[0.95]">
-              Shipped Stack
+              Technical Skills
             </h2>
             <p class="text-sm sm:text-base text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
               Five production domains packed into an interactive Shokado bento — select any layer to inspect the tools shipped.

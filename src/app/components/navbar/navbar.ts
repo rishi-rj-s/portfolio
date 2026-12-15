@@ -206,11 +206,11 @@ export class Navbar {
   readonly resumes = RESUME_DOCS;
 
   readonly navLinks = [
-    { id: 'why-me', code: '01', label: 'Ethos', href: '#why-me', chapterIdx: 1 },
-    { id: 'experience', code: '02', label: 'Journey', href: '#experience', chapterIdx: 2 },
-    { id: 'skills', code: '03', label: 'Arsenal', href: '#skills', chapterIdx: 3 },
-    { id: 'projects', code: '04', label: 'Works', href: '#projects', chapterIdx: 4 },
-    { id: 'contact', code: '05', label: 'Signal', href: '#contact', chapterIdx: 5 },
+    { id: 'why-me', code: '01', label: 'About', href: '#why-me', chapterIdx: 1 },
+    { id: 'experience', code: '02', label: 'Experience', href: '#experience', chapterIdx: 2 },
+    { id: 'skills', code: '03', label: 'Skills', href: '#skills', chapterIdx: 3 },
+    { id: 'projects', code: '04', label: 'Projects', href: '#projects', chapterIdx: 4 },
+    { id: 'contact', code: '05', label: 'Contact', href: '#contact', chapterIdx: 5 },
   ];
 
   toggleMobileMenu(): void {
