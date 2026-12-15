@@ -191,6 +191,8 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.getByRole('link', { name: /Read Case Study/i }).click();
     await expect(page).toHaveURL(/\/work\/tagtics/);
     await expect(page.getByRole('heading', { name: 'Tagtics' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' as ScrollBehavior }));
+    await maybeShot(page, testInfo.project.name, '09-case-study-scrolled');
     await page.getByRole('link', { name: /Selected works/i }).click();
     await expect(page).toHaveURL(/\/#projects/);
 

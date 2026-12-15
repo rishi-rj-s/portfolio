@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
@@ -67,6 +68,7 @@ export class SequentialStageComponent implements OnDestroy {
   private readonly theme = inject(Theme);
   private readonly scrollService = inject(ScrollService);
   private readonly bridge = inject(StageBridgeService);
+  private readonly router = inject(Router);
 
   readonly visible = signal(false);
 
@@ -74,7 +76,9 @@ export class SequentialStageComponent implements OnDestroy {
   private rafId = 0;
   private paused = false;
   private unsubScroll: (() => void) | null = null;
+  private unsubRouter: { unsubscribe: () => void } | null = null;
   private resizeTimer: ReturnType<typeof setTimeout> | null = null;
+  private onHomeRoute = true;
 
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
@@ -241,8 +245,25 @@ export class SequentialStageComponent implements OnDestroy {
       scene.add(s.group);
     }
 
+    this.onHomeRoute = this.checkHomeRoute();
     this.measureChapterAnchors();
     this.syncScrollTargetFromDom(0);
+
+    this.unsubRouter = this.router.events.subscribe((ev) => {
+      if (!(ev instanceof NavigationEnd)) return;
+      const wasHome = this.onHomeRoute;
+      this.onHomeRoute = this.checkHomeRoute();
+      if (!this.onHomeRoute) {
+        this.ngZone.run(() => this.bridge.setHovered3DLabel(null));
+      } else if (!wasHome) {
+        setTimeout(() => {
+          if (this.destroyed) return;
+          this.measureChapterAnchors();
+          this.syncScrollTargetFromDom(this.targetScrollProgress);
+          this.smoothScrollProgress = this.targetScrollProgress;
+        }, 60);
+      }
+    });
 
     if (typeof ResizeObserver !== 'undefined') {
       this.bodyResizeObserver = new ResizeObserver(() => {
@@ -270,7 +291,7 @@ export class SequentialStageComponent implements OnDestroy {
       this.ndc.set(this.pointerX, -this.pointerY);
 
       const target = e.target as HTMLElement | null;
-      if (target?.closest('a, button, input, textarea, label, [role="button"]')) {
+      if (!this.onHomeRoute || target?.closest('a, button, input, textarea, label, [role="button"]')) {
         this.ngZone.run(() => this.bridge.setHovered3DLabel(null));
         return;
       }
@@ -284,6 +305,7 @@ export class SequentialStageComponent implements OnDestroy {
 
     // Click interaction on open 3D space (never intercepts links/buttons/inputs)
     this.onWindowClickBound = (e: MouseEvent) => {
+      if (!this.onHomeRoute) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('a, button, input, textarea, label, [role="button"]')) return;
       this.ndc.set(
@@ -348,8 +370,13 @@ export class SequentialStageComponent implements OnDestroy {
     this.ngZone.run(() => this.visible.set(true));
   }
 
+  private checkHomeRoute(): boolean {
+    const path = (this.router.url || '/').split(/[?#]/)[0] || '/';
+    return path === '/';
+  }
+
   private raycastActiveStation(): { station: AnimatronicStation; object: THREE.Object3D } | null {
-    if (!this.camera) return null;
+    if (!this.camera || !this.onHomeRoute) return null;
     const activeIdx = this.bridge.activeChapterIndex();
     const candidateStations = this.stations.filter((s) => Math.abs(s.index - activeIdx) <= 1);
     const roots = candidateStations.flatMap((s) => s.interactiveRoots);
@@ -533,6 +560,40 @@ export class SequentialStageComponent implements OnDestroy {
     const elapsed = this.clock.elapsedTime;
 
     // Live per-frame scroll sync + crisp framerate-independent damping (zero lag behind section scroll)
+    if (!this.onHomeRoute) {
+      const maxCaseScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - document.documentElement.clientHeight
+      );
+      const caseProgress = Math.min(1, Math.max(0, window.scrollY / maxCaseScroll));
+      document.documentElement.style.setProperty('--scroll-progress', caseProgress.toFixed(4));
+      this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
+      this.smoothPointerY = THREE.MathUtils.lerp(this.smoothPointerY, this.pointerY, 0.08);
+
+      const isMobile = this.lastViewportW < 768;
+      const pose = computeSequentialCameraPose(0, isMobile, this.camPosTmp, this.lookAtTmp);
+      const parallaxScale = this.reducedMotion ? 0 : isMobile ? 0.08 : 0.18;
+      this.camera.position.set(
+        pose.position.x + this.smoothPointerX * parallaxScale,
+        pose.position.y - this.smoothPointerY * parallaxScale * 0.6,
+        pose.position.z
+      );
+      this.camera.lookAt(pose.lookAt);
+
+      if (this.skyHandle) this.skyHandle.mesh.position.copy(this.camera.position);
+      if (this.rimLight) {
+        this.rimLight.position.set(pose.lookAt.x + 2, pose.lookAt.y + 3, pose.lookAt.z + 4);
+      }
+
+      for (const station of this.stations) {
+        station.group.visible = false;
+      }
+
+      this.runwayHandle?.update(elapsed, this.reducedMotion);
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+
     this.syncScrollTargetFromDom(this.targetScrollProgress);
     const damp = 1 - Math.exp(-22 * dt);
     this.smoothScrollProgress = THREE.MathUtils.lerp(
@@ -624,6 +685,7 @@ export class SequentialStageComponent implements OnDestroy {
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     this.bodyResizeObserver?.disconnect();
     this.unsubScroll?.();
+    this.unsubRouter?.unsubscribe();
 
     if (this.isBrowser) {
       if (this.onPointerMoveBound) window.removeEventListener('pointermove', this.onPointerMoveBound);
