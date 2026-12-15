@@ -10,9 +10,9 @@ import { ScrollService } from '../../services/scroll';
       id="hero"
       class="chapter-hero chapter-section relative w-full flex flex-col justify-between px-5 sm:px-8 md:px-12 xl:px-16 pt-24 md:pt-28 pb-6"
     >
-      <!-- Full-bleed asymmetric grid: Editorial Left (5 cols) | Pitch-Black Coding Desk Right (7 cols) -->
+      <!-- Full-bleed asymmetric grid: Editorial Left (6 cols) | Pitch-Black Coding Desk Right (6 cols) -->
       <div class="my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-5 space-y-6">
+        <div class="lg:col-span-6 space-y-6">
           <div class="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-[var(--color-text-secondary)]">
             <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -26,7 +26,7 @@ import { ScrollService } from '../../services/scroll';
             <span class="block text-[var(--color-primary)]">Sajeev</span>
           </h1>
 
-          <div class="border-l-2 border-[var(--color-primary)] pl-4 sm:pl-5 space-y-2 max-w-lg">
+          <div class="border-l-2 border-[var(--color-primary)] pl-4 sm:pl-5 space-y-2 max-w-xl">
             <p class="text-base sm:text-lg text-[var(--color-text-secondary)] leading-relaxed">
               {{ profile.subhead }}
             </p>
@@ -54,8 +54,8 @@ import { ScrollService } from '../../services/scroll';
           </div>
         </div>
 
-        <!-- Open 3D Stage Zone (right 7 columns completely unobstructed) -->
-        <div data-stage-slot="hero" class="hidden lg:block lg:col-span-7 self-stretch pointer-events-none"></div>
+        <!-- Open 3D Stage Zone (right 6 columns completely unobstructed) -->
+        <div data-stage-slot="hero" class="hidden lg:block lg:col-span-6 self-stretch pointer-events-none"></div>
       </div>
 
       <!-- Edge-to-Edge Architectural Bottom Bar -->

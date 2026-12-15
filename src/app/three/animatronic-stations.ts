@@ -190,18 +190,18 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   group.position.set(...chapter.stationPos);
 
   const deskRig = new THREE.Group();
-  deskRig.position.y = 0.16;
-  deskRig.rotation.set(0.14, -0.34, 0);
+  deskRig.position.y = 0.08;
+  deskRig.rotation.set(0.11, -0.26, 0);
   group.add(deskRig);
 
-  // Dark slate & charred-timber desk slab
-  const deskPlinth = createNotchedPlinth(mats, 3.1, 2.1, 0.14);
-  deskPlinth.position.y = -0.82;
+  // Dark slate & charred-timber desk slab (compact proportions so laptop is focal)
+  const deskPlinth = createNotchedPlinth(mats, 2.75, 1.85, 0.13);
+  deskPlinth.position.y = -0.78;
   deskRig.add(deskPlinth);
 
   // Laptop assembly centered on desk
   const laptop = new THREE.Group();
-  laptop.position.set(-0.08, -0.68, 0.06);
+  laptop.position.set(-0.04, -0.65, 0.04);
   deskRig.add(laptop);
 
   // Matte pitch-black unibody base deck
@@ -255,8 +255,8 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
 
   // Personal relic 1: Small stacked nostalgic books / comics beside the laptop
   const bookStack = new THREE.Group();
-  bookStack.position.set(1.22, -0.71, 0.34);
-  bookStack.rotation.y = -0.22;
+  bookStack.position.set(1.06, -0.68, 0.28);
+  bookStack.rotation.y = -0.18;
   for (let b = 0; b < 3; b++) {
     const cover = new THREE.Mesh(
       new THREE.BoxGeometry(0.42 - b * 0.02, 0.075, 0.58 - b * 0.03),
@@ -276,7 +276,7 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
 
   // Personal relic 2: Sleek matte-black motorbike key & brass ring on left corner
   const keyFob = new THREE.Group();
-  keyFob.position.set(-1.26, -0.71, 0.58);
+  keyFob.position.set(-1.1, -0.68, 0.5);
   keyFob.rotation.y = 0.55;
   const fobRing = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.013, 10, 24), mats.accent);
   fobRing.rotation.x = Math.PI / 2;
@@ -308,9 +308,9 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
       const t = state.time * motionScale;
       codePulse = Math.max(0, codePulse - state.dt * 1.4);
 
-      deskRig.position.y = 0.16 + Math.sin(t * 1.15) * 0.04;
-      deskRig.rotation.y = THREE.MathUtils.lerp(deskRig.rotation.y, -0.34 + state.pointerX * 0.26, 0.07);
-      deskRig.rotation.x = THREE.MathUtils.lerp(deskRig.rotation.x, 0.14 - state.pointerY * 0.14, 0.07);
+      deskRig.position.y = 0.08 + Math.sin(t * 1.15) * 0.03;
+      deskRig.rotation.y = THREE.MathUtils.lerp(deskRig.rotation.y, -0.26 + state.pointerX * 0.22, 0.07);
+      deskRig.rotation.x = THREE.MathUtils.lerp(deskRig.rotation.x, 0.11 - state.pointerY * 0.12, 0.07);
 
       lidPivot.rotation.x = -0.26 - codePulse * 0.12 + Math.sin(t * 0.9) * 0.015;
       const blink = Math.sin(state.time * (5.5 + codePulse * 8)) > 0 ? 0.92 : 0.18;

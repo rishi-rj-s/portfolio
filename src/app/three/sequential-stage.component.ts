@@ -115,16 +115,8 @@ export class SequentialStageComponent implements OnDestroy {
   private lastMeasuredScrollHeight = 0;
   private chapterAnchors: number[] = [];
   private stationSlotTargets: ({ x: number; y: number; scale: number } | null)[] = [];
+  private stationMeshBounds: { w: number; h: number; centerX: number; centerY: number }[] = [];
   private bodyResizeObserver: ResizeObserver | null = null;
-
-  private readonly stationBounds: readonly { w: number; h: number; centerY: number }[] = [
-    { w: 3.2, h: 1.85, centerY: 0.09 }, // 0: hero laptop desk
-    { w: 2.35, h: 1.95, centerY: 0.21 }, // 1: why-me room setup
-    { w: 1.85, h: 2.6, centerY: 0.13 }, // 2: experience milestone signpost
-    { w: 2.35, h: 1.65, centerY: 0.18 }, // 3: skills bento box
-    { w: 4.35, h: 1.95, centerY: 0.02 }, // 4: projects turntable
-    { w: 2.35, h: 2.7, centerY: 0.06 }, // 5: contact train signal
-  ];
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -243,6 +235,27 @@ export class SequentialStageComponent implements OnDestroy {
 
     this.mats = createSharedStageMaterials(pal, activeMachined, this.glowTex);
     this.stations = buildAllAnimatronicStations(this.mats, pal);
+    this.stationMeshBounds = this.stations.map((s) => {
+      const savedPos = s.group.position.clone();
+      s.group.position.set(0, 0, 0);
+      s.group.scale.setScalar(1);
+      s.group.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      s.group.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          box.expandByObject(child);
+        }
+      });
+      s.group.position.copy(savedPos);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      return {
+        w: Math.max(0.5, size.x),
+        h: Math.max(0.5, size.y),
+        centerX: center.x,
+        centerY: center.y,
+      };
+    });
     for (const s of this.stations) {
       scene.add(s.group);
     }
@@ -458,13 +471,13 @@ export class SequentialStageComponent implements OnDestroy {
           const slotWorldW = visW * (slotRect.width / vpW);
           const slotWorldH = visH * (slotRect.height / vpH);
 
-          const bounds = this.stationBounds[i];
+          const bounds = this.stationMeshBounds[i] ?? { w: 2.5, h: 2.0, centerX: 0, centerY: 0 };
           const fillW = (slotWorldW * 0.78) / bounds.w;
-          const fillH = (slotWorldH * 0.84) / bounds.h;
-          const scale = THREE.MathUtils.clamp(Math.min(fillW, fillH), 0.9, 1.48);
+          const fillH = (slotWorldH * 0.88) / bounds.h;
+          const scale = THREE.MathUtils.clamp(Math.min(fillW, fillH), 0.9, 1.42);
 
           slotTargets.push({
-            x: worldX,
+            x: worldX - bounds.centerX * scale,
             y: worldY - bounds.centerY * scale,
             scale,
           });
@@ -622,7 +635,7 @@ export class SequentialStageComponent implements OnDestroy {
     );
 
     // Gentle pointer parallax on the camera rail
-    const parallaxScale = this.reducedMotion ? 0 : isMobile ? 0.12 : 0.32;
+    const parallaxScale = this.reducedMotion ? 0 : isMobile ? 0.1 : 0.22;
     this.camera.position.set(
       pose.position.x + this.smoothPointerX * parallaxScale,
       pose.position.y - this.smoothPointerY * parallaxScale * 0.6,
