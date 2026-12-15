@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, afterNextRender, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, afterNextRender, inject } from '@angular/core';
+import { Location, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Hero } from '../components/hero/hero';
 import { WhyMe } from '../components/why-me/why-me';
@@ -33,18 +33,43 @@ import { ScrollService } from '../services/scroll';
 })
 export class Home {
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly scrollService = inject(ScrollService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    let initialHandled = false;
+
     afterNextRender(() => {
-      if (!isPlatformBrowser(this.platformId)) return;
-      const fragment = this.route.snapshot.fragment;
-      if (fragment) {
-        setTimeout(() => {
-          this.scrollService.scrollTo(`#${fragment}`);
-        }, 180);
+      const stateTarget = (window.history.state as { scrollTo?: string } | null)?.scrollTo;
+      const hashTarget = window.location.hash.replace(/^#/, '');
+      const targetSection = stateTarget || this.route.snapshot.fragment || hashTarget;
+      initialHandled = true;
+      if (targetSection) {
+        this.scrollAndClearUrl(targetSection);
       }
     });
+
+    const onHashChange = () => {
+      if (!initialHandled) return;
+      const hashTarget = window.location.hash.replace(/^#/, '');
+      if (hashTarget) {
+        this.scrollAndClearUrl(hashTarget);
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    this.destroyRef.onDestroy(() => window.removeEventListener('hashchange', onHashChange));
+  }
+
+  private scrollAndClearUrl(sectionId: string): void {
+    setTimeout(() => {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      this.location.replaceState('/');
+      this.scrollService.scrollTo(`#${sectionId}`);
+    }, 180);
   }
 }

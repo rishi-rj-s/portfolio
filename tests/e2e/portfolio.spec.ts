@@ -194,15 +194,23 @@ test.describe('Sequential 3D Portfolio E2E', () => {
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' as ScrollBehavior }));
     await maybeShot(page, testInfo.project.name, '09-case-study-scrolled');
     await page.getByRole('link', { name: /Back to projects/i }).first().click();
-    await expect(page).toHaveURL(/\/#projects/);
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(900);
+    await expect(page.getByRole('heading', { name: /Featured\s*Projects/i })).toBeInViewport();
 
-    // 8. Navigate to Case Study, scroll to footer, and click "Get in touch" -> must reach #contact
+    // 8. Navigate to Case Study, scroll to footer, and click "Get in touch" -> must reach Contact and keep clean '/' URL
     await page.getByRole('link', { name: /Read Case Study/i }).click();
     await expect(page).toHaveURL(/\/work\/tagtics/);
     const getInTouch = page.getByRole('link', { name: /Get in touch/i });
     await getInTouch.scrollIntoViewIfNeeded();
     await getInTouch.click();
-    await expect(page).toHaveURL(/\/#contact/);
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(900);
+    await expect(page.getByRole('heading', { name: /GET IN TOUCH/i })).toBeInViewport();
+
+    // 9. Direct fragment deep-link clears '#contact' from URL after scrolling to Contact
+    await page.goto('/#contact', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(900);
     await expect(page.getByRole('heading', { name: /GET IN TOUCH/i })).toBeInViewport();
 

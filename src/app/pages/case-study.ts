@@ -13,7 +13,7 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
     @if (study(); as s) {
       <main class="min-h-screen pt-24 md:pt-32 pb-20 px-4 sm:px-6 md:px-16">
         <div class="max-w-3xl mx-auto glass-panel p-6 sm:p-10">
-          <a routerLink="/" fragment="projects"
+          <a routerLink="/" [state]="{ scrollTo: 'projects' }"
              class="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-10">
             <span aria-hidden="true">←</span> Back to projects
           </a>
@@ -147,11 +147,11 @@ import { ArchitectureDiagram } from '../components/architecture-diagram/architec
           </div>
 
           <footer class="mt-20 pt-8 border-t border-[var(--color-border)] flex flex-wrap gap-4 justify-between items-center">
-            <a routerLink="/" fragment="projects"
+            <a routerLink="/" [state]="{ scrollTo: 'projects' }"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors">
               ← Back to projects
             </a>
-            <a routerLink="/" fragment="contact"
+            <a routerLink="/" [state]="{ scrollTo: 'contact' }"
                class="text-xs font-bold tracking-widest uppercase text-[var(--color-primary)] hover:underline underline-offset-4">
               Get in touch
             </a>

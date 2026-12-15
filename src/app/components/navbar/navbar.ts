@@ -237,8 +237,7 @@ export class Navbar {
       this.scrollService.scrollTo(id);
       return;
     }
-    await this.router.navigate(['/'], { fragment });
-    setTimeout(() => this.scrollService.scrollTo(id), 120);
+    await this.router.navigate(['/'], { state: { scrollTo: fragment } });
   }
 
   handleLogoClick(e: Event): void {
