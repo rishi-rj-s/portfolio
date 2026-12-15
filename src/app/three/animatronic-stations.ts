@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PORTFOLIO_CHAPTERS, type ThemePalette } from '../core/portfolio-stage.config';
 import {
+  createDispatchEnvelopeTexture,
   createFabricWeaveTexture,
   createKanjiPlaqueTexture,
   createLaptopCodeScreenTexture,
@@ -1532,91 +1533,24 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
 }
 
 /**
- * Station 5: Detailed Miniature Rural Japanese Train Crossing Signal & Postbox (Contact)
+ * Station 5: Sculpted Direct-Line Desk Telephone, Wax-Sealed Dispatch Envelope & Transceiver Beacon (Contact)
  */
-function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
+function createContactDispatchStation(mats: SharedStageMaterials, pal: ThemePalette): AnimatronicStation {
   const chapter = PORTFOLIO_CHAPTERS[5];
   const group = new THREE.Group();
   group.position.set(...chapter.stationPos);
 
   const sceneRig = new THREE.Group();
-  sceneRig.position.y = 0.04;
-  sceneRig.rotation.y = 0.28;
+  sceneRig.position.y = 0.02;
+  sceneRig.rotation.y = 0.24;
   group.add(sceneRig);
 
-  const ballast = createNotchedPlinth(mats, 2.24, 1.58, 0.14);
-  ballast.position.y = -1.25;
-  sceneRig.add(ballast);
-
-  // Weathered timber sleepers (makuragi) + rail tie plates + I-beam steel rails
-  const sleeperGeo = new THREE.BoxGeometry(0.115, 0.048, 0.8);
-  const tiePlateGeo = new THREE.BoxGeometry(0.125, 0.015, 0.085);
-  for (let i = -3; i <= 3; i++) {
-    const sx = i * 0.28;
-    const sleeper = new THREE.Mesh(sleeperGeo, mats.timber);
-    sleeper.position.set(sx, -1.14, 0.2);
-    sceneRig.add(sleeper);
-    for (const rz of [-0.04, 0.44]) {
-      const plate = new THREE.Mesh(tiePlateGeo, mats.secondaryMetal);
-      plate.position.set(sx, -1.11, rz);
-      sceneRig.add(plate);
-    }
-  }
-  for (const rz of [-0.04, 0.44]) {
-    const railFoot = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.016, 0.06), mats.secondaryMetal);
-    railFoot.position.set(0, -1.1, rz);
-    const railCrown = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.036, 0.032), mats.glow);
-    railCrown.position.set(0, -1.08, rz);
-    sceneRig.add(railFoot, railCrown);
-  }
-
-  // Signal post mast with riveted collar & maintenance ladder rungs
-  const mast = new THREE.Group();
-  mast.position.set(-0.36, -1.16, -0.32);
-  sceneRig.add(mast);
-
-  const mastBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.22, 20), mats.secondaryMetal);
-  mastBase.position.y = 0.11;
-  const mastPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 2.35, 16), mats.metal);
-  mastPole.position.y = 1.25;
-  const mastFinial = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.16, 14), mats.accent);
-  mastFinial.position.y = 2.48;
-  mast.add(mastBase, mastPole, mastFinial);
-
-  // Side maintenance ladder rails & rungs
-  for (const lz of [-0.08, -0.14]) {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.85, 6), mats.secondaryMetal);
-    rail.position.set(-0.085, 1.18, lz);
-    mast.add(rail);
-  }
-  const rungGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.08, 6);
-  for (let r = 0; r < 7; r++) {
-    const rung = new THREE.Mesh(rungGeo, mats.accent);
-    rung.rotation.x = Math.PI / 2;
-    rung.position.set(-0.085, 0.42 + r * 0.25, -0.11);
-    mast.add(rung);
-  }
-
-  // Articulated semaphore blade with spectacle lens housing
-  const semaphorePivot = new THREE.Group();
-  semaphorePivot.position.set(0, 2.18, 0.06);
-  const armBlade = new THREE.Mesh(createArrowPlankGeometry(0.88, 0.145, 0.036, 1), mats.accent);
-  armBlade.position.x = 0.34;
-  const armBand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.155, 0.044), mats.glow);
-  armBand.position.x = 0.55;
-  const spectacle = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 18), mats.secondaryMetal);
-  spectacle.rotation.x = Math.PI / 2;
-  spectacle.position.x = -0.14;
-  const lensGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.048, 16), mats.warm);
-  lensGlass.rotation.x = Math.PI / 2;
-  lensGlass.position.x = -0.14;
-  semaphorePivot.add(armBlade, armBand, spectacle, lensGlass);
-  mast.add(semaphorePivot);
-
-  // Twin alternating crossing lights with protective hoods
-  const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.065, 0.065), mats.secondaryMetal);
-  crossBar.position.set(0, 1.48, 0.07);
-  mast.add(crossBar);
+  // Kigumi timber console plinth + dark woven desk mat
+  const plinth = createNotchedPlinth(mats, 2.28, 1.58, 0.13);
+  plinth.position.y = -0.92;
+  const deskMat = new THREE.Mesh(createBeveledPanelGeometry(1.98, 0.022, 1.32, 0.04), mats.fabric);
+  deskMat.position.y = -0.82;
+  sceneRig.add(plinth, deskMat);
 
   const lampMatA = new THREE.MeshStandardMaterial({
     color: pal.accentHex,
@@ -1628,52 +1562,181 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
   const lampMatB = new THREE.MeshStandardMaterial({
     color: pal.warmHex,
     emissive: pal.warmHex,
-    emissiveIntensity: 0.25,
+    emissiveIntensity: 0.45,
     metalness: 0.3,
     roughness: 0.2,
   });
 
-  const hoodGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.14, 16, 1, true, -Math.PI * 0.5, Math.PI);
-  for (const [lx, mat] of [[-0.28, lampMatA], [0.28, lampMatB]] as const) {
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 16), mat);
-    lamp.position.set(lx, 1.48, 0.12);
-    const visor = new THREE.Mesh(hoodGeo, mats.secondaryMetal);
-    visor.rotation.x = Math.PI / 2;
-    visor.rotation.z = Math.PI / 2;
-    visor.position.set(lx, 1.49, 0.14);
-    mast.add(lamp, visor);
+  // 0: Sculpted Direct-Line Desk Telephone (Left Front)
+  const phoneGroup = new THREE.Group();
+  phoneGroup.position.set(-0.46, -0.79, 0.14);
+  sceneRig.add(phoneGroup);
+
+  const chassisBase = new THREE.Mesh(createBeveledPanelGeometry(0.76, 0.16, 0.72, 0.05), mats.metal);
+  chassisBase.position.y = 0.08;
+  const slopeConsole = new THREE.Mesh(createBeveledPanelGeometry(0.66, 0.12, 0.56, 0.04), mats.secondaryMetal);
+  slopeConsole.position.set(0, 0.16, 0.03);
+  slopeConsole.rotation.x = 0.24;
+  phoneGroup.add(chassisBase, slopeConsole);
+
+  // Brass rotary / tactile dial dish tilted cleanly toward the user
+  const dialGroup = new THREE.Group();
+  dialGroup.position.set(0, 0.23, 0.08);
+  dialGroup.rotation.x = 0.24;
+  const dialBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.195, 0.026, 28), mats.accent);
+  const dialFace = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 28), mats.metal);
+  dialFace.position.y = 0.004;
+  const dialCenter = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.036, 20), mats.glow);
+  dialCenter.position.y = 0.006;
+  dialGroup.add(dialBezel, dialFace, dialCenter);
+
+  const dialDotGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.014, 12);
+  for (let d = 0; d < 10; d++) {
+    const angle = (d / 10) * Math.PI * 1.7 + 0.35;
+    const hole = new THREE.Mesh(dialDotGeo, mats.warm);
+    hole.position.set(Math.sin(angle) * 0.115, 0.016, Math.cos(angle) * 0.115);
+    dialGroup.add(hole);
+  }
+  phoneGroup.add(dialGroup);
+
+  // Live "Available" indicator pill on front edge
+  const statusLed = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.018, 16), lampMatA);
+  statusLed.position.set(0.24, 0.165, 0.28);
+  phoneGroup.add(statusLed);
+
+  // Twin brass Y-cradle forks at back of phone body
+  const cradleGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.16, 10);
+  for (const cx of [-0.21, 0.21]) {
+    const fork = new THREE.Mesh(cradleGeo, mats.accent);
+    fork.position.set(cx, 0.26, -0.2);
+    phoneGroup.add(fork);
   }
 
-  // Timber rural station postbox with gable roof & brass latch
-  const postbox = new THREE.Group();
-  postbox.position.set(0.56, -1.16, -0.28);
-  const postLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.62, 12), mats.timber);
-  postLeg.position.y = 0.31;
-  const boxBody = new THREE.Mesh(createBeveledPanelGeometry(0.32, 0.42, 0.26, 0.03), mats.timber);
-  boxBody.position.y = 0.78;
-  const boxRoof = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.15, 4), mats.accent);
-  boxRoof.rotation.y = Math.PI / 4;
-  boxRoof.position.y = 1.06;
-  const mailSlot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.032, 0.032), mats.glow);
-  mailSlot.position.set(0, 0.86, 0.14);
-  const brassLatch = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.025), mats.accent);
-  brassLatch.position.set(0, 0.69, 0.14);
-  postbox.add(postLeg, boxBody, boxRoof, mailSlot, brassLatch);
-  sceneRig.add(postbox);
+  // Coiled receiver cord curls along left edge
+  const coilGeo = new THREE.TorusGeometry(0.034, 0.009, 8, 16);
+  for (let c = 0; c < 6; c++) {
+    const coil = new THREE.Mesh(coilGeo, mats.secondaryMetal);
+    coil.position.set(-0.37 - Math.sin(c * 0.5) * 0.02, 0.1 + c * 0.038, -0.02 - c * 0.035);
+    coil.rotation.y = Math.PI * 0.35;
+    phoneGroup.add(coil);
+  }
 
+  // Articulated Handset (lifts cleanly off the cradle when hovered / pulsed)
+  const handsetPivot = new THREE.Group();
+  const handsetBaseY = 0.36;
+  handsetPivot.position.set(0, handsetBaseY, -0.2);
+  const bridge = new THREE.Mesh(createBeveledPanelGeometry(0.68, 0.068, 0.095, 0.03), mats.metal);
+  bridge.position.y = 0.04;
+  handsetPivot.add(bridge);
+
+  for (const [ex, tilt] of [[-0.27, 0.22], [0.27, -0.22]] as const) {
+    const cupGroup = new THREE.Group();
+    cupGroup.position.set(ex, -0.02, 0);
+    cupGroup.rotation.z = tilt;
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.056, 0.09, 20), mats.secondaryMetal);
+    const speakerRing = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.011, 8, 24), mats.accent);
+    speakerRing.rotation.x = Math.PI / 2;
+    speakerRing.position.y = -0.042;
+    const speakerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.012, 18), mats.glow);
+    speakerCap.position.y = -0.045;
+    cupGroup.add(cup, speakerRing, speakerCap);
+    handsetPivot.add(cupGroup);
+  }
+  phoneGroup.add(handsetPivot);
+
+  // 1: Wax-Sealed Dispatch Envelope on Brass Easel Stand (Right Front)
+  const envelopeGroup = new THREE.Group();
+  envelopeGroup.position.set(0.48, -0.8, 0.18);
+  sceneRig.add(envelopeGroup);
+
+  const standBase = new THREE.Mesh(createBeveledPanelGeometry(0.74, 0.036, 0.28, 0.02), mats.secondaryMetal);
+  standBase.position.y = 0.02;
+  const easelStopGeo = new THREE.BoxGeometry(0.055, 0.095, 0.04);
+  for (const ex of [-0.22, 0.22]) {
+    const hook = new THREE.Mesh(easelStopGeo, mats.accent);
+    hook.position.set(ex, 0.06, 0.06);
+    envelopeGroup.add(hook);
+  }
+  envelopeGroup.add(standBase);
+
+  const envelopeCard = new THREE.Group();
+  envelopeCard.position.set(0, 0.34, 0);
+  envelopeCard.rotation.x = -0.2;
+  envelopeCard.rotation.y = -0.18;
+
+  const envBody = new THREE.Mesh(createBeveledPanelGeometry(0.86, 0.54, 0.045, 0.025), mats.glow);
+  const envTex = createDispatchEnvelopeTexture();
+  const envFrontFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.8, 0.49),
+    new THREE.MeshBasicMaterial({ map: envTex })
+  );
+  envFrontFace.position.z = 0.046;
+
+  // Rear envelope V-flap lines & embossed brass wax seal
+  for (const [fx, fzRot] of [[-0.19, -0.52], [0.19, 0.52]] as const) {
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.01, 0.012), mats.secondaryMetal);
+    seam.position.set(fx, 0.11, -0.045);
+    seam.rotation.z = fzRot;
+    envelopeCard.add(seam);
+  }
+  const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.018, 22), mats.accent);
+  waxSeal.rotation.x = Math.PI / 2;
+  waxSeal.position.set(0, 0.0, -0.048);
+  const waxInner = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.008, 8, 20), mats.warm);
+  waxInner.position.set(0, 0.0, -0.058);
+
+  // Peeking brass-trimmed letter card sliding gently out of the envelope top seam
+  const letterSlip = new THREE.Mesh(createBeveledPanelGeometry(0.66, 0.16, 0.012, 0.015), mats.accent);
+  letterSlip.position.set(0, 0.27, 0);
+
+  envelopeCard.add(envBody, envFrontFace, waxSeal, waxInner, letterSlip);
+  envelopeGroup.add(envelopeCard);
+
+  // 2: Compact Architectural Transceiver Beacon & Gimbal Emitter (Rear Center)
+  const beaconGroup = new THREE.Group();
+  beaconGroup.position.set(0.04, -0.8, -0.44);
+  sceneRig.add(beaconGroup);
+
+  const beaconPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.1, 20), mats.secondaryMetal);
+  beaconPedestal.position.y = 0.05;
+  beaconGroup.add(beaconPedestal);
+
+  const pylonGeo = new THREE.CylinderGeometry(0.024, 0.032, 0.92, 12);
+  for (const px of [-0.14, 0.14]) {
+    const pylon = new THREE.Mesh(pylonGeo, mats.metal);
+    pylon.position.set(px, 0.52, 0);
+    beaconGroup.add(pylon);
+  }
+  const barTop = new THREE.Mesh(createBeveledPanelGeometry(0.42, 0.042, 0.06, 0.015), mats.accent);
+  barTop.position.y = 0.96;
+  const barMid = new THREE.Mesh(createBeveledPanelGeometry(0.32, 0.028, 0.048, 0.012), mats.secondaryMetal);
+  barMid.position.y = 0.72;
+  beaconGroup.add(barTop, barMid);
+
+  const emitterHead = new THREE.Group();
+  emitterHead.position.y = 1.14;
+  const emitterCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), lampMatB);
+  const gimbalA = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.011, 8, 32), mats.accent);
+  gimbalA.rotation.x = 0.45;
+  const gimbalB = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.009, 8, 28), mats.glow);
+  gimbalB.rotation.y = 0.85;
+  emitterHead.add(emitterCore, gimbalA, gimbalB);
+  beaconGroup.add(emitterHead);
+
+  // Expanding dispatch ripple rings centered neatly above the emitter crown
   const waveRings: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const r = new THREE.Mesh(
-      new THREE.TorusGeometry(0.38, 0.012, 10, 48),
+      new THREE.TorusGeometry(0.24, 0.01, 8, 36),
       new THREE.MeshBasicMaterial({ color: pal.accentHex, transparent: true, opacity: 0.45 })
     );
-    r.position.set(-0.36, 0.32, -0.2);
+    r.position.set(0.04, 0.34, -0.44);
     sceneRig.add(r);
     waveRings.push(r);
   }
 
   const halo = makeSpriteHalo(mats.glowSpriteTex, pal.accentHex, 3.6, pal.isDark ? 0.16 : 0.08);
-  halo.position.y = 0.35;
+  halo.position.y = 0.12;
   group.add(halo);
 
   let lastPulseSeq = 0;
@@ -1682,9 +1745,9 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
   return {
     index: 5,
     id: chapter.id,
-    label: 'Rural Train Crossing Signal · Click to chime',
+    label: 'Direct Line Telephone & Dispatch Envelope · Click to transmit',
     group,
-    interactiveRoots: [mast, postbox, ballast],
+    interactiveRoots: [phoneGroup, envelopeGroup, beaconGroup],
     triggerAction: () => {
       burst = 1.0;
     },
@@ -1696,23 +1759,34 @@ function createRuralTrainSignalStation(mats: SharedStageMaterials, pal: ThemePal
       if (focusWeight <= 0.02) return;
       const motionScale = state.reducedMotion ? 0.15 : 1;
       const t = state.time * motionScale;
-      burst = Math.max(0, burst - state.dt * 0.75);
+      burst = Math.max(0, burst - state.dt * 0.72);
 
-      sceneRig.rotation.y = THREE.MathUtils.lerp(sceneRig.rotation.y, 0.28 + state.pointerX * 0.36, 0.06);
+      sceneRig.rotation.y = THREE.MathUtils.lerp(sceneRig.rotation.y, 0.24 + state.pointerX * 0.36, 0.06);
 
-      const targetArmAngle = burst > 0.08 ? 0.62 : -0.22 + Math.sin(t * 0.8) * 0.04;
-      semaphorePivot.rotation.z = THREE.MathUtils.lerp(semaphorePivot.rotation.z, targetArmAngle, 0.1);
+      // Gentle breathing / burst lift of handset off cradle
+      const targetLift = handsetBaseY + Math.max(0, Math.sin(t * 1.4)) * 0.016 + burst * 0.14;
+      handsetPivot.position.y = THREE.MathUtils.lerp(handsetPivot.position.y, targetLift, 0.12);
+      handsetPivot.rotation.z = THREE.MathUtils.lerp(handsetPivot.rotation.z, burst * 0.12, 0.12);
 
-      const pulsePhase = Math.sin(state.time * (burst > 0.1 ? 8.5 : 2.6));
-      lampMatA.emissiveIntensity = pulsePhase >= 0 ? 1.5 + burst : 0.18;
-      lampMatB.emissiveIntensity = pulsePhase < 0 ? 1.5 + burst : 0.18;
+      // Envelope gentle float + letter slip peek when transmitting
+      envelopeCard.position.y = 0.34 + Math.sin(t * 1.2) * 0.025 + burst * 0.05;
+      letterSlip.position.y = THREE.MathUtils.lerp(letterSlip.position.y, 0.27 + burst * 0.08, 0.12);
+
+      // Emitter gimbals & beacon pulse
+      gimbalA.rotation.y = t * (0.9 + burst * 2.4);
+      gimbalB.rotation.x = t * (1.2 + burst * 2.8);
+      emitterCore.rotation.y = -t * 1.1;
+
+      const pulsePhase = Math.sin(state.time * (burst > 0.1 ? 8.5 : 2.8));
+      lampMatA.emissiveIntensity = pulsePhase >= 0 ? 1.4 + burst : 0.35;
+      lampMatB.emissiveIntensity = 0.75 + Math.max(0, pulsePhase) * 0.75 + burst;
 
       waveRings.forEach((ring, idx) => {
         const phase = (t * (0.48 + burst * 1.05) + idx * 0.33) % 1;
-        const s = 0.55 + phase * (1.55 + burst * 1.15);
+        const s = 0.55 + phase * (1.15 + burst * 0.75);
         ring.scale.setScalar(s);
-        ring.position.z = -0.2 + phase * 0.72;
-        (ring.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * (0.32 + burst * 0.52);
+        ring.position.z = -0.44 + phase * 0.42;
+        (ring.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * (0.34 + burst * 0.5);
       });
     },
     applyPalette: (nextPal) => {
@@ -1829,6 +1903,6 @@ export function buildAllAnimatronicStations(
     createJourneyPathStation(mats, pal),
     createBentoBoxStation(mats, pal),
     createProjectsDioramaStation(mats, pal),
-    createRuralTrainSignalStation(mats, pal),
+    createContactDispatchStation(mats, pal),
   ];
 }

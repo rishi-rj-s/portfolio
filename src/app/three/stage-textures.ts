@@ -372,6 +372,97 @@ export function createSignpostBladeTexture(
   return tex;
 }
 
+export function createDispatchEnvelopeTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 320);
+  if (ctx) {
+    // Warm architectural ivory envelope paper
+    ctx.fillStyle = '#f2ece0';
+    ctx.fillRect(0, 0, 512, 320);
+
+    // Subtle paper grain rules
+    ctx.strokeStyle = 'rgba(24, 24, 27, 0.04)';
+    ctx.lineWidth = 1;
+    for (let y = 16; y < 320; y += 14) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(512, y);
+      ctx.stroke();
+    }
+
+    // Precision outer inset frame
+    ctx.strokeStyle = '#c9a643';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 18, 476, 284);
+    ctx.strokeStyle = 'rgba(24, 24, 27, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(24, 24, 464, 272);
+
+    // Top-right postage stamp with subtle postal emblem
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(396, 38, 76, 88);
+    ctx.strokeStyle = '#e5c158';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(402, 44, 64, 76);
+    ctx.fillStyle = '#e5c158';
+    ctx.font = '700 28px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('〒', 434, 88);
+    ctx.fillStyle = '#a1a1aa';
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillText('48H REPLY', 434, 110);
+
+    // Circular postal cancellation seal overlapping stamp edge
+    ctx.strokeStyle = 'rgba(201, 166, 67, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(386, 84, 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(386, 84, 22, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Subtle return corner tag
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#71717a';
+    ctx.font = '600 12px ui-monospace, monospace';
+    ctx.fillText('FROM: HIRING / COLLAB', 44, 58);
+
+    // Bold recipient header
+    ctx.fillStyle = '#09090b';
+    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.fillText('TO: RISHIRAJ SAJEEV', 44, 148);
+
+    // Crisp handwritten-style ruled address lines
+    ctx.fillStyle = '#52525b';
+    ctx.font = '600 14px ui-monospace, monospace';
+    ctx.fillText('FULL-STACK · ANGULAR & NESTJS', 44, 180);
+
+    ctx.strokeStyle = 'rgba(24, 24, 27, 0.18)';
+    ctx.lineWidth = 1.5;
+    for (const ly of [194, 222]) {
+      ctx.beginPath();
+      ctx.moveTo(44, ly);
+      ctx.lineTo(356, ly);
+      ctx.stroke();
+    }
+
+    // Status pill at bottom-left matching Hero availability badge
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(44, 244, 214, 30);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath();
+    ctx.arc(62, 259, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fafafa';
+    ctx.font = '700 12px ui-monospace, monospace';
+    ctx.fillText('DIRECT LINE · OPEN', 76, 263);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export interface SkyDomeHandle {
   mesh: THREE.Mesh;
   updatePalette: (palette: ThemePalette) => void;

@@ -8,6 +8,7 @@ import {
   syncSharedMaterialsPalette,
 } from '../../src/app/three/animatronic-stations';
 import {
+  createDispatchEnvelopeTexture,
   createFabricWeaveTexture,
   createGlowSpriteTexture,
   createKanjiPlaqueTexture,
@@ -33,6 +34,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     const fabricLight = createFabricWeaveTexture(false);
     const tagticsPreview = createTagticsPreviewTexture();
     const kanjiPlaque = createKanjiPlaqueTexture();
+    const dispatchEnvelope = createDispatchEnvelopeTexture();
     const grid = createRunwayGridTexture(false);
     const sky = createSkyDome(THEME_PALETTES.obsidian);
 
@@ -45,6 +47,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     expect(fabricLight).toBeInstanceOf(THREE.CanvasTexture);
     expect(tagticsPreview).toBeInstanceOf(THREE.CanvasTexture);
     expect(kanjiPlaque).toBeInstanceOf(THREE.CanvasTexture);
+    expect(dispatchEnvelope).toBeInstanceOf(THREE.CanvasTexture);
     expect(grid).toBeInstanceOf(THREE.CanvasTexture);
     expect(sky.mesh.geometry.attributes['color']).toBeDefined();
 
@@ -62,6 +65,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     fabricLight.dispose();
     tagticsPreview.dispose();
     kanjiPlaque.dispose();
+    dispatchEnvelope.dispose();
     grid.dispose();
     sky.mesh.geometry.dispose();
   });
