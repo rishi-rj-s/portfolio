@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { skillCategories } from '../../data/skills';
 import { StageBridgeService } from '../../services/stage-bridge';
 
@@ -51,41 +51,51 @@ import { StageBridgeService } from '../../services/stage-bridge';
             }
           </div>
 
-          @if (activeCategory(); as cat) {
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base sm:text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="cat.color"></span>
-                  <span>{{ cat.category }}</span>
-                </h3>
-                <span class="font-mono text-xs text-[var(--color-text-muted)]">
-                  {{ cat.items.length }} tools
-                </span>
-              </div>
+          <!-- Stacked grid keeps container height locked to tallest tab so heading & tabs never jump -->
+          <div class="grid grid-cols-1">
+            @for (cat of categories; track cat.category; let i = $index) {
+              @let isActive = bridge.activeSkillCategoryIndex() === i;
+              <div
+                [class.invisible]="!isActive"
+                [class.pointer-events-none]="!isActive"
+                [attr.aria-hidden]="!isActive"
+                [attr.inert]="!isActive ? '' : null"
+                class="col-start-1 row-start-1 space-y-4"
+              >
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base sm:text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" [style.backgroundColor]="cat.color"></span>
+                    <span>{{ cat.category }}</span>
+                  </h3>
+                  <span class="font-mono text-xs text-[var(--color-text-muted)]">
+                    {{ cat.items.length }} tools
+                  </span>
+                </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
-                @for (item of cat.items; track item.name) {
-                  <div class="flex items-start gap-3 border-t border-[var(--color-border)] pt-3">
-                    <div class="w-9 h-9 shrink-0 rounded-md border border-[var(--color-border)] bg-[var(--color-card-solid)] flex items-center justify-center">
-                      <img
-                        [src]="item.logo"
-                        [alt]="item.name"
-                        [class.theme-inverse]="item.invertDark"
-                        class="w-4 h-4 object-contain"
-                        decoding="async"
-                        width="16"
-                        height="16"
-                      />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
+                  @for (item of cat.items; track item.name) {
+                    <div class="flex items-start gap-3 border-t border-[var(--color-border)] pt-3">
+                      <div class="w-9 h-9 shrink-0 rounded-md border border-[var(--color-border)] bg-[var(--color-card-solid)] flex items-center justify-center">
+                        <img
+                          [src]="item.logo"
+                          [alt]="item.name"
+                          [class.theme-inverse]="item.invertDark"
+                          class="w-4 h-4 object-contain"
+                          decoding="async"
+                          width="16"
+                          height="16"
+                        />
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-[var(--color-text)]">{{ item.name }}</div>
+                        <p class="text-xs sm:text-sm text-[var(--color-text-muted)] leading-snug mt-0.5">{{ item.proof }}</p>
+                      </div>
                     </div>
-                    <div class="min-w-0">
-                      <div class="text-sm font-bold text-[var(--color-text)]">{{ item.name }}</div>
-                      <p class="text-xs sm:text-sm text-[var(--color-text-muted)] leading-snug mt-0.5">{{ item.proof }}</p>
-                    </div>
-                  </div>
-                }
+                  }
+                </div>
               </div>
-            </div>
-          }
+            }
+          </div>
         </div>
       </div>
     </section>
@@ -94,10 +104,6 @@ import { StageBridgeService } from '../../services/stage-bridge';
 export class Skills {
   readonly categories = skillCategories;
   readonly bridge = inject(StageBridgeService);
-
-  readonly activeCategory = computed(
-    () => this.categories[this.bridge.activeSkillCategoryIndex()] ?? this.categories[0]
-  );
 
   selectCategory(index: number): void {
     this.bridge.setActiveSkillCategory(index);
