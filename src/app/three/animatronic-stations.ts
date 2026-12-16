@@ -37,7 +37,12 @@ export interface AnimatronicStation {
   applyPalette: (pal: ThemePalette) => void;
 }
 
+export interface StageBuildOptions {
+  lowPower?: boolean;
+}
+
 export interface SharedStageMaterials {
+  lowPower: boolean;
   metal: THREE.MeshStandardMaterial;
   secondaryMetal: THREE.MeshStandardMaterial;
   timber: THREE.MeshStandardMaterial;
@@ -45,7 +50,7 @@ export interface SharedStageMaterials {
   accent: THREE.MeshStandardMaterial;
   glow: THREE.MeshStandardMaterial;
   warm: THREE.MeshStandardMaterial;
-  glass: THREE.MeshPhysicalMaterial;
+  glass: THREE.MeshStandardMaterial;
   glowSpriteTex: THREE.Texture;
   grainBumpTex: THREE.Texture;
   timberDarkTex: THREE.Texture;
@@ -57,8 +62,10 @@ export interface SharedStageMaterials {
 export function createSharedStageMaterials(
   pal: ThemePalette,
   machinedTex: THREE.Texture,
-  glowSpriteTex: THREE.Texture
+  glowSpriteTex: THREE.Texture,
+  options?: StageBuildOptions
 ): SharedStageMaterials {
+  const lowPower = Boolean(options?.lowPower);
   const grainBumpTex = createMicroGrainBumpTexture();
   const timberDarkTex = createTimberGrainTexture(true);
   const timberLightTex = createTimberGrainTexture(false);
@@ -66,17 +73,18 @@ export function createSharedStageMaterials(
   const fabricLightTex = createFabricWeaveTexture(false);
 
   return {
+    lowPower,
     metal: new THREE.MeshStandardMaterial({
       color: pal.metalHex,
       map: machinedTex,
-      bumpMap: grainBumpTex,
+      bumpMap: lowPower ? null : grainBumpTex,
       bumpScale: 0.012,
       metalness: pal.isDark ? 0.62 : 0.36,
       roughness: pal.isDark ? 0.32 : 0.36,
     }),
     secondaryMetal: new THREE.MeshStandardMaterial({
       color: pal.secondaryMetalHex,
-      bumpMap: grainBumpTex,
+      bumpMap: lowPower ? null : grainBumpTex,
       bumpScale: 0.01,
       metalness: pal.isDark ? 0.45 : 0.28,
       roughness: pal.isDark ? 0.48 : 0.42,
@@ -84,7 +92,7 @@ export function createSharedStageMaterials(
     timber: new THREE.MeshStandardMaterial({
       color: pal.isDark ? 0x8f8a82 : 0xb89c7c,
       map: pal.isDark ? timberDarkTex : timberLightTex,
-      bumpMap: pal.isDark ? timberDarkTex : timberLightTex,
+      bumpMap: lowPower ? null : pal.isDark ? timberDarkTex : timberLightTex,
       bumpScale: 0.022,
       metalness: 0.06,
       roughness: 0.72,
@@ -92,7 +100,7 @@ export function createSharedStageMaterials(
     fabric: new THREE.MeshStandardMaterial({
       color: pal.isDark ? 0xb4b8c4 : 0x6b7280,
       map: pal.isDark ? fabricDarkTex : fabricLightTex,
-      bumpMap: pal.isDark ? fabricDarkTex : fabricLightTex,
+      bumpMap: lowPower ? null : pal.isDark ? fabricDarkTex : fabricLightTex,
       bumpScale: 0.018,
       metalness: 0.04,
       roughness: 0.86,
@@ -118,15 +126,23 @@ export function createSharedStageMaterials(
       metalness: 0.48,
       roughness: 0.28,
     }),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: pal.isDark ? 0xe4e4e7 : 0x334155,
-      transparent: true,
-      opacity: pal.isDark ? 0.28 : 0.4,
-      roughness: 0.14,
-      metalness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.12,
-    }),
+    glass: lowPower
+      ? new THREE.MeshStandardMaterial({
+          color: pal.isDark ? 0xe4e4e7 : 0x334155,
+          transparent: true,
+          opacity: pal.isDark ? 0.28 : 0.4,
+          roughness: 0.14,
+          metalness: 0.12,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: pal.isDark ? 0xe4e4e7 : 0x334155,
+          transparent: true,
+          opacity: pal.isDark ? 0.28 : 0.4,
+          roughness: 0.14,
+          metalness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.12,
+        }),
     glowSpriteTex,
     grainBumpTex,
     timberDarkTex,
@@ -153,12 +169,12 @@ export function syncSharedMaterialsPalette(
 
   mats.timber.color.setHex(pal.isDark ? 0x8f8a82 : 0xb89c7c);
   mats.timber.map = pal.isDark ? mats.timberDarkTex : mats.timberLightTex;
-  mats.timber.bumpMap = pal.isDark ? mats.timberDarkTex : mats.timberLightTex;
+  mats.timber.bumpMap = mats.lowPower ? null : pal.isDark ? mats.timberDarkTex : mats.timberLightTex;
   mats.timber.needsUpdate = true;
 
   mats.fabric.color.setHex(pal.isDark ? 0xb4b8c4 : 0x6b7280);
   mats.fabric.map = pal.isDark ? mats.fabricDarkTex : mats.fabricLightTex;
-  mats.fabric.bumpMap = pal.isDark ? mats.fabricDarkTex : mats.fabricLightTex;
+  mats.fabric.bumpMap = mats.lowPower ? null : pal.isDark ? mats.fabricDarkTex : mats.fabricLightTex;
   mats.fabric.needsUpdate = true;
 
   mats.accent.color.setHex(pal.accentHex);
@@ -361,7 +377,7 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   }
   laptop.add(baseBody, palmRest, trackpad, keyWell, hingeBarrel);
 
-  // Shared keycap geometries for minimal draw overhead
+  // Instanced keycaps for minimal draw calls across desktop & mobile
   const keyMat = new THREE.MeshStandardMaterial({
     color: 0x09090c,
     metalness: 0.24,
@@ -369,17 +385,50 @@ function createHeroLaptopStation(mats: SharedStageMaterials, pal: ThemePalette):
   });
   const stdKeyGeo = new THREE.BoxGeometry(0.11, 0.022, 0.1);
   const spaceKeyGeo = new THREE.BoxGeometry(0.48, 0.022, 0.1);
+  const stdKeyMatrices: THREE.Matrix4[] = [];
+  const accentKeyMatrices: THREE.Matrix4[] = [];
+  const keyMatrixTmp = new THREE.Matrix4();
+
   for (let r = 0; r < 4; r++) {
     const rowCols = r === 3 ? 6 : 11;
     for (let c = 0; c < rowCols; c++) {
       const isSpace = r === 3 && c === 2;
       const isAccentKey = (r === 0 && c === 0) || (r === 2 && c === rowCols - 1);
-      const key = new THREE.Mesh(isSpace ? spaceKeyGeo : stdKeyGeo, isAccentKey ? mats.accent : keyMat);
       const xSpan = r === 3 ? 1.38 : 1.48;
       const x = -xSpan / 2 + (c / Math.max(1, rowCols - 1)) * xSpan;
-      key.position.set(x, 0.052, -0.39 + r * 0.135);
-      laptop.add(key);
+      const z = -0.39 + r * 0.135;
+
+      if (isSpace) {
+        const spaceMesh = new THREE.Mesh(spaceKeyGeo, keyMat);
+        spaceMesh.position.set(x, 0.052, z);
+        laptop.add(spaceMesh);
+        continue;
+      }
+
+      keyMatrixTmp.makeTranslation(x, 0.052, z);
+      if (isAccentKey) {
+        accentKeyMatrices.push(keyMatrixTmp.clone());
+      } else {
+        stdKeyMatrices.push(keyMatrixTmp.clone());
+      }
     }
+  }
+
+  if (stdKeyMatrices.length > 0) {
+    const stdKeys = new THREE.InstancedMesh(stdKeyGeo, keyMat, stdKeyMatrices.length);
+    stdKeyMatrices.forEach((m, idx) => stdKeys.setMatrixAt(idx, m));
+    stdKeys.instanceMatrix.needsUpdate = true;
+    stdKeys.computeBoundingBox();
+    stdKeys.computeBoundingSphere();
+    laptop.add(stdKeys);
+  }
+  if (accentKeyMatrices.length > 0) {
+    const accentKeys = new THREE.InstancedMesh(stdKeyGeo, mats.accent, accentKeyMatrices.length);
+    accentKeyMatrices.forEach((m, idx) => accentKeys.setMatrixAt(idx, m));
+    accentKeys.instanceMatrix.needsUpdate = true;
+    accentKeys.computeBoundingBox();
+    accentKeys.computeBoundingSphere();
+    laptop.add(accentKeys);
   }
   const thumbNotch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.024), mats.accent);
   thumbNotch.position.set(0, 0.035, 0.685);
@@ -753,11 +802,17 @@ function createPersonalRoomStation(mats: SharedStageMaterials, pal: ThemePalette
     handle.rotation.z = -Math.PI / 2;
     handle.position.set(0.108, 0.098, 0);
 
-    const espressoMat = new THREE.MeshPhysicalMaterial({
-      color: 0x3b1f0e,
-      roughness: 0.12,
-      clearcoat: 1.0,
-    });
+    const espressoMat = mats.lowPower
+      ? new THREE.MeshStandardMaterial({
+          color: 0x3b1f0e,
+          roughness: 0.12,
+          metalness: 0.08,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0x3b1f0e,
+          roughness: 0.12,
+          clearcoat: 1.0,
+        });
     const brew = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.014, 20), espressoMat);
     brew.position.y = 0.155;
 
@@ -1473,19 +1528,43 @@ function createProjectsDioramaStation(mats: SharedStageMaterials, pal: ThemePale
     const matrix = new THREE.Group();
     matrix.position.y = 0.06;
     const subGeo = new THREE.BoxGeometry(0.135, 0.135, 0.135);
+    const metalCubeMatrices: THREE.Matrix4[] = [];
+    const glowCubeMatrices: THREE.Matrix4[] = [];
+    const cubeMatTmp = new THREE.Matrix4();
     for (let x = -1; x <= 1; x++) {
       for (let y = -1; y <= 1; y++) {
         for (let z = -1; z <= 1; z++) {
           if ((Math.abs(x) + Math.abs(y) + Math.abs(z)) % 2 === 1) continue;
           const isCenter = x === 0 && y === 0 && z === 0;
-          const cube = new THREE.Mesh(
-            subGeo,
-            isCenter ? mats.accent : (x + y + z) % 2 === 0 ? mats.metal : mats.glow
-          );
-          cube.position.set(x * 0.2, y * 0.2, z * 0.2);
-          matrix.add(cube);
+          if (isCenter) {
+            const centerCube = new THREE.Mesh(subGeo, mats.accent);
+            matrix.add(centerCube);
+            continue;
+          }
+          cubeMatTmp.makeTranslation(x * 0.2, y * 0.2, z * 0.2);
+          if ((x + y + z) % 2 === 0) {
+            metalCubeMatrices.push(cubeMatTmp.clone());
+          } else {
+            glowCubeMatrices.push(cubeMatTmp.clone());
+          }
         }
       }
+    }
+    if (metalCubeMatrices.length > 0) {
+      const metalCubes = new THREE.InstancedMesh(subGeo, mats.metal, metalCubeMatrices.length);
+      metalCubeMatrices.forEach((m, idx) => metalCubes.setMatrixAt(idx, m));
+      metalCubes.instanceMatrix.needsUpdate = true;
+      metalCubes.computeBoundingBox();
+      metalCubes.computeBoundingSphere();
+      matrix.add(metalCubes);
+    }
+    if (glowCubeMatrices.length > 0) {
+      const glowCubes = new THREE.InstancedMesh(subGeo, mats.glow, glowCubeMatrices.length);
+      glowCubeMatrices.forEach((m, idx) => glowCubes.setMatrixAt(idx, m));
+      glowCubes.instanceMatrix.needsUpdate = true;
+      glowCubes.computeBoundingBox();
+      glowCubes.computeBoundingSphere();
+      matrix.add(glowCubes);
     }
 
     const axisGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.62, 6);
@@ -1919,10 +1998,13 @@ export interface RunwayAtmosphereHandle {
 export function createRunwayAtmosphere(
   pal: ThemePalette,
   gridTex: THREE.Texture,
-  glowTex?: THREE.Texture
+  glowTex?: THREE.Texture,
+  options?: StageBuildOptions
 ): RunwayAtmosphereHandle {
+  const lowPower = Boolean(options?.lowPower);
   const group = new THREE.Group();
   const visit = getVisitAtmosphere();
+  let activePal = pal;
 
   const floorGeo = new THREE.PlaneGeometry(76, 134);
   const floorMat = new THREE.MeshBasicMaterial({
@@ -1936,7 +2018,8 @@ export function createRunwayAtmosphere(
   floor.position.set(0, -2.35, -35);
   group.add(floor);
 
-  const moteCount = Math.round(90 * visit.fireflyDensity);
+  const baseCount = lowPower ? 32 : 90;
+  const moteCount = Math.round(baseCount * visit.fireflyDensity);
   const positions = new Float32Array(moteCount * 3);
   const basePositions = new Float32Array(moteCount * 3);
   for (let i = 0; i < moteCount; i++) {
@@ -1970,23 +2053,33 @@ export function createRunwayAtmosphere(
     group,
     update: (time, reducedMotion) => {
       if (reducedMotion) return;
-      const posAttr = moteGeo.attributes['position'] as THREE.BufferAttribute;
       const speed = visit.driftSpeed;
-      for (let i = 0; i < moteCount; i++) {
-        const bx = basePositions[i * 3];
-        const by = basePositions[i * 3 + 1];
-        const bz = basePositions[i * 3 + 2];
-        posAttr.setXYZ(
-          i,
-          bx + Math.sin(time * speed + i * 0.8) * 0.24,
-          by + Math.sin(time * (speed * 1.35) + i * 1.3) * 0.18,
-          bz + Math.cos(time * (speed * 0.7) + i * 0.5) * 0.18
+      if (lowPower) {
+        // GPU-friendly group drift on mobile without per-frame vertex buffer uploads
+        motes.position.set(
+          Math.sin(time * speed) * 0.22,
+          Math.sin(time * (speed * 1.35)) * 0.16,
+          Math.cos(time * (speed * 0.7)) * 0.16
         );
+      } else {
+        const posAttr = moteGeo.attributes['position'] as THREE.BufferAttribute;
+        for (let i = 0; i < moteCount; i++) {
+          const bx = basePositions[i * 3];
+          const by = basePositions[i * 3 + 1];
+          const bz = basePositions[i * 3 + 2];
+          posAttr.setXYZ(
+            i,
+            bx + Math.sin(time * speed + i * 0.8) * 0.24,
+            by + Math.sin(time * (speed * 1.35) + i * 1.3) * 0.18,
+            bz + Math.cos(time * (speed * 0.7) + i * 0.5) * 0.18
+          );
+        }
+        posAttr.needsUpdate = true;
       }
-      posAttr.needsUpdate = true;
-      moteMat.opacity = (pal.isDark ? 0.34 : 0.24) + Math.sin(time * 1.1) * 0.08;
+      moteMat.opacity = (activePal.isDark ? 0.34 : 0.24) + Math.sin(time * 1.1) * 0.08;
     },
     applyPalette: (nextPal, nextGridTex) => {
+      activePal = nextPal;
       floorMat.map = nextGridTex;
       floorMat.opacity = nextPal.isDark ? 0.58 : 0.65;
       floorMat.needsUpdate = true;

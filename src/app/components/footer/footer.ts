@@ -10,13 +10,13 @@ import { getVisitAtmosphere } from '../../utils/inaka-easter-egg';
       <div
         role="status"
         aria-live="polite"
-        class="fixed bottom-5 left-5 z-40 max-w-sm px-3.5 py-2 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-card-solid)]/95 text-[11px] font-mono text-[var(--color-text-secondary)] shadow-xl backdrop-blur-md pointer-events-none"
+        class="fixed bottom-5 left-5 z-40 max-w-sm px-3.5 py-2 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-card-solid)]/98 md:bg-[var(--color-card-solid)]/95 text-[11px] font-mono text-[var(--color-text-secondary)] shadow-xl md:backdrop-blur-md pointer-events-none"
       >
         <span class="text-[var(--color-primary)] mr-1.5">◈</span>{{ whisper }}
       </div>
     }
 
-    <footer class="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-background)]/90 backdrop-blur-md py-6">
+    <footer class="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-background)]/96 md:bg-[var(--color-background)]/90 md:backdrop-blur-md py-6">
       <div class="w-full px-5 sm:px-8 md:px-12 xl:px-16 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[var(--color-text-muted)]">
         <p class="flex items-center gap-2">
           <span>© {{ currentYear }} Rishiraj Sajeev</span>

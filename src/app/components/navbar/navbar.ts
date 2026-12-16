@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Theme } from '../../services/theme';
@@ -18,7 +28,7 @@ import { RESUME_DOCS } from '../../data/profile';
         <nav
           aria-label="Primary navigation"
           style="box-shadow: var(--shadow-nav);"
-          class="relative px-3.5 sm:px-5 h-14 md:h-[60px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)]/82 backdrop-blur-2xl flex items-center justify-between gap-3 transition-colors"
+          class="relative px-3.5 sm:px-5 h-14 md:h-[60px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)]/94 md:bg-[var(--color-background)]/82 md:backdrop-blur-2xl flex items-center justify-between gap-3 transition-colors"
         >
           <!-- Brand Mark: Delicate Calligraphy Signature (subdued on Hero to avoid competing with H1) -->
           <a
@@ -147,8 +157,9 @@ import { RESUME_DOCS } from '../../data/profile';
           <!-- Integrated bottom scroll-progress seam inside floating rail -->
           <div class="pointer-events-none absolute left-4 right-4 bottom-0 h-[2px] rounded-full overflow-hidden" aria-hidden="true">
             <div
+              #scrollProgressBar
               class="h-full w-full origin-left bg-[var(--color-primary)] transition-colors"
-              style="transform: scaleX(var(--scroll-progress, 0));"
+              style="transform: scaleX(0);"
             ></div>
           </div>
         </nav>
@@ -158,7 +169,7 @@ import { RESUME_DOCS } from '../../data/profile';
           <div
             role="dialog"
             aria-label="Download resume formats"
-            class="absolute right-0 top-full mt-2.5 w-68 border border-[var(--color-border)] bg-[var(--color-card-solid)]/95 backdrop-blur-2xl shadow-2xl rounded-2xl p-3.5 space-y-1.5"
+            class="absolute right-0 top-full mt-2.5 w-68 border border-[var(--color-border)] bg-[var(--color-card-solid)]/98 md:bg-[var(--color-card-solid)]/95 md:backdrop-blur-2xl shadow-2xl rounded-2xl p-3.5 space-y-1.5"
           >
             <div class="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
               <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-text-muted)] font-bold">
@@ -194,7 +205,7 @@ import { RESUME_DOCS } from '../../data/profile';
 
         <!-- Floating Mobile Navigation Drawer -->
         @if (mobileMenuOpen()) {
-          <div class="md:hidden mt-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/95 backdrop-blur-2xl shadow-2xl px-5 py-4 space-y-1">
+          <div class="md:hidden mt-2.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-solid)]/98 shadow-2xl px-5 py-4 space-y-1">
             @for (item of navLinks; track item.id) {
               <a
                 [href]="item.href"
@@ -232,7 +243,23 @@ export class Navbar {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
+  private readonly scrollProgressBarRef = viewChild<ElementRef<HTMLElement>>('scrollProgressBar');
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly mobileMenuOpen = signal(false);
+
+  constructor() {
+    afterNextRender(() => {
+      if (!this.isBrowser) return;
+      const unregister = this.bridge.registerScrollProgressSink((progress) => {
+        const el = this.scrollProgressBarRef()?.nativeElement;
+        if (el) {
+          el.style.transform = `scaleX(${progress.toFixed(4)})`;
+        }
+      });
+      this.destroyRef.onDestroy(unregister);
+    });
+  }
   readonly resumeOpen = signal(false);
   readonly resumes = RESUME_DOCS;
 

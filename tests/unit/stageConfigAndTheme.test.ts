@@ -4,6 +4,7 @@ import {
   THEME_PALETTES,
   clamp01,
   normalizeThemeOption,
+  resolveStageQualityProfile,
   shouldResizeWebGLCanvas,
 } from '../../src/app/core/portfolio-stage.config';
 import {
@@ -84,5 +85,23 @@ describe('Portfolio Stage Config & 2-Theme Palette', () => {
     expect(shouldResizeWebGLCanvas(390, 600, 390, 844, true)).toBe(true);
     // Desktop window resize -> always resize!
     expect(shouldResizeWebGLCanvas(1440, 900, 1440, 860, false)).toBe(true);
+  });
+
+  it('selects lightweight WebGL quality profile for mobile/small viewports and full quality for desktop', () => {
+    const mobileProfile = resolveStageQualityProfile(390, true, 3, 6);
+    expect(mobileProfile.lowPower).toBe(true);
+    expect(mobileProfile.antialias).toBe(false);
+    expect(mobileProfile.enableBumpMaps).toBe(false);
+    expect(mobileProfile.maxPixelRatio).toBeLessThanOrEqual(1.2);
+
+    const narrowViewportProfile = resolveStageQualityProfile(480, false, 2, 8);
+    expect(narrowViewportProfile.lowPower).toBe(true);
+    expect(narrowViewportProfile.antialias).toBe(false);
+
+    const desktopProfile = resolveStageQualityProfile(1440, false, 2, 8);
+    expect(desktopProfile.lowPower).toBe(false);
+    expect(desktopProfile.antialias).toBe(true);
+    expect(desktopProfile.enableBumpMaps).toBe(true);
+    expect(desktopProfile.maxPixelRatio).toBe(1.5);
   });
 });

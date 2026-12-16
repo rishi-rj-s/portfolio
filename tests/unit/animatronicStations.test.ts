@@ -136,4 +136,33 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     machinedLight.dispose();
     grid.dispose();
   });
+
+  it('builds lowPower materials and runway without bump maps or clearcoat overhead', () => {
+    const pal = THEME_PALETTES.obsidian;
+    const glow = createGlowSpriteTexture();
+    const machinedDark = createMachinedSurfaceTexture(true);
+    const grid = createRunwayGridTexture(true);
+
+    const lowMats = createSharedStageMaterials(pal, machinedDark, glow, { lowPower: true });
+    expect(lowMats.lowPower).toBe(true);
+    expect(lowMats.metal.bumpMap).toBeNull();
+    expect(lowMats.timber.bumpMap).toBeNull();
+    expect(lowMats.glass.type).toBe('MeshStandardMaterial');
+
+    const lowRunway = createRunwayAtmosphere(pal, grid, glow, { lowPower: true });
+    expect(() => lowRunway.update(1.2, false)).not.toThrow();
+
+    syncSharedMaterialsPalette(lowMats, THEME_PALETTES.daylight, machinedDark);
+    expect(lowMats.timber.bumpMap).toBeNull();
+    expect(lowMats.fabric.bumpMap).toBeNull();
+
+    lowMats.grainBumpTex.dispose();
+    lowMats.timberDarkTex.dispose();
+    lowMats.timberLightTex.dispose();
+    lowMats.fabricDarkTex.dispose();
+    lowMats.fabricLightTex.dispose();
+    glow.dispose();
+    machinedDark.dispose();
+    grid.dispose();
+  });
 });
