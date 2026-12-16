@@ -267,15 +267,15 @@ export function createRunwayGridTexture(isDark: boolean): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(512, 512);
   if (ctx) {
     ctx.clearRect(0, 0, 512, 512);
-    const primaryStroke = isDark ? 'rgba(229, 193, 88, 0.075)' : 'rgba(24, 24, 27, 0.095)';
-    const subtleStroke = isDark ? 'rgba(250, 250, 250, 0.035)' : 'rgba(15, 118, 110, 0.07)';
+    const primaryStroke = isDark ? 'rgba(229, 193, 88, 0.24)' : 'rgba(24, 24, 27, 0.095)';
+    const subtleStroke = isDark ? 'rgba(244, 226, 161, 0.12)' : 'rgba(15, 118, 110, 0.07)';
 
     // Seamless periodic topographic contour ribbons along Y
     const contourCount = 14;
     for (let i = 0; i < contourCount; i++) {
       const baseX = (i / contourCount) * 512;
       ctx.strokeStyle = i % 3 === 0 ? primaryStroke : subtleStroke;
-      ctx.lineWidth = i % 3 === 0 ? 1.4 : 0.9;
+      ctx.lineWidth = i % 3 === 0 ? 1.5 : 1.0;
       ctx.beginPath();
       for (let y = 0; y <= 512; y += 8) {
         const theta = (y / 512) * Math.PI * 2;
@@ -290,8 +290,8 @@ export function createRunwayGridTexture(isDark: boolean): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Subtle elevation elevation ticks on major contours
-    ctx.fillStyle = isDark ? 'rgba(229, 193, 88, 0.14)' : 'rgba(24, 24, 27, 0.12)';
+    // Subtle elevation ticks on major contours
+    ctx.fillStyle = isDark ? 'rgba(229, 193, 88, 0.36)' : 'rgba(24, 24, 27, 0.12)';
     for (let k = 0; k < 6; k++) {
       const rx = 64 + ((k * 89) % 384);
       const ry = 48 + ((k * 137) % 416);

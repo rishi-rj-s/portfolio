@@ -2314,7 +2314,7 @@ export function createRunwayAtmosphere(
   const floorMat = new THREE.MeshBasicMaterial({
     map: gridTex,
     transparent: true,
-    opacity: pal.isDark ? 0.58 : 0.65,
+    opacity: pal.isDark ? 0.8 : 0.65,
     depthWrite: false,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -2385,7 +2385,7 @@ export function createRunwayAtmosphere(
     applyPalette: (nextPal, nextGridTex) => {
       activePal = nextPal;
       floorMat.map = nextGridTex;
-      floorMat.opacity = nextPal.isDark ? 0.58 : 0.65;
+      floorMat.opacity = nextPal.isDark ? 0.8 : 0.65;
       floorMat.needsUpdate = true;
       moteMat.color.setHex(nextPal.particleHex);
       moteMat.opacity = nextPal.isDark ? 0.42 : 0.26;
