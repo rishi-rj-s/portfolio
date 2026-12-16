@@ -373,13 +373,22 @@ export function createLaptopCodeScreenTexture(): THREE.CanvasTexture {
       { segments: [['  streamEvents(channel: ', '#71717a'], ['SignalChannel', '#e5c158'], [') {', '#71717a']] },
       { segments: [['    return ', '#71717a'], ['this.bus.subscribe(channel);', '#fafafa']] },
       { segments: [['  }', '#71717a']] },
-      { segments: [['}', '#71717a']] },
     ];
+
+    // Active line highlight & right-hand code minimap
+    ctx.fillStyle = 'rgba(229, 193, 88, 0.08)';
+    ctx.fillRect(109, 220, 355, 19);
+    ctx.fillStyle = '#08080b';
+    ctx.fillRect(464, 25, 48, 220);
+    for (let m = 0; m < 18; m++) {
+      ctx.fillStyle = m % 4 === 0 ? 'rgba(229, 193, 88, 0.48)' : 'rgba(161, 161, 170, 0.28)';
+      ctx.fillRect(470, 36 + m * 10, 14 + ((m * 11) % 22), 3);
+    }
 
     ctx.font = '11px monospace';
     lines.forEach((line, rowIdx) => {
-      const y = 52 + rowIdx * 20;
-      ctx.fillStyle = '#3f3f46';
+      const y = 50 + rowIdx * 18;
+      ctx.fillStyle = rowIdx === 9 ? '#e5c158' : '#3f3f46';
       ctx.fillText(String(rowIdx + 1).padStart(2, '0'), 118, y);
 
       let x = 144;
@@ -393,6 +402,17 @@ export function createLaptopCodeScreenTexture(): THREE.CanvasTexture {
         ctx.fillRect(x + 4, y - 10, 6, 13);
       }
     });
+
+    // Integrated terminal drawer
+    ctx.fillStyle = '#08080b';
+    ctx.fillRect(109, 246, 403, 52);
+    ctx.fillStyle = '#27272a';
+    ctx.fillRect(109, 246, 403, 1);
+    ctx.fillStyle = '#71717a';
+    ctx.font = '600 9px monospace';
+    ctx.fillText('TERMINAL', 120, 261);
+    ctx.fillStyle = '#10b981';
+    ctx.fillText('✓ 14/14 unit tests · RLS verified · 0ms cross-tenant leak', 120, 281);
 
     // Bottom status bar
     ctx.fillStyle = '#0c0c10';
@@ -589,6 +609,552 @@ export function createDispatchEnvelopeTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#fafafa';
     ctx.font = '700 12px ui-monospace, monospace';
     ctx.fillText('DIRECT LINE · OPEN', 76, 263);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createKeycapTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(64, 64);
+  if (ctx) {
+    ctx.fillStyle = '#111216';
+    ctx.fillRect(0, 0, 64, 64);
+    const grad = ctx.createRadialGradient(32, 32, 6, 32, 32, 34);
+    grad.addColorStop(0, '#191b22');
+    grad.addColorStop(0.75, '#0e0f13');
+    grad.addColorStop(1, '#070709');
+    ctx.fillStyle = grad;
+    ctx.fillRect(4, 4, 56, 56);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(5, 5, 54, 54);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createDeskMatTexture(isDark: boolean): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 160);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#14161d' : '#353a45';
+    ctx.fillRect(0, 0, 256, 160);
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.04)';
+    for (let y = 0; y < 160; y += 3) {
+      ctx.fillRect(0, y, 256, 1);
+    }
+    ctx.strokeStyle = isDark ? 'rgba(229, 193, 88, 0.35)' : 'rgba(250, 246, 238, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(10, 10, 236, 140);
+    ctx.setLineDash([]);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createBookPagesTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#e7dfd0';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y += 3) {
+      ctx.fillStyle = y % 6 === 0 ? 'rgba(120, 106, 86, 0.24)' : 'rgba(255, 252, 245, 0.45)';
+      ctx.fillRect(0, y, 128, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createBookCoverTexture(baseHex: string, foilHex: string, titleLine: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 192);
+  if (ctx) {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 128, 192);
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let y = 0; y < 192; y += 4) {
+      ctx.fillRect(0, y, 128, 1);
+    }
+    // Spine hinge & debossed cover frame
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(14, 0, 4, 192);
+    ctx.strokeStyle = foilHex;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 18, 86, 156);
+    ctx.fillStyle = foilHex;
+    ctx.fillRect(36, 52, 62, 4);
+    ctx.font = '700 11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(titleLine, 67, 84);
+    ctx.fillRect(46, 102, 42, 2);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createQuiltedMattressTexture(isDark: boolean): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#d8d9df' : '#f5f1e8';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = isDark ? 'rgba(30, 32, 40, 0.16)' : 'rgba(82, 82, 91, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = -128; i < 256; i += 24) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + 128, 128);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(i + 128, 0);
+      ctx.lineTo(i, 128);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 4);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createCeramicGlazeTexture(isDark: boolean): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#272933' : '#ebe4d8';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 160; i++) {
+      const x = (i * 53) % 126;
+      const y = (i * 89) % 126;
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(60, 48, 36, 0.08)';
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.fillStyle = isDark ? 'rgba(229, 193, 88, 0.25)' : 'rgba(224, 79, 51, 0.22)';
+    ctx.fillRect(0, 12, 128, 4);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createEspressoCremaTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+    grad.addColorStop(0, '#c88c4b');
+    grad.addColorStop(0.55, '#8a4f23');
+    grad.addColorStop(0.85, '#4b260f');
+    grad.addColorStop(1, '#2c1507');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+
+    // Subtle steamed milk rosetta swirl
+    ctx.fillStyle = 'rgba(248, 236, 214, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(54, 60, 16, 11, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(74, 60, 16, 11, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(48, 66);
+    ctx.quadraticCurveTo(64, 92, 80, 66);
+    ctx.fill();
+
+    // Micro crema bubbles
+    ctx.fillStyle = 'rgba(245, 214, 168, 0.45)';
+    for (let b = 0; b < 24; b++) {
+      const a = b * 0.78;
+      const r = 34 + (b % 5) * 5;
+      ctx.fillRect(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 2, 2);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createWaferBiscuitTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#d49a54';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = 'rgba(110, 58, 18, 0.45)';
+    ctx.lineWidth = 2;
+    for (let i = 8; i < 128; i += 16) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, 128);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i);
+      ctx.lineTo(128, i);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createOnigiriRiceTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#f4f0e6';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 140; i++) {
+      const x = (i * 37) % 122;
+      const y = (i * 61) % 122;
+      ctx.fillStyle = i % 11 === 0 ? '#27272a' : 'rgba(214, 204, 184, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(x + 3, y + 3, 3.2, 1.8, (i % 6) * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createNoriTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(64, 64);
+  if (ctx) {
+    ctx.fillStyle = '#121a14';
+    ctx.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(34, 62, 42, 0.4)' : 'rgba(8, 12, 10, 0.45)';
+      ctx.fillRect((i * 19) % 62, (i * 29) % 62, 2, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createShojiLanternTexture(accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 72);
+    grad.addColorStop(0, '#fff7dc');
+    grad.addColorStop(0.6, '#f6d88b');
+    grad.addColorStop(1, accentHex);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+
+    // Delicate washi paper fibers
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 0.8;
+    for (let f = 0; f < 22; f++) {
+      const fx = (f * 41) % 120;
+      const fy = (f * 67) % 120;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + 10, fy + ((f % 3) - 1) * 6);
+      ctx.stroke();
+    }
+
+    // Kumiko wooden lattice grid
+    ctx.strokeStyle = '#1f1b16';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 124, 124);
+    ctx.lineWidth = 2.5;
+    for (const p of [42, 86]) {
+      ctx.beginPath();
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, 128);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, p);
+      ctx.lineTo(128, p);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createBentoCrestTexture(accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 192);
+  if (ctx) {
+    ctx.fillStyle = '#0c0d11';
+    ctx.fillRect(0, 0, 256, 192);
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, 232, 168);
+    ctx.strokeStyle = 'rgba(229, 193, 88, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(20, 20, 216, 152);
+
+    // Subtle geometric kamon crest in center
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(128, 96, 36, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(128, 96, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(128, 60);
+    ctx.lineTo(128, 132);
+    ctx.moveTo(92, 96);
+    ctx.lineTo(164, 96);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createServerRackTexture(accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 96);
+  if (ctx) {
+    ctx.fillStyle = '#14161c';
+    ctx.fillRect(0, 0, 256, 96);
+    ctx.strokeStyle = '#272a34';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2, 2, 252, 92);
+
+    // Ventilation louvers
+    ctx.fillStyle = '#090a0d';
+    for (let x = 16; x < 120; x += 10) {
+      ctx.fillRect(x, 20, 5, 56);
+    }
+    // Drive bays & ports
+    ctx.fillStyle = '#20232d';
+    ctx.fillRect(136, 20, 64, 56);
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(214, 24, 18, 10);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath();
+    ctx.arc(224, 58, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createContainerCrateTexture(accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#1f242e';
+    ctx.fillRect(0, 0, 128, 128);
+    // Corrugated steel ribs
+    for (let x = 6; x < 128; x += 12) {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(x, 0, 4, 128);
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.fillRect(x + 4, 0, 3, 128);
+    }
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(12, 16, 46, 12);
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, 120, 120);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createTurntableDeckTexture(isDark: boolean, accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(512, 512);
+  if (ctx) {
+    const cx = 256;
+    const cy = 256;
+    ctx.fillStyle = isDark ? '#121318' : '#30343f';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Concentric lathe grooves
+    for (let r = 36; r < 248; r += 10) {
+      ctx.strokeStyle = r % 40 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.03)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Precision degree ticks around perimeter
+    ctx.strokeStyle = accentHex;
+    for (let deg = 0; deg < 360; deg += 6) {
+      const a = (deg * Math.PI) / 180;
+      const major = deg % 72 === 0;
+      const r0 = major ? 216 : 230;
+      const r1 = 244;
+      ctx.lineWidth = major ? 2.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createBiogasTankTexture(isDark: boolean, accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 128);
+  if (ctx) {
+    ctx.fillStyle = isDark ? '#1c2028' : '#3d4552';
+    ctx.fillRect(0, 0, 256, 128);
+    // Welded steel panel seams & rivets
+    ctx.strokeStyle = 'rgba(0,0,0,0.38)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < 256; x += 64) {
+      ctx.strokeRect(x, 0, 64, 128);
+    }
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 56, 256, 10);
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(0, 68, 256, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let x = 8; x < 256; x += 32) {
+      ctx.fillRect(x, 12, 3, 3);
+      ctx.fillRect(x, 112, 3, 3);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createRotaryDialTexture(isDark: boolean, accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 256);
+  if (ctx) {
+    const cx = 128;
+    const cy = 128;
+    ctx.fillStyle = isDark ? '#14151a' : '#262932';
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+    ctx.font = '700 18px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    digits.forEach((d, i) => {
+      const angle = (i / 10) * Math.PI * 1.7 + 0.35;
+      const x = cx + Math.sin(angle) * 86;
+      const y = cy + Math.cos(angle) * 86;
+      ctx.fillStyle = '#f4f0e6';
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#09090b';
+      ctx.fillText(d, x, y + 1);
+    });
+
+    ctx.fillStyle = '#fafafa';
+    ctx.font = '700 11px ui-monospace, monospace';
+    ctx.fillText('DIRECT', cx, cy - 8);
+    ctx.fillStyle = accentHex;
+    ctx.fillText('LINE 01', cx, cy + 9);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createBrassPlaqueTexture(text: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 64);
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 256, 64);
+    grad.addColorStop(0, '#c89f3d');
+    grad.addColorStop(0.5, '#f0d27a');
+    grad.addColorStop(1, '#b68c2e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.strokeStyle = '#3b2c0a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 248, 56);
+    ctx.fillStyle = '#18140c';
+    ctx.font = '700 20px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 33);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createSpeakerGrilleTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    ctx.fillStyle = '#1c1d24';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = '#070709';
+    for (let ring = 1; ring <= 4; ring++) {
+      const r = ring * 12;
+      const count = ring * 6;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.beginPath();
+    ctx.arc(64, 64, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createWaxSealTexture(accentHex: string): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(128, 128);
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    grad.addColorStop(0, accentHex);
+    grad.addColorStop(0.75, '#9c2d1f');
+    grad.addColorStop(1, '#58150e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = 'rgba(255, 240, 200, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(64, 64, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 240, 200, 0.88)';
+    ctx.font = '700 44px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('R', 64, 66);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -8,18 +8,38 @@ import {
   syncSharedMaterialsPalette,
 } from '../../src/app/three/animatronic-stations';
 import {
+  createBentoCrestTexture,
+  createBiogasTankTexture,
+  createBookCoverTexture,
+  createBookPagesTexture,
+  createBrassPlaqueTexture,
+  createCeramicGlazeTexture,
+  createContainerCrateTexture,
+  createDeskMatTexture,
   createDispatchEnvelopeTexture,
+  createEspressoCremaTexture,
   createFabricWeaveTexture,
   createGlowSpriteTexture,
   createKanjiPlaqueTexture,
+  createKeycapTexture,
   createLaptopCodeScreenTexture,
   createMachinedSurfaceTexture,
   createMicroGrainBumpTexture,
+  createNoriTexture,
+  createOnigiriRiceTexture,
+  createQuiltedMattressTexture,
+  createRotaryDialTexture,
   createRunwayGridTexture,
+  createServerRackTexture,
+  createShojiLanternTexture,
   createSignpostBladeTexture,
   createSkyDome,
+  createSpeakerGrilleTexture,
   createTagticsPreviewTexture,
   createTimberGrainTexture,
+  createTurntableDeckTexture,
+  createWaferBiscuitTexture,
+  createWaxSealTexture,
 } from '../../src/app/three/stage-textures';
 import { getVisitAtmosphere } from '../../src/app/utils/inaka-easter-egg';
 
@@ -37,6 +57,32 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     const dispatchEnvelope = createDispatchEnvelopeTexture();
     const grid = createRunwayGridTexture(false);
     const sky = createSkyDome(THEME_PALETTES.obsidian);
+    const detailTextures = [
+      createKeycapTexture(),
+      createDeskMatTexture(true),
+      createBookPagesTexture(),
+      createBookCoverTexture('#181b22', '#e5c158', 'SYSTEMS'),
+      createQuiltedMattressTexture(true),
+      createCeramicGlazeTexture(false),
+      createEspressoCremaTexture(),
+      createWaferBiscuitTexture(),
+      createOnigiriRiceTexture(),
+      createNoriTexture(),
+      createShojiLanternTexture('#e5c158'),
+      createBentoCrestTexture('#e5c158'),
+      createServerRackTexture('#10b981'),
+      createContainerCrateTexture('#f59e0b'),
+      createTurntableDeckTexture(true, '#e5c158'),
+      createBiogasTankTexture(true, '#e5c158'),
+      createRotaryDialTexture(true, '#e5c158'),
+      createBrassPlaqueTexture('RISHIRAJ · 01'),
+      createSpeakerGrilleTexture(),
+      createWaxSealTexture('#e5c158'),
+    ];
+    for (const tex of detailTextures) {
+      expect(tex).toBeInstanceOf(THREE.CanvasTexture);
+      tex.dispose();
+    }
 
     expect(glow).toBeInstanceOf(THREE.CanvasTexture);
     expect(laptopScreen).toBeInstanceOf(THREE.CanvasTexture);
@@ -131,6 +177,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     mats.timberLightTex.dispose();
     mats.fabricDarkTex.dispose();
     mats.fabricLightTex.dispose();
+    mats.bookPagesTex.dispose();
     glow.dispose();
     machinedDark.dispose();
     machinedLight.dispose();
@@ -161,6 +208,7 @@ describe('Procedural 3D Animatronic Stations & Stage Textures', () => {
     lowMats.timberLightTex.dispose();
     lowMats.fabricDarkTex.dispose();
     lowMats.fabricLightTex.dispose();
+    lowMats.bookPagesTex.dispose();
     glow.dispose();
     machinedDark.dispose();
     grid.dispose();
