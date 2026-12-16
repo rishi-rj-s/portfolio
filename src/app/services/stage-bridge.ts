@@ -13,6 +13,27 @@ export class StageBridgeService {
   readonly secretWhisper = signal<string | null>(null);
 
   private whisperTimer: ReturnType<typeof setTimeout> | null = null;
+  private scrollProgressSink: ((progress: number) => void) | null = null;
+  private lastScrollProgress = -1;
+
+  registerScrollProgressSink(sink: (progress: number) => void): () => void {
+    this.scrollProgressSink = sink;
+    if (this.lastScrollProgress >= 0) {
+      sink(this.lastScrollProgress);
+    }
+    return () => {
+      if (this.scrollProgressSink === sink) {
+        this.scrollProgressSink = null;
+      }
+    };
+  }
+
+  setScrollProgress(progress: number): void {
+    const clamped = Math.min(1, Math.max(0, progress));
+    if (Math.abs(clamped - this.lastScrollProgress) < 0.0005) return;
+    this.lastScrollProgress = clamped;
+    this.scrollProgressSink?.(clamped);
+  }
 
   setActiveChapter(index: number): void {
     if (this.activeChapterIndex() !== index) {

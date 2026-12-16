@@ -148,24 +148,35 @@ test.describe('Sequential 3D Portfolio E2E', () => {
 
     await scrollToSection(page, '#skills');
     await assertFitsDesktopViewport(page, '#skills', isDesktop);
-    await expect(page.getByRole('heading', { name: /Technical Skills/i })).toBeVisible();
+    const skillsHeading = page.getByRole('heading', { name: /Technical Skills/i });
+    await expect(skillsHeading).toBeVisible();
+    const skillsHeadingY0 = (await skillsHeading.boundingBox())!.y;
+    await page.getByRole('tab', { name: /Realtime \(shipped\)/i }).click();
+    await expect(page.getByText('Redis Pub/Sub')).toBeVisible();
+    expect(Math.abs((await skillsHeading.boundingBox())!.y - skillsHeadingY0)).toBeLessThanOrEqual(1);
     await page.getByRole('tab', { name: /Database & Security/i }).click();
     await expect(page.getByText('RLS multi-tenant isolation designed for Tagtics.')).toBeVisible();
+    expect(Math.abs((await skillsHeading.boundingBox())!.y - skillsHeadingY0)).toBeLessThanOrEqual(1);
     await page.getByRole('tab', { name: /Frontend Engineering/i }).click();
     await expect(page.getByText('Angular v20')).toBeVisible();
+    expect(Math.abs((await skillsHeading.boundingBox())!.y - skillsHeadingY0)).toBeLessThanOrEqual(1);
     await maybeShot(page, testInfo.project.name, '05-skills');
 
     await scrollToSection(page, '#projects');
     await assertFitsDesktopViewport(page, '#projects', isDesktop);
-    await expect(page.getByRole('heading', { name: /Featured\s+Projects/i })).toBeVisible();
+    const projectsHeading = page.getByRole('heading', { name: /Featured\s+Projects/i });
+    await expect(projectsHeading).toBeVisible();
+    const projectsHeadingY0 = (await projectsHeading.boundingBox())!.y;
     await page.getByRole('tab', { name: /KanjiQuest N4 & N5/i }).click();
     await expect(page.getByText(/Project 05 active/i)).toBeVisible();
+    expect(Math.abs((await projectsHeading.boundingBox())!.y - projectsHeadingY0)).toBeLessThanOrEqual(1);
     await expect(page.locator('a[href="https://github.com/rishi-rj-s/learnJapanese3d"]')).toBeVisible();
     await page.waitForTimeout(550);
     await maybeShot(page, testInfo.project.name, '07b-projects-kanjiquest');
 
     await page.getByRole('tab', { name: /Tagtics/i }).click();
     await expect(page.getByText(/Project 02 active/i)).toBeVisible();
+    expect(Math.abs((await projectsHeading.boundingBox())!.y - projectsHeadingY0)).toBeLessThanOrEqual(1);
     await page.waitForTimeout(550);
     await maybeShot(page, testInfo.project.name, '06-projects-obsidian');
 

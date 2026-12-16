@@ -18,6 +18,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   PORTFOLIO_CHAPTERS,
   THEME_PALETTES,
+  type StageQualityProfile,
+  resolveStageQualityProfile,
   shouldResizeWebGLCanvas,
 } from '../core/portfolio-stage.config';
 import { computeCalibratedStationProgress, computeSequentialCameraPose } from './stage-spline';
@@ -113,6 +115,7 @@ export class SequentialStageComponent implements OnDestroy {
   private reducedMotion = false;
   private lastReportedChapter = -1;
   private lastMeasuredScrollHeight = 0;
+  private lastMeasuredMaxScroll = 1;
   private chapterAnchors: number[] = [];
   private stationSlotTargets: ({
     x: number;
@@ -123,6 +126,13 @@ export class SequentialStageComponent implements OnDestroy {
   } | null)[] = [];
   private stationMeshBounds: { w: number; h: number; centerX: number; centerY: number }[] = [];
   private bodyResizeObserver: ResizeObserver | null = null;
+  private resizeObserverRafId = 0;
+  private anchorsDirty = true;
+  private quality: StageQualityProfile | null = null;
+  private currentPixelRatio = 1;
+  private lastRafTs = 0;
+  private perfSampleMs = 0;
+  private perfSampleCount = 0;
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -154,13 +164,30 @@ export class SequentialStageComponent implements OnDestroy {
     const canvas = this.canvasRef()?.nativeElement;
     if (!canvas || this.destroyed) return;
 
+    const shell = canvas.parentElement;
+    const initW = shell?.clientWidth || window.innerWidth || 1280;
+    const initH = shell?.clientHeight || window.innerHeight || 800;
+    this.lastViewportW = initW;
+    this.lastViewportH = initH;
+
+    const isTouch =
+      window.matchMedia?.('(pointer: coarse)')?.matches || (navigator.maxTouchPoints ?? 0) > 0;
+    const quality = resolveStageQualityProfile(
+      initW,
+      isTouch,
+      window.devicePixelRatio || 1,
+      navigator.hardwareConcurrency || 8
+    );
+    this.quality = quality;
+    this.currentPixelRatio = quality.maxPixelRatio;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: true,
+        antialias: quality.antialias,
         alpha: false,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -169,13 +196,7 @@ export class SequentialStageComponent implements OnDestroy {
       return;
     }
 
-    const shell = canvas.parentElement;
-    const initW = shell?.clientWidth || window.innerWidth || 1280;
-    const initH = shell?.clientHeight || window.innerHeight || 800;
-    this.lastViewportW = initW;
-    this.lastViewportH = initH;
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(this.currentPixelRatio);
     renderer.setSize(initW, initH, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -187,13 +208,15 @@ export class SequentialStageComponent implements OnDestroy {
     scene.fog = new THREE.FogExp2(pal.fogHex, 0.048);
 
     // Studio IBL reflections so brushed metallic bevels and glass refractions pop cleanly
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
-    scene.environment = this.envRenderTarget.texture;
-    (scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.62;
-    roomEnv.dispose();
-    pmrem.dispose();
+    if (quality.enableEnvironment) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
+      scene.environment = this.envRenderTarget.texture;
+      (scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = pal.isDark ? 0.65 : 0.62;
+      roomEnv.dispose();
+      pmrem.dispose();
+    }
 
     this.scene = scene;
 
@@ -237,10 +260,14 @@ export class SequentialStageComponent implements OnDestroy {
     this.skyHandle = createSkyDome(pal);
     scene.add(this.skyHandle.mesh);
 
-    this.runwayHandle = createRunwayAtmosphere(pal, activeGrid, this.glowTex);
+    this.runwayHandle = createRunwayAtmosphere(pal, activeGrid, this.glowTex, {
+      lowPower: quality.lowPower,
+    });
     scene.add(this.runwayHandle.group);
 
-    this.mats = createSharedStageMaterials(pal, activeMachined, this.glowTex);
+    this.mats = createSharedStageMaterials(pal, activeMachined, this.glowTex, {
+      lowPower: quality.lowPower,
+    });
     this.stations = buildAllAnimatronicStations(this.mats, pal);
     this.stationMeshBounds = this.stations.map((s) => {
       const savedPos = s.group.position.clone();
@@ -277,6 +304,9 @@ export class SequentialStageComponent implements OnDestroy {
       this.onHomeRoute = this.checkHomeRoute();
       if (!this.onHomeRoute) {
         this.ngZone.run(() => this.bridge.setHovered3DLabel(null));
+        setTimeout(() => {
+          if (!this.destroyed) this.measureChapterAnchors();
+        }, 60);
       } else if (!wasHome) {
         setTimeout(() => {
           if (this.destroyed) return;
@@ -289,8 +319,16 @@ export class SequentialStageComponent implements OnDestroy {
 
     if (typeof ResizeObserver !== 'undefined') {
       this.bodyResizeObserver = new ResizeObserver(() => {
-        this.measureChapterAnchors();
-        this.syncScrollTargetFromDom(this.targetScrollProgress);
+        this.anchorsDirty = true;
+        if (!this.resizeObserverRafId) {
+          this.resizeObserverRafId = requestAnimationFrame(() => {
+            this.resizeObserverRafId = 0;
+            if (!this.destroyed) {
+              this.measureChapterAnchors();
+              this.syncScrollTargetFromDom(this.targetScrollProgress);
+            }
+          });
+        }
       });
       this.bodyResizeObserver.observe(document.body);
     }
@@ -306,8 +344,9 @@ export class SequentialStageComponent implements OnDestroy {
       this.scrollVelocity = velocity;
     });
 
-    // Pointer parallax & non-blocking raycast hover
+    // Pointer parallax & non-blocking raycast hover (skip hover raycast on touch drags)
     this.onPointerMoveBound = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       this.pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       this.pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
       this.ndc.set(this.pointerX, -this.pointerY);
@@ -378,6 +417,9 @@ export class SequentialStageComponent implements OnDestroy {
       this.paused = document.hidden;
       if (!this.paused && !this.destroyed) {
         this.clock.getDelta(); // reset delta spike after tab switch
+        this.lastRafTs = 0;
+        this.perfSampleMs = 0;
+        this.perfSampleCount = 0;
         this.animate();
       }
     };
@@ -505,22 +547,21 @@ export class SequentialStageComponent implements OnDestroy {
         }
       }
     }
+    this.lastMeasuredScrollHeight = scrollH;
+    this.lastMeasuredMaxScroll = maxScroll;
     if (anchors.length === PORTFOLIO_CHAPTERS.length) {
       this.chapterAnchors = anchors;
       this.stationSlotTargets = slotTargets;
-      this.lastMeasuredScrollHeight = scrollH;
+      this.anchorsDirty = false;
     } else {
       this.chapterAnchors = [];
       this.stationSlotTargets = [];
+      this.anchorsDirty = false;
     }
   }
 
   private syncScrollTargetFromDom(fallbackProgress: number): void {
-    const curScrollH = document.documentElement.scrollHeight;
-    if (
-      this.chapterAnchors.length !== PORTFOLIO_CHAPTERS.length ||
-      curScrollH !== this.lastMeasuredScrollHeight
-    ) {
+    if (this.anchorsDirty || this.chapterAnchors.length !== PORTFOLIO_CHAPTERS.length) {
       this.measureChapterAnchors();
     }
     if (this.chapterAnchors.length === PORTFOLIO_CHAPTERS.length) {
@@ -536,7 +577,9 @@ export class SequentialStageComponent implements OnDestroy {
     const nextW = shell?.clientWidth || window.innerWidth;
     const nextH = shell?.clientHeight || window.innerHeight;
     const isTouch =
-      window.matchMedia?.('(pointer: coarse)')?.matches || window.innerWidth < 768;
+      window.matchMedia?.('(pointer: coarse)')?.matches ||
+      (navigator.maxTouchPoints ?? 0) > 0 ||
+      window.innerWidth < 768;
 
     if (!shouldResizeWebGLCanvas(this.lastViewportW, this.lastViewportH, nextW, nextH, isTouch)) {
       return;
@@ -544,6 +587,15 @@ export class SequentialStageComponent implements OnDestroy {
 
     this.lastViewportW = nextW;
     this.lastViewportH = nextH;
+    const nextQuality = resolveStageQualityProfile(
+      nextW,
+      isTouch,
+      window.devicePixelRatio || 1,
+      navigator.hardwareConcurrency || 8
+    );
+    this.quality = nextQuality;
+    this.currentPixelRatio = Math.min(this.currentPixelRatio, nextQuality.maxPixelRatio);
+    this.renderer.setPixelRatio(this.currentPixelRatio);
     this.camera.fov = nextW < 768 ? 48 : 42;
     this.camera.aspect = nextW / nextH;
     this.camera.updateProjectionMatrix();
@@ -593,19 +645,38 @@ export class SequentialStageComponent implements OnDestroy {
 
   private animate = (): void => {
     if (this.paused || this.destroyed || !this.renderer || !this.scene || !this.camera) return;
-    this.rafId = requestAnimationFrame(this.animate);
+
+    const now = performance.now();
+    if (this.lastRafTs > 0) {
+      const frameInterval = now - this.lastRafTs;
+      if (frameInterval > 150) {
+        this.perfSampleMs = 0;
+        this.perfSampleCount = 0;
+      } else {
+        this.perfSampleMs += frameInterval;
+        this.perfSampleCount++;
+        if (this.perfSampleCount >= 24) {
+          const avgMs = this.perfSampleMs / this.perfSampleCount;
+          const minRatio = this.quality?.lowPower ? 0.85 : 1.0;
+          if (avgMs > 40 && this.currentPixelRatio > minRatio) {
+            this.currentPixelRatio = Math.max(minRatio, +(this.currentPixelRatio - 0.15).toFixed(2));
+            this.renderer.setPixelRatio(this.currentPixelRatio);
+          }
+          this.perfSampleMs = 0;
+          this.perfSampleCount = 0;
+        }
+      }
+    }
+    this.lastRafTs = now;
 
     const dt = Math.min(0.05, this.clock.getDelta() || 0.016);
     const elapsed = this.clock.elapsedTime;
+    const scrollY = window.scrollY;
 
     // Live per-frame scroll sync + crisp framerate-independent damping (zero lag behind section scroll)
     if (!this.onHomeRoute) {
-      const maxCaseScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - document.documentElement.clientHeight
-      );
-      const caseProgress = Math.min(1, Math.max(0, window.scrollY / maxCaseScroll));
-      document.documentElement.style.setProperty('--scroll-progress', caseProgress.toFixed(4));
+      const caseProgress = Math.min(1, Math.max(0, scrollY / this.lastMeasuredMaxScroll));
+      this.bridge.setScrollProgress(caseProgress);
       this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
       this.smoothPointerY = THREE.MathUtils.lerp(this.smoothPointerY, this.pointerY, 0.08);
 
@@ -618,7 +689,7 @@ export class SequentialStageComponent implements OnDestroy {
         pose.position.z
       );
       this.camera.lookAt(pose.lookAt);
-    this.camera.updateMatrixWorld();
+      this.camera.updateMatrixWorld();
 
       if (this.skyHandle) this.skyHandle.mesh.position.copy(this.camera.position);
       if (this.rimLight) {
@@ -631,17 +702,22 @@ export class SequentialStageComponent implements OnDestroy {
 
       this.runwayHandle?.update(elapsed, this.reducedMotion);
       this.renderer.render(this.scene, this.camera);
+      if (!this.paused && !this.destroyed) {
+        this.rafId = requestAnimationFrame(this.animate);
+      }
       return;
     }
 
-    this.syncScrollTargetFromDom(this.targetScrollProgress);
+    if (this.chapterAnchors.length === PORTFOLIO_CHAPTERS.length) {
+      this.targetScrollProgress = computeCalibratedStationProgress(scrollY, this.chapterAnchors);
+    }
     const damp = 1 - Math.exp(-22 * dt);
     this.smoothScrollProgress = THREE.MathUtils.lerp(
       this.smoothScrollProgress,
       this.targetScrollProgress,
       damp
     );
-    document.documentElement.style.setProperty('--scroll-progress', this.smoothScrollProgress.toFixed(4));
+    this.bridge.setScrollProgress(this.smoothScrollProgress);
     this.scrollVelocity = THREE.MathUtils.lerp(this.scrollVelocity, 0, 0.08);
     this.smoothPointerX = THREE.MathUtils.lerp(this.smoothPointerX, this.pointerX, 0.08);
     this.smoothPointerY = THREE.MathUtils.lerp(this.smoothPointerY, this.pointerY, 0.08);
@@ -713,7 +789,7 @@ export class SequentialStageComponent implements OnDestroy {
       if (isNarrowViewport && slotTarget) {
         const vpW = Math.max(1, this.lastViewportW);
         const vpH = Math.max(1, this.lastViewportH);
-        const slotScreenY = slotTarget.slotDocCenterY - window.scrollY;
+        const slotScreenY = slotTarget.slotDocCenterY - scrollY;
         const ndcX = (slotTarget.slotCenterX / vpW) * 2 - 1;
         const ndcY = 1 - (slotScreenY / vpH) * 2;
         this.mobileRayTmp.set(ndcX, ndcY, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
@@ -737,11 +813,15 @@ export class SequentialStageComponent implements OnDestroy {
 
     this.runwayHandle?.update(elapsed, this.reducedMotion);
     this.renderer.render(this.scene, this.camera);
+    if (!this.paused && !this.destroyed) {
+      this.rafId = requestAnimationFrame(this.animate);
+    }
   };
 
   ngOnDestroy(): void {
     this.destroyed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    if (this.resizeObserverRafId) cancelAnimationFrame(this.resizeObserverRafId);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     this.bodyResizeObserver?.disconnect();
     this.unsubScroll?.();
@@ -759,12 +839,16 @@ export class SequentialStageComponent implements OnDestroy {
     this.scene?.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        (obj as THREE.InstancedMesh).dispose();
+      }
       if (mesh.material) {
         const arr = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const m of arr) {
           const withMap = m as THREE.MeshStandardMaterial;
           if (withMap.map) withMap.map.dispose();
           if (withMap.bumpMap) withMap.bumpMap.dispose();
+          if (withMap.emissiveMap) withMap.emissiveMap.dispose();
           m.dispose();
         }
       }
@@ -775,6 +859,7 @@ export class SequentialStageComponent implements OnDestroy {
     this.mats?.timberLightTex.dispose();
     this.mats?.fabricDarkTex.dispose();
     this.mats?.fabricLightTex.dispose();
+    this.mats?.bookPagesTex.dispose();
     this.glowTex?.dispose();
     this.machinedTexDark?.dispose();
     this.machinedTexLight?.dispose();

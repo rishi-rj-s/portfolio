@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { projects } from '../../data/projects';
 import { StageBridgeService } from '../../services/stage-bridge';
@@ -74,64 +74,74 @@ import { StageBridgeService } from '../../services/stage-bridge';
             }
           </div>
 
-          @if (activeProject(); as proj) {
-            <article class="space-y-4 pt-1">
-              <div class="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em]">
-                <span class="text-[var(--color-primary)] font-semibold">{{ proj.type }} · {{ proj.year }}</span>
-                <span class="text-[var(--color-text-muted)]">Project 0{{ activeIndex() + 1 }} active</span>
-              </div>
+          <!-- Stacked grid keeps container height locked to tallest project so heading & tabs never jump -->
+          <div class="grid grid-cols-1 pt-1">
+            @for (proj of projects; track proj.title; let i = $index) {
+              @let isActive = activeIndex() === i;
+              <article
+                [class.invisible]="!isActive"
+                [class.pointer-events-none]="!isActive"
+                [attr.aria-hidden]="!isActive"
+                [attr.inert]="!isActive ? '' : null"
+                class="col-start-1 row-start-1 space-y-4"
+              >
+                <div class="flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em]">
+                  <span class="text-[var(--color-primary)] font-semibold">{{ proj.type }} · {{ proj.year }}</span>
+                  <span class="text-[var(--color-text-muted)]">Project 0{{ i + 1 }} active</span>
+                </div>
 
-              <div class="space-y-2">
-                <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
-                  {{ proj.title }}
-                </h3>
-                <p class="text-sm sm:text-base font-medium text-[var(--color-text)] leading-relaxed">
-                  {{ proj.outcome }}
-                </p>
-                <p class="text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed">
-                  {{ proj.description }}
-                </p>
-              </div>
+                <div class="space-y-2">
+                  <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
+                    {{ proj.title }}
+                  </h3>
+                  <p class="text-sm sm:text-base font-medium text-[var(--color-text)] leading-relaxed">
+                    {{ proj.outcome }}
+                  </p>
+                  <p class="text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed">
+                    {{ proj.description }}
+                  </p>
+                </div>
 
-              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
-                @for (tech of proj.stack; track tech) {
-                  <span>{{ tech }}</span>
-                }
-              </div>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono uppercase tracking-wider text-[var(--color-text-secondary)]">
+                  @for (tech of proj.stack; track tech) {
+                    <span>{{ tech }}</span>
+                  }
+                </div>
 
-              <div class="pt-3.5 border-t border-[var(--color-border)] flex flex-wrap items-center gap-3">
-                @if (proj.caseStudySlug) {
-                  <a
-                    [routerLink]="['/work', proj.caseStudySlug]"
-                    style="background-color: var(--color-cta); color: var(--color-cta-ink);"
-                    class="px-5 py-2.5 rounded-md text-xs font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
-                  >
-                    Read Case Study →
-                  </a>
-                }
-                @if (proj.links.live) {
-                  <a
-                    [href]="proj.links.live"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
-                  >
-                    Live Demo ↗
-                  </a>
-                }
-                @if (proj.links.source) {
-                  <a
-                    [href]="proj.links.source"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
-                  >
-                    GitHub ↗
-                  </a>
-                }
-              </div>
-            </article>
-          }
+                <div class="pt-3.5 border-t border-[var(--color-border)] flex flex-wrap items-center gap-3">
+                  @if (proj.caseStudySlug) {
+                    <a
+                      [routerLink]="['/work', proj.caseStudySlug]"
+                      style="background-color: var(--color-cta); color: var(--color-cta-ink);"
+                      class="px-5 py-2.5 rounded-md text-xs font-bold tracking-widest uppercase hover:opacity-90 transition-opacity"
+                    >
+                      Read Case Study →
+                    </a>
+                  }
+                  @if (proj.links.live) {
+                    <a
+                      [href]="proj.links.live"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
+                    >
+                      Live Demo ↗
+                    </a>
+                  }
+                  @if (proj.links.source) {
+                    <a
+                      [href]="proj.links.source"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="px-4 py-2.5 rounded-md border border-[var(--color-border)] text-xs font-bold tracking-wider uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)] transition-colors"
+                    >
+                      GitHub ↗
+                    </a>
+                  }
+                </div>
+              </article>
+            }
+          </div>
         </div>
 
         <!-- Dedicated 3D Stage Zone for Station 4: 5 Architectural Showcase Dioramas -->
@@ -145,7 +155,6 @@ export class ProjectsGrid {
   private readonly bridge = inject(StageBridgeService);
 
   readonly activeIndex = this.bridge.activeProjectIndex;
-  readonly activeProject = computed(() => this.projects[this.activeIndex()] ?? this.projects[0]);
 
   selectProject(index: number): void {
     this.bridge.setActiveProject(index);

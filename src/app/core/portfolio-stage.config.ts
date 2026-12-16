@@ -165,6 +165,45 @@ export function shouldResizeWebGLCanvas(
   return heightDelta > mobileHeightThreshold;
 }
 
+export interface StageQualityProfile {
+  lowPower: boolean;
+  antialias: boolean;
+  maxPixelRatio: number;
+  enableEnvironment: boolean;
+  enableBumpMaps: boolean;
+}
+
+export function resolveStageQualityProfile(
+  viewportWidth: number,
+  isTouch: boolean,
+  devicePixelRatio = 1,
+  hardwareConcurrency = 8
+): StageQualityProfile {
+  const isSmallViewport = viewportWidth > 0 && viewportWidth < 768;
+  const isLowCore = hardwareConcurrency > 0 && hardwareConcurrency <= 4;
+  const lowPower = isTouch || isSmallViewport || isLowCore;
+
+  if (!lowPower) {
+    return {
+      lowPower: false,
+      antialias: true,
+      maxPixelRatio: Math.min(Math.max(1, devicePixelRatio), 1.5),
+      enableEnvironment: true,
+      enableBumpMaps: true,
+    };
+  }
+
+  // Mobile/small-viewport GPUs (TBDR on Android/iOS) stall under 4x MSAA + high DPR + bump derivatives
+  const cappedDpr = isLowCore ? 1 : devicePixelRatio >= 2 ? 1.2 : Math.min(Math.max(1, devicePixelRatio), 1.15);
+  return {
+    lowPower: true,
+    antialias: false,
+    maxPixelRatio: cappedDpr,
+    enableEnvironment: true,
+    enableBumpMaps: false,
+  };
+}
+
 export function normalizeThemeOption(raw: string | null | undefined): ThemeOption {
   if (raw === 'daylight' || raw === 'light') return 'daylight';
   return 'obsidian';
